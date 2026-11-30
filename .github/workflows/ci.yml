@@ -79,10 +79,13 @@ jobs:
       # Normally 33-108s. On 2026-11-23 a ~100 KB/s apt mirror held it until the
       # job timed out, so each attempt is capped and the next starts a fresh
       # download; dpkg is repaired between attempts. scripts/retry-with-timeout-test.sh
+      # The cut-off attempt's sudo apt-get escapes timeout's process group and
+      # holds the dpkg lock (2026-11-30), so it is ended before the repair.
+      # scripts/end-orphaned-apt-test.sh
       - name: Install browser acceptance runtime
         run: >-
           bash scripts/retry-with-timeout.sh 3 240
-          --between "sudo dpkg --configure -a"
+          --between "bash scripts/end-orphaned-apt.sh --sudo -- sudo dpkg --configure -a"
           -- pnpm --filter web exec playwright install --with-deps chromium webkit
 
       - name: Run browser acceptance tests
