@@ -84,7 +84,10 @@ integration('API lifecycle and history integration', () => {
     await db.delete(provenance);
     await db.delete(facts);
     await db.delete(sessions);
-    await db.delete(verificationTokens);
+    // Scoped to this file's own identifier: vitest runs integration files in
+    // parallel against one database, and an unscoped wipe here deleted
+    // timestamp-roundtrip's probe row mid-test (pathfinder main, 2026-11-30).
+    await db.delete(verificationTokens).where(eq(verificationTokens.identifier, 'integration@example.invalid'));
     await db.delete(users).where(eq(users.id, USER_ID));
     await db.insert(users).values({
       id: USER_ID,
