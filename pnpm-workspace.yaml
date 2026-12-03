@@ -20,6 +20,10 @@ minimumReleaseAgeExclude:
   # Fix for GHSA-mh99-v99m-4gvg shipped 2026-07-23, one day before the
   # advisory published — it cannot age past quarantine before we need it.
   - brace-expansion
+  # GHSA-ghv9-86vm-4v8m (critical) was reviewed 2026-12-01; its fix shipped
+  # 2026-11-28 and would clear quarantine only on 2026-12-05. Scoped to the
+  # one exact version, so it exempts nothing published later.
+  - cross-spawn@7.1.2
 
 overrides:
   '@auth/core>cookie': 0.7.2
