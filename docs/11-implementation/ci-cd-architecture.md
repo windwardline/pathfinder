@@ -109,8 +109,11 @@ Release 1 uses the pinned Google OSV-Scanner reusable workflow to scan
 `pnpm-lock.yaml` on pull requests, pushes to `main`, scheduled security runs,
 and manual runs. The scanner fails on any known vulnerability not accepted in
 `osv-scanner.toml` at the repository root. An accepted entry is reserved for an
-advisory with no patched release, states why no untrusted input reaches the
+advisory with no patched release, or whose patched release is still inside the
+7-day `minimumReleaseAge` soak, states why no untrusted input reaches the
 package, and carries an `ignoreUntil` expiry after which the gate fails again.
+A soak entry expires the day after the soak clears, so the fleet OSV sweeper's
+run that day opens the lockfile fix.
 A suppression does not dismiss the matching Dependabot alert. That alert is
 dismissed as `tolerable_risk` with the entry's rationale, and reopened if the
 entry lapses without being re-accepted.
