@@ -35,7 +35,7 @@ $79.60 of an $81.78 invoice, against $2.18 of actual compute and storage. One
 merged pull request added roughly $1.50 per month and nothing gave it back.
 
 `.github/workflows/neon-branch-cleanup.yml` puts the database on the pull
-request's clock. It reaps the branch when the pull request closes and sweeps
+request's clock. It reaps the branch when the merged branch is deleted and sweeps
 weekly for anything that reap missed. `scripts/neon_branches.py` is the same
 logic as a local tool; it dry-runs by default and needs `--execute` to delete.
 
