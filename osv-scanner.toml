@@ -13,8 +13,6 @@
 #
 # picomatch (GHSA-fc5q-39xc-vjpf) was accepted here on 2026-11-17 and
 # removed on 2026-12-03, because OSV withdrew the advisory on 2026-11-18.
-
-[[IgnoredVulns]]
-id = "GHSA-3924-r96c-gp9w"
-ignoreUntil = 2026-12-08
-reason = "minimatch 11.0.10 fixes it, but was published 2026-11-30T19:39Z and this repository's 7-day minimumReleaseAge holds it until 2026-12-07T19:39Z; 11.0.9 is still affected. devDependency only (eslint-config-next -> typescript-eslint -> @typescript-eslint/typescript-estree); `pnpm why -r --prod minimatch` is empty and none of it ships in the production build. Low severity (CVSS 3.7). Expires 2026-12-08, after the soak clears, so the fleet OSV sweeper's run that day opens the 11.0.10 lockfile PR."
+#
+# minimatch (GHSA-3924-r96c-gp9w) was accepted here on 2026-12-05 and removed
+# on 2026-12-07, when the lockfile moved to its fix, 11.0.10.
