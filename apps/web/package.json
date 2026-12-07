@@ -18,7 +18,7 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "groq-sdk": "^1.6.0",
-    "lucide-react": "^1.78.0",
+    "lucide-react": "^1.84.0",
     "next": "16.4.6",
     "next-auth": "5.0.0-beta.32",
     "react": "19.3.1",
@@ -27,7 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -37,6 +37,6 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }
