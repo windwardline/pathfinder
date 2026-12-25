@@ -174,8 +174,14 @@ that recipients are blocked. Account-wide suppressions are swept weekly by
 `ops/resend-health.py`, which is the backstop for any address that never
 reaches this path.
 
-`.github/workflows/production-alert.yml` converts a failed Production health or
-Recovery drill run into a labeled GitHub issue, updating the existing open
+`.github/workflows/extraction-model.yml` calls `/api/health/extraction` once a
+day. The endpoint looks the configured model up at Groq, spends no tokens, and
+answers 503 with a reason when the model is gone, the key is rejected or Groq
+cannot be reached. It is separate from `/api/health` because extraction is
+optional: a provider fault must not report Pathfinder as down.
+
+`.github/workflows/production-alert.yml` converts a failed Production health,
+Recovery drill or Extraction model run into a labeled GitHub issue, updating the existing open
 alert instead of creating notification noise. The issue contains only the
 workflow name, commit, run link, and detection time. Zapier may subscribe to
 the `production-alert` label when an additional delivery channel is useful.

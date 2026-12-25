@@ -65,6 +65,7 @@ pnpm install
 pnpm dev        # starts apps/web on http://localhost:3000
 pnpm typecheck  # tsc --noEmit across packages
 pnpm test       # unit, adversarial, integration, and performance suites
+pnpm --filter web eval  # live-model extraction evals; needs GROQ_API_KEY
 pnpm lint
 pnpm build
 ```

@@ -161,6 +161,20 @@ Required tests include:
 -   explanation fallback
 -   deterministic Route preservation despite AI variability
 
+`apps/web/evals/extraction.eval.ts` runs the live model over five invented
+documents and grades the result in code: expected Facts are found, every
+source excerpt appears in the document, no date is invented, instructions in
+the document are not followed, and a document with nothing to do yields
+nothing. It is a release gate, not a CI job, because it needs the Groq key.
+
+## Times in Documents
+
+A document's time is read in the reader's time zone, which the browser sends
+with the request. The model copies the date and time as written and adds no
+zone; `apps/web/src/lib/document-time.ts` drops one if it does. A deadline
+with no time of day falls at the end of that day. A document with no full
+calendar date yields an Action, never an Obligation or Deadline.
+
 ## Acceptance Criteria
 
 Release 1 is complete when:

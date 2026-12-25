@@ -90,6 +90,13 @@ describe('Facts API lifecycle validation', () => {
       : null).toBe('LOW');
   });
 
+  it('accepts a real time zone with an extraction request and rejects any other', () => {
+    const request = { text: 'x', idempotencyKey: 'k' };
+    expect(extractRequestSchema.parse({ ...request, timeZone: 'America/New_York' }).timeZone).toBe('America/New_York');
+    expect(extractRequestSchema.parse(request).timeZone).toBe('UTC');
+    expect(extractRequestSchema.safeParse({ ...request, timeZone: 'Mars/Base' }).success).toBe(false);
+  });
+
   it('ATC-008 rejects oversized extraction input and unsupported Fact enums', () => {
     expect(extractRequestSchema.safeParse({ text: 'x'.repeat(5_001), idempotencyKey: 'oversized' }).success)
       .toBe(false);

@@ -65,7 +65,10 @@ export async function POST(request: Request) {
           request: parsed.data,
         },
         async () => {
-          const candidates = await AIGateway.extractCandidateFacts(parsed.data.text);
+          const candidates = await AIGateway.extractCandidateFacts(
+            parsed.data.text,
+            parsed.data.timeZone
+          );
           const actionIds = new Map<string, string>();
           for (const candidate of candidates) {
             if (candidate.factType === 'ACTION') {

@@ -165,7 +165,11 @@ export const api = {
   extract: (text: string) =>
     request<{ facts: FactRecord[]; omittedCandidates: number }>('/api/ai/extract', {
       method: 'POST',
-      body: JSON.stringify({ text, idempotencyKey: crypto.randomUUID() }),
+      body: JSON.stringify({
+        text,
+        idempotencyKey: crypto.randomUUID(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
     }),
   proposeAction: (title: string, description: string) =>
     request<{ fact: FactRecord }>('/api/facts', {
