@@ -1,0 +1,37 @@
+name: Extraction model
+
+# Extraction is optional, so /api/health stays green when its model is gone.
+# This asks production once a day whether Groq still serves it. A failure here
+# means extraction is unavailable, not that Pathfinder is down.
+on:
+  schedule:
+    - cron: "19 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extraction-model
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify the extraction model exists
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Assert production can reach its extraction model
+        env:
+          HEALTH_URL: https://pathfinder.windwardline.com/api/health/extraction
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -sS -m 20 -o health.json -w '%{http_code}' "$HEALTH_URL") || code=000
+            echo "attempt $attempt: HTTP $code $(head -c 300 health.json 2>/dev/null)"
+            if [ "$code" = 200 ] && jq -e '.status == "ready" and (.model | length > 0)' health.json >/dev/null; then
+              exit 0
+            fi
+            [ "$attempt" = 3 ] || sleep 70  # past the endpoint's one-minute cache
+          done
+          echo "::error::Production cannot reach its extraction model. Manual Fact entry still works."
+          exit 1

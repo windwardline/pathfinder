@@ -1,13 +1,15 @@
 import Groq from 'groq-sdk';
 import { z } from 'zod';
 import { extractedFactCandidatesSchema } from '@/lib/validation';
+import { resolveDocumentTimes } from '@/lib/document-time';
 import { PromptRegistry } from './PromptRegistry';
 
 // AI boundary (ADR-003): the model may interpret, extract, summarize, and
 // explain. It never sequences, prioritizes, or confirms facts. Extraction
 // output only ever becomes Proposed Facts awaiting explicit user review.
 
-const DEFAULT_MODEL = 'openai/gpt-oss-120b';
+export const DEFAULT_MODEL = 'openai/gpt-oss-120b';
+export const extractionModel = () => process.env.GROQ_MODEL || DEFAULT_MODEL;
 
 let _groq: Groq | null = null;
 const getGroq = () => {
@@ -33,10 +35,10 @@ export class AIGateway {
   /**
    * Extract candidate actions from free text. Returns validated candidates or
    * throws ExtractionUnavailableError — failures are never silently converted
-   * to an empty result.
+   * to an empty result. Times in the text are read in `timeZone`.
    */
-  static async extractCandidateFacts(text: string): Promise<ExtractedCandidate[]> {
-    const model = process.env.GROQ_MODEL || DEFAULT_MODEL;
+  static async extractCandidateFacts(text: string, timeZone: string): Promise<ExtractedCandidate[]> {
+    const model = extractionModel();
     const startedAt = performance.now();
     let content: string | null | undefined;
     try {
@@ -71,7 +73,7 @@ export class AIGateway {
 
     const facts = z
       .object({ facts: extractedFactCandidatesSchema })
-      .safeParse(parsed);
+      .safeParse(resolveDocumentTimes(parsed, timeZone));
     if (!facts.success) {
       console.error('Extraction output failed validation:', facts.error.message);
       throw new ExtractionUnavailableError('The extraction service returned an unexpected shape.');

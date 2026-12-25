@@ -5,6 +5,7 @@ on:
     workflows:
       - Production health
       - Recovery drill
+      - Extraction model
     types:
       - completed
 

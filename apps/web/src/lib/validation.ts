@@ -171,9 +171,20 @@ export const completeActionSchema = z.object({
   idempotencyKey: z.string().trim().min(1).max(200),
 });
 
+function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const extractRequestSchema = z.object({
   text: z.string().trim().min(1).max(5000),
   idempotencyKey: z.string().trim().min(1).max(200),
+  /** The reader's IANA zone. A page loaded before this field existed omits it. */
+  timeZone: z.string().max(64).refine(isTimeZone).default('UTC'),
 });
 
 export const accountDeletionSchema = z.object({
@@ -215,6 +226,16 @@ export const createV1FactSchema = z.object({
   idempotency_key: z.string().trim().min(1).max(200),
 });
 
+export const CONSTRAINT_TYPES = [
+  'TIME',
+  'TRANSPORTATION',
+  'FINANCIAL',
+  'LOCATION',
+  'AVAILABILITY',
+  'ACCESSIBILITY',
+  'POLICY',
+] as const;
+
 /** Shape the AI extraction must return; anything else is rejected. */
 const extractedCandidateBase = z.object({
   title: z.string().trim().min(1).max(120),
@@ -243,7 +264,7 @@ export const extractedFactCandidateSchema = z.discriminatedUnion('factType', [
   }),
   extractedCandidateBase.extend({
     factType: z.literal('CONSTRAINT'),
-    constraintType: z.enum(['TIME', 'TRANSPORTATION', 'FINANCIAL', 'LOCATION', 'AVAILABILITY', 'ACCESSIBILITY', 'POLICY']),
+    constraintType: z.enum(CONSTRAINT_TYPES),
     targetActionTitle: z.string().trim().min(1).max(120),
   }),
   extractedCandidateBase.extend({

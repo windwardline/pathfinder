@@ -131,6 +131,9 @@ the millisecond, stored as UTC wall time. It runs in `America/Los_Angeles`
 because a local-time reading passes on any UTC host, which is every runner and
 Vercel. Added with postgres 4, which changed how Date parameters are typed.
 
+Document times are resolved by `apps/web/src/lib/document-time.ts` and covered
+by `document-time.test.ts` on both sides of a daylight-saving change.
+
 ### 3. Regression Tests
 
 Regression tests protect published behavior.
