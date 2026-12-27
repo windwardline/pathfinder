@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 const verifier = new URL('./verify_production_health.mjs', import.meta.url);
@@ -120,4 +121,56 @@ test('fails cleanly when release identity is incomplete', async () => {
   assert.equal(result.exitCode, 1);
   assert.doesNotMatch(result.stderr, /SyntaxError/);
   assert.equal(JSON.parse(result.stderr).outcome, 'failed');
+});
+
+async function runQuickCheck(replies) {
+  const paths = [];
+  const server = createServer((request, response) => {
+    const { status, body } = replies[Math.min(paths.length, replies.length - 1)];
+    paths.push(request.url);
+    response.writeHead(status, { 'content-type': 'text/html' });
+    response.end(body);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const child = spawn(process.execPath, [verifier.pathname], {
+    env: {
+      ...process.env,
+      HEALTH_SCOPE: 'app',
+      HEALTH_URL: `http://127.0.0.1:${server.address().port}/api/health`,
+      HEALTH_RETRY_DELAY_MS: '50',
+    },
+  });
+  const [exitCode] = await once(child, 'close');
+  server.close();
+  await once(server, 'close');
+  return { exitCode, paths };
+}
+
+const signIn = { status: 200, body: '<title>Sign in · Pathfinder</title>' };
+
+test('the quick check reads the sign-in page and never the database route', async () => {
+  assert.deepEqual(await runQuickCheck([signIn]), { exitCode: 0, paths: ['/signin'] });
+});
+
+test('the quick check retries once, then fails', async () => {
+  const down = { status: 500, body: '' };
+  assert.equal((await runQuickCheck([down, signIn])).exitCode, 0);
+  assert.equal((await runQuickCheck([down])).exitCode, 1);
+  assert.equal((await runQuickCheck([{ status: 200, body: 'another page' }])).exitCode, 1);
+});
+
+test('a quick run cannot stand in for a full one', async () => {
+  const workflow = await readFile(
+    new URL('../.github/workflows/production-health.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /name: \$\{\{ inputs\.scope == 'app' && '[^']+' \|\| 'Verify production readiness' \}\}/);
+  assert.match(workflow, /group: production-health-\$\{\{ inputs\.scope \|\| 'full' \}\}/);
+  assert.match(workflow, /default: full/);
+  // Without this line every quick run would be a full one and wake the database.
+  assert.match(workflow, /HEALTH_SCOPE: \$\{\{ inputs\.scope \|\| 'full' \}\}/);
+  const alert = await readFile(
+    new URL('../.github/workflows/production-alert.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /run-name: .*'Production health \(app\)' \|\| 'Production health'/);
+  assert.match(alert, /WORKFLOW_NAME: \$\{\{ github\.event\.workflow_run\.display_title \}\}/);
+  assert.match(alert, /select\(\.title == env\.TITLE\)/);
 });

@@ -124,10 +124,17 @@ Following deployment verify:
 
 ## Automated Release 1 Health Verification
 
-`.github/workflows/production-health.yml` calls the public health endpoint four
-times per hour and can also be run manually. The verifier fails unless the
+`.github/workflows/production-health.yml` has two scopes. The quick one (`app`) loads
+the sign-in page every fifteen minutes, started by the health timer in
+windwardline/ops. The full one calls the public health endpoint on GitHub's own
+schedule, which asks for four runs an hour and got one every 3.5 to 7.5 hours in
+December 2026, and on a manual run. Only the full one reaches the database: each
+call keeps Neon awake for about five minutes, so running it every fifteen would cost
+six to seven dollars a month. A database fault can therefore go unseen for hours.
+
+The full check fails unless the
 application, database, configuration, and Route Engine checks are all ready.
-A first miss is retried once after a short delay before the run fails —
+In both scopes a first miss is retried once after a short delay before the run fails —
 serverless-Postgres cold-start connect latency produced three false alarms in
 44 hours (2026-08-06/07), and each failed run opens an alert issue. The first
 miss is logged at warning severity so flakes stay visible without alerting.
@@ -183,7 +190,8 @@ optional: a provider fault must not report Pathfinder as down.
 `.github/workflows/production-alert.yml` converts a failed Production health,
 Recovery drill or Extraction model run into a labeled GitHub issue, updating the existing open
 alert instead of creating notification noise. The issue contains only the
-workflow name, commit, run link, and detection time. Zapier may subscribe to
+run title, commit, run link, and detection time; quick and full health failures
+keep separate issues. Zapier may subscribe to
 the `production-alert` label when an additional delivery channel is useful.
 
 ## Traceability
