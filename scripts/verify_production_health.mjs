@@ -3,6 +3,10 @@
 const healthUrl =
   process.env.HEALTH_URL ?? 'https://pathfinder.windwardline.com/api/health';
 
+// The quick check: is the site up? It reads a page the server renders without a
+// query, so running it every fifteen minutes does not keep the database awake.
+const quick = process.env.HEALTH_SCOPE === 'app';
+
 // One retry, short warm-up delay: three false alarms in 44 hours (2026-08-06/07)
 // were serverless-Postgres cold-start connect latency, not outages. A single
 // retry absorbs a cold start while a genuinely down database still fails the
@@ -25,6 +29,28 @@ function emit(severity, outcome, message, details = {}) {
     console.error(line);
   } else {
     console.log(line);
+  }
+}
+
+async function probeApp(attempt) {
+  try {
+    const response = await fetch(new URL('/signin', healthUrl), {
+      signal: AbortSignal.timeout(10_000),
+    });
+    const page = await response.text();
+    if (!response.ok || !/<title>[^<]*Sign in[^<]*<\/title>/.test(page)) {
+      return {
+        message: 'The sign-in page did not render.',
+        details: { http_status: response.status },
+      };
+    }
+    emit('info', 'ready', 'Production app answers.', { attempt, http_status: response.status });
+    return null;
+  } catch (error) {
+    return {
+      message: 'Sign-in page request failed.',
+      details: { error_category: error instanceof Error ? error.name : 'UnknownError' },
+    };
   }
 }
 
@@ -102,7 +128,7 @@ async function probe(attempt) {
 }
 
 for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-  const failure = await probe(attempt);
+  const failure = await (quick ? probeApp : probe)(attempt);
   if (failure === null) break;
 
   if (attempt < MAX_ATTEMPTS) {

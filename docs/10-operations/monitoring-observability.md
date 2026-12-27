@@ -124,8 +124,13 @@ Following deployment verify:
 
 ## Automated Release 1 Health Verification
 
-`.github/workflows/production-health.yml` calls the public health endpoint four
-times per hour and can also be run manually. The verifier fails unless the
+`.github/workflows/production-health.yml` has two scopes. The quick one (`app`) loads
+the sign-in page every fifteen minutes, started by the health timer in
+windwardline/ops. The full one calls the public health endpoint on GitHub's own
+schedule, which asks for four runs an hour and got one every 3.5 to 7.5 hours in
+December 2026, and on a manual run. Only the full one reaches the database: each
+call keeps Neon awake for about five minutes, so running it every fifteen would cost
+six to seven dollars a month. A database fault can therefore go unseen for hours. The verifier fails unless the
 application, database, configuration, and Route Engine checks are all ready.
 A first miss is retried once after a short delay before the run fails —
 serverless-Postgres cold-start connect latency produced three false alarms in
