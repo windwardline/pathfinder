@@ -41,7 +41,7 @@ jobs:
           title="Production alert: ${WORKFLOW_NAME} failed"
           body=$(printf "The %s workflow failed.\n\n- Commit: %s\n- Run: %s\n- Detected: %s\n\nThis alert contains no Pathfinder user data, Fact values, documents, or credentials." \
             "$WORKFLOW_NAME" "$HEAD_SHA" "$RUN_URL" "$(date -u +%Y-%m-%dT%H:%M:%SZ)")
-          existing=$(gh issue list --state open --label production-alert --search "$title in:title" --json number,title | TITLE="$title" jq -r '[.[] | select(.title == env.TITLE)][0].number // empty')
+          existing=$(gh issue list --state open --label production-alert --search "\"$title\" in:title" --json number,title | TITLE="$title" jq -r '[.[] | select(.title == env.TITLE)][0].number // empty')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
           else
