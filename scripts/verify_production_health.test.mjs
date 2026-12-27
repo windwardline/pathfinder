@@ -166,4 +166,9 @@ test('a quick run cannot stand in for a full one', async () => {
   assert.match(workflow, /name: \$\{\{ inputs\.scope == 'app' && '[^']+' \|\| 'Verify production readiness' \}\}/);
   assert.match(workflow, /group: production-health-\$\{\{ inputs\.scope \|\| 'full' \}\}/);
   assert.match(workflow, /default: full/);
+  const alert = await readFile(
+    new URL('../.github/workflows/production-alert.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /run-name: .*'Production health \(app\)' \|\| 'Production health'/);
+  assert.match(alert, /WORKFLOW_NAME: \$\{\{ github\.event\.workflow_run\.display_title \}\}/);
+  assert.match(alert, /select\(\.title == env\.TITLE\)/);
 });

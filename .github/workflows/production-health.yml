@@ -1,4 +1,5 @@
 name: Production health
+run-name: ${{ inputs.scope == 'app' && 'Production health (app)' || 'Production health' }}
 
 # The full check wakes the database, which bills by the minute, so only GitHub's
 # own schedule and a manual run use it. The ops health timer asks for `app` every
