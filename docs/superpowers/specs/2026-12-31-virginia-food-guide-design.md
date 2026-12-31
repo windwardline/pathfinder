@@ -1,6 +1,6 @@
 # Virginia food guide: design
 
-**Status:** Draft for the owner's approval  
+**Status:** Approved by the owner 2026-12-31  
 **Date:** 2026-12-31  
 **Rules last read:** 2026-12-31
 
@@ -153,7 +153,8 @@ SNAP, above its instructions:
 > felony charge. It also asks about some violent and sexual convictions since
 > February 2014. Answer truthfully. The office can share answers with police who
 > are looking for someone. If any of this may apply to you, call legal aid first:
-> 866-534-5243. It is free. A drug conviction alone does not stop you.
+> 866-534-5243. It is free. Virginia law says a drug felony alone is not a reason
+> to refuse SNAP.
 
 It is in every route, so nobody has to tell us it applies to them. Nothing in it
 says a person will be refused. In case 7 it sits in "Ask the program", and in case
@@ -301,11 +302,14 @@ is hidden, both screens look as they do today.
 
 - Each expected route is a test, written first.
 - A test tries every combination of answers. It proves that cases 1 to 5 and 10
-  start with applying, case 6 starts with asking staff to apply, case 8 never
-  offers SNAP as something to do now, and no route loops.
+  start with applying, case 6 starts with asking staff to apply, case 7 starts
+  with asking the program, case 8 never offers SNAP as something to do now, and no
+  route loops. Case 9 always gives no route, only legal aid and the state page.
 - The ID guide's tests pass unchanged after the shared work, before food begins.
 - With a real database: saving both routes, replacing one, and finding the other
-  untouched.
+  untouched. One test fixes the order of a combined Route, with and without a
+  ready ID application that has a deadline.
+- The weekly review reads both rulebooks, and fails if either is empty.
 - Tests prove the notice is in every route, before and after saving, and that no
   copy says a person will or will not qualify.
 - Browser tests complete the guide signed out, at phone width, by keyboard, and
