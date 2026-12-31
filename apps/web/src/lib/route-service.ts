@@ -257,7 +257,9 @@ export async function recordProvenance(
   source: string,
   confidence?: number,
   derivedFromFactId?: string,
-  executor: DatabaseExecutor = db
+  executor: DatabaseExecutor = db,
+  /** The exact rule or record relied on. Defaults to the source itself. */
+  reference?: string
 ): Promise<string> {
   const [fact] = await executor
     .select({
@@ -270,7 +272,7 @@ export async function recordProvenance(
     .limit(1);
   if (!fact) throw new Error('Cannot record Provenance for an unknown Fact.');
   const sourceType = provenanceSourceType(source);
-  const sourceReference = source;
+  const sourceReference = reference ?? source;
   const [record] = await executor.insert(provenanceTable).values({
     userId: fact.userId,
     factId,
@@ -307,6 +309,7 @@ export async function recordProvenance(
 function provenanceSourceType(source: string): string {
   if (source === 'ai_extraction') return 'DOCUMENT_EXTRACTION';
   if (source === 'user_correction') return 'USER_CORRECTION';
+  if (source === 'verified_rule') return 'VERIFIED_RULE';
   if (source.startsWith('user_')) return 'USER_ENTRY';
   return 'SYSTEM_DERIVATION';
 }

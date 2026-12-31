@@ -1,6 +1,8 @@
 // Typed client for the Pathfinder APIs. Errors always surface — the UI never
 // treats a failed request as an empty result.
 
+import type { GuideAnswers, GuideRecord } from '@pathfinder/core';
+
 export type StepStatus = 'FOCUS' | 'UPCOMING' | 'BLOCKED' | 'COMPLETED';
 export type RouteStatus = 'ACTIVE' | 'BLOCKED' | 'COMPLETED' | 'EMPTY';
 export type FactStatus = 'PROPOSED' | 'CONFIRMED' | 'REJECTED' | 'SUPERSEDED' | 'EXPIRED';
@@ -23,6 +25,8 @@ export interface RouteStep {
   }>;
   deadline?: string;
   mandatoryObligation?: boolean;
+  /** What to bring, cost, and source, for a step saved from a guide. */
+  guide?: GuideRecord;
 }
 
 export interface Route {
@@ -149,9 +153,11 @@ export interface HistoryEntry {
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -160,14 +166,18 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   });
-  let data: { error?: string } & T;
+  let data: { error?: string; error_code?: string } & T;
   try {
     data = await res.json();
   } catch {
     throw new ApiError('The server returned an unexpected response.', res.status);
   }
   if (!res.ok) {
-    throw new ApiError(data?.error || 'Something went wrong. Please try again.', res.status);
+    throw new ApiError(
+      data?.error || 'Something went wrong. Please try again.',
+      res.status,
+      data?.error_code
+    );
   }
   return data;
 }
@@ -175,6 +185,14 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   getRoute: () => request<RouteResponse>('/api/route'),
   getFacts: () => request<{ facts: FactRecord[] }>('/api/facts'),
+  saveGuide: (answers: GuideAnswers, replaceExisting: boolean) =>
+    request<{ outcome: 'saved' | 'unchanged' | 'replaced'; reroute: RerouteRecord | null }>(
+      '/api/guide/virginia-id/save',
+      {
+        method: 'POST',
+        body: JSON.stringify({ answers, replaceExisting, idempotencyKey: crypto.randomUUID() }),
+      }
+    ),
   getHistory: () => request<{ history: HistoryEntry[] }>('/api/history'),
   extract: (text: string) =>
     request<{ facts: FactRecord[]; omittedCandidates: number }>('/api/ai/extract', {

@@ -161,6 +161,12 @@ export async function POST(request: Request) {
               );
             }
             const replacementId = crypto.randomUUID();
+            // A guide record is server-owned, so the request schema drops it.
+            // A correction changes the wording and keeps what the guide wrote.
+            const guide = toDomainFact(existing)?.payload.guide;
+            const replacementPayload = guide
+              ? { ...req.replacementPayload, guide }
+              : req.replacementPayload;
             const requestedProvenance = req.provenanceId
               ? (
                   await tx
@@ -190,7 +196,7 @@ export async function POST(request: Request) {
                 id: replacementId,
                 userId,
                 factType: req.replacementPayload.key,
-                factText: JSON.stringify(req.replacementPayload),
+                factText: JSON.stringify(replacementPayload),
                 status: FactStatus.Proposed,
                 supersedesFactId: existing.id,
                 provenanceId: requestedProvenance?.id,

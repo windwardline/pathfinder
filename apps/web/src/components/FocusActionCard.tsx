@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { RouteStep } from '@/lib/client-api';
 import { formatLocalDateTime } from '@/lib/local-time';
+import { GuideDetails } from './guide/GuideDetails';
 import { StatusBadge } from './StatusBadge';
 
 /**
@@ -51,7 +52,11 @@ export function FocusActionCard({
 
         <div className="mt-6 rounded-xl bg-raised px-5 py-4">
           <h3 className="font-serif text-sm italic text-ink-soft">Why it comes next.</h3>
-          <p className="mt-1.5 text-sm leading-relaxed">{step.explanation}</p>
+          {step.guide ? (
+            <GuideDetails guide={step.guide} />
+          ) : (
+            <p className="mt-1.5 text-sm leading-relaxed">{step.explanation}</p>
+          )}
           {step.unlocks.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <span className="text-xs font-medium text-ink-soft">Unlocks:</span>
@@ -129,6 +134,7 @@ function provenanceLabel(source: string): string {
     user_confirmation: 'your confirmation',
     user_completion: 'your completion update',
     user_reopening: 'your reopening',
+    verified_rule: 'an official rule',
     seed_demonstration: 'demonstration scenario source',
   };
   return labels[source] ?? source.replaceAll('_', ' ');

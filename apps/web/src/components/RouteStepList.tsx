@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ChevronDown, Lock } from 'lucide-react';
 import { RouteStep } from '@/lib/client-api';
 import { formatLocalDateTime } from '@/lib/local-time';
+import { GuideDetails } from './guide/GuideDetails';
 import { StatusBadge } from './StatusBadge';
 import { UnresolvedHint } from './UnresolvedHint';
 import { cn } from '@/lib/utils';
@@ -96,10 +97,14 @@ function RouteStepItem({ step }: { step: RouteStep }) {
             {step.description && (
               <p className="text-sm leading-relaxed text-ink-soft">{step.description}</p>
             )}
-            <p className="mt-2 text-sm leading-relaxed">
-              <span className="font-serif italic text-ink-soft">Why it comes next. </span>
-              {step.explanation}
-            </p>
+            {step.guide ? (
+              <GuideDetails guide={step.guide} />
+            ) : (
+              <p className="mt-2 text-sm leading-relaxed">
+                <span className="font-serif italic text-ink-soft">Why it comes next. </span>
+                {step.explanation}
+              </p>
+            )}
             {step.deadline && (
               <p className="mt-2 text-sm text-ink-soft">
                 Confirmed Deadline:{' '}

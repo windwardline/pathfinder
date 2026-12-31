@@ -539,6 +539,7 @@ function provenanceLabel(source: string) {
     user_correction: 'Your correction',
     user_completion: 'Your completion update',
     user_reopening: 'Your reopening',
+    verified_rule: 'Official rule',
     seed_demonstration: 'Fictional demonstration source',
   };
   return labels[source] ?? source.replaceAll('_', ' ');
