@@ -157,8 +157,10 @@ describe('the Virginia food rulebook', () => {
     }
   });
 
-  it('never mentions registering to vote', () => {
-    expect(JSON.stringify(VIRGINIA_FOOD)).not.toMatch(/voter|vote/i);
+  // Registering with a felony conviction can be a crime.
+  it('never offers a voter card as identity', () => {
+    expect(FOOD_PAPERS.join()).not.toMatch(/vot/i);
+    expect(JSON.stringify(VIRGINIA_FOOD)).not.toMatch(/voter/i);
   });
 
   it('is reviewed every week, and both open questions are settled by the guide', () => {

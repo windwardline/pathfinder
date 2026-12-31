@@ -12,8 +12,9 @@ import { foodGuideVisible } from '@/lib/guide/visibility';
 /** The questions that shaped the route. Leftovers from a hidden one are not sent back. */
 function asked(answers: FoodAnswers): readonly FoodField[] {
   if (answers.citizen === 'no') return ['citizen'];
-  if ('money' in answers) return FOOD_FIELDS;
-  return ['citizen', 'staying', 'treatment'];
+  const treatment = answers.staying === 'program';
+  if ('money' in answers) return FOOD_FIELDS.filter(field => treatment || field !== 'treatment');
+  return treatment ? ['citizen', 'staying', 'treatment'] : ['citizen', 'staying'];
 }
 
 function valuesFrom(form: FormData, fields: readonly FoodField[]): GuideValues {

@@ -150,7 +150,7 @@ Your route to food
 SNAP, above its instructions:
 
 > The form asks if you are violating probation or parole, or running from a
-> felony charge. It also asks about some violent and sexual convictions since
+> felony charge or sentence. It also asks about some violent and sexual convictions since
 > February 2014. Answer truthfully. The office can share answers with police who
 > are looking for someone. If any of this may apply to you, call legal aid first:
 > 866-534-5243. It is free. Virginia law says a drug felony alone is not a reason
@@ -181,12 +181,20 @@ interview and Medicaid steps say so under "Unlocks" and link to the ID guide. No
 step in one route waits on a step in the other.
 
 **Household.** Step 1 says: if you live with others but buy and cook your own food,
-apply as one person. If you live with your spouse, or your parent and you are 21
-or younger, you apply together.
+or plan to once you have SNAP, apply as one person. If you live with your spouse,
+your child who is 21 or younger, or your parent and you are 21 or younger, you apply
+together.
 
 The voter registration card is on the state's list of identity papers. The guide
 leaves it out, as the ID guide does: registering with a felony conviction can be
-a crime.
+a crime. The application itself asks about registering, so the apply step says that
+question is optional and does not affect SNAP.
+
+**Corrections found in review, 2026-12-31.** The apply step names the page the office
+uses to check for seven-day service. Someone in treatment does the interview with the
+staff member who applied. Proof of applying for a Social Security number is due before
+the decision, or with the later proofs under seven-day service. The notice says "a
+felony charge or sentence", as the form does.
 
 ### Expected routes
 

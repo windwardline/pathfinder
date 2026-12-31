@@ -85,7 +85,7 @@ describe('what the food guide tells people', () => {
         createElement(FoodRoute, { result: foodResultFor(answers, TODAY) })
       );
       expect(words).not.toMatch(promise);
-      expect(words).not.toMatch(/voter|register to vote/i);
+      expect(words).not.toMatch(/voter registration card/i);
     }
   });
 
@@ -113,6 +113,45 @@ describe('what the food guide tells people', () => {
     expect(step(answers, 'apply-snap').todo?.join()).toContain('Describe where you stay');
     expect(step(answers, 'interview').todo?.join()).toContain('vault card');
     expect(step(caseOne, 'interview').todo?.join()).not.toContain('vault card');
+  });
+
+  const applySteps = [
+    step(caseOne, 'apply-snap'),
+    step({ ...caseOne, money: 'neither' }, 'apply-snap'),
+    step({ ...caseOne, staying: 'program', treatment: 'yes' }, 'apply-with-staff'),
+  ];
+
+  it('says which page the office needs to check for seven-day service', () => {
+    for (const apply of applySteps) {
+      expect(apply.todo?.join(' ')).toContain('“Expedited Service for SNAP Benefits”');
+      expect(apply.todo?.join(' ')).toContain('phone number');
+    }
+  });
+
+  it('says the question about voting is optional and does not affect SNAP', () => {
+    for (const apply of applySteps) {
+      expect(apply.notes.join(' ')).toMatch(/register to vote.*do not have to answer.*does not affect/);
+    }
+  });
+
+  it('covers people who plan to buy their own food, and parents of someone 21 or younger', () => {
+    const notes = step(caseOne, 'apply-snap').notes.join(' ');
+    expect(notes).toContain('or plan to');
+    expect(notes).toContain('your child who is 21 or younger');
+  });
+
+  it('says when proof from Social Security is due, for each speed', () => {
+    const due = (money: 'under-150' | 'neither') =>
+      step({ ...caseOne, ssnKnown: false, money }, 'ask-ssn').notes.join(' ');
+    expect(due('neither')).toContain('before it decides');
+    expect(due('neither')).not.toContain('7-day');
+    expect(due('under-150')).toContain('With 7-day service');
+  });
+
+  it('tells someone in treatment to do the interview with staff', () => {
+    const inTreatment = { ...caseOne, staying: 'program', treatment: 'yes' } as const;
+    expect(step(inTreatment, 'interview').todo?.[0]).toContain('staff');
+    expect(step(caseOne, 'interview').todo?.join(' ')).not.toContain('staff');
   });
 
   it('says what each step unlocks, and never that Medicaid unlocks food', () => {
@@ -196,6 +235,14 @@ describe('reading the food form', () => {
       expect(JSON.stringify(sent)).not.toMatch(/under-150|prison-form/);
     }
   });
+});
+
+it('does not send back a treatment answer from someone who moved on from it', async () => {
+  const state = await run({ ...answered, treatment: 'yes' });
+  if (state.status !== 'answered') throw new Error('Expected an answer.');
+  expect(state.values.treatment).toBeUndefined();
+  const staying = await run({ ...answered, staying: 'program', treatment: 'yes' });
+  expect(staying).toMatchObject({ values: { treatment: ['yes'] } });
 });
 
 const run = (fields: Record<string, string | string[]>) => buildFoodGuide({ status: 'idle' }, form(fields));

@@ -30,7 +30,7 @@ export const foodText = {
   intro:
     'For adults in Virginia who are home from prison or jail and need food. SNAP is what used to be called food stamps. Answer up to six questions. You get the steps in order, starting with one you can do today.',
   privacy:
-    'We do not ask for your name, your number, how much money you have, or your record. Your answers are used to work out your route and are not kept.',
+    'We do not ask for your name, your Social Security number, exact amounts of money, or your record. Your answers are used to work out your route and are not kept.',
   callFirst:
     'These steps come from published state rules. No office has confirmed them to us, and a worker may ask for something else.',
 };
@@ -56,10 +56,15 @@ export const foodPaperNames: Record<FoodPaper, string> = {
 };
 
 const NOTICE =
-  'The form asks if you are violating probation or parole, or running from a felony charge. It also asks about some violent and sexual convictions since February 2014. Answer truthfully. The office can share answers with police who are looking for someone. If any of this may apply to you, call legal aid first: 866-534-5243. It is free. Virginia law says a drug felony alone is not a reason to refuse SNAP.';
+  'The form asks if you are violating probation or parole, or running from a felony charge or sentence. It also asks about some violent and sexual convictions since February 2014. Answer truthfully. The office can share answers with police who are looking for someone. If any of this may apply to you, call legal aid first: 866-534-5243. It is free. Virginia law says a drug felony alone is not a reason to refuse SNAP.';
 
 const TURN_IT_IN =
   'You can turn in the form the day you ask, even if they tell you not to bother. Ask for a copy with the date on it.';
+
+const FAST_PAGE =
+  'Fill in the page headed “Expedited Service for SNAP Benefits” too: money, rent, utilities, and a phone number if you have one. The office uses it to check for 7-day service.';
+const VOTING =
+  'The form also asks if you want to register to vote. You do not have to answer, and it does not affect SNAP.';
 
 const isApplicant = (answers: FoodAnswers): answers is FoodApplicant => 'money' in answers;
 
@@ -94,6 +99,7 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         link: OFFICES,
         todo: [
           'Fill in your name, address, and signature. That is enough to turn it in.',
+          FAST_PAGE,
           ...(noAddress ? ['No address? Describe where you stay.'] : []),
           ...fast.todo,
         ],
@@ -101,7 +107,9 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         notes: [
           ...fast.notes,
           TURN_IT_IN,
-          'If you live with others but buy and cook your own food, apply as one person. If you live with your husband or wife, or with a parent and you are 21 or younger, you apply together.',
+          'If you live with others but buy and cook your own food, or plan to once you have SNAP, apply as one person.',
+          'You apply together if you live with your husband or wife, with your child who is 21 or younger, or with your parent and you are 21 or younger.',
+          VOTING,
         ],
         notice: NOTICE,
       };
@@ -110,11 +118,12 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         title: 'Ask staff to apply for SNAP with you',
         why: 'In a treatment program, staff turn in the application for you. Your first month counts from the day they do.',
         goTo: 'The staff at your program',
-        todo: ['Ask who handles SNAP, and ask them to send yours today.', ...fast.todo],
+        todo: ['Ask who handles SNAP, and ask them to send yours today.', FAST_PAGE, ...fast.todo],
         bring: [],
         notes: [
           ...fast.notes,
           'This works in approved drug and alcohol programs. Ask staff if yours is one.',
+          VOTING,
         ],
         notice: NOTICE,
       };
@@ -138,6 +147,7 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         todo: ['Be on the call with them. You have to be there.'],
         bring: [],
         notes: [
+          'Need a hospital sooner, or already have Medicaid? Ask staff now. There is a different form.',
           'Applying for SSI before you get out? You can apply for SNAP at the same time.',
           'Come back to this page the day you get out, and apply for SNAP that day.',
         ],
@@ -156,7 +166,7 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         notes: [
           'Some adults must show work from March 1, 2027. People released in the last three months are exempt.',
         ],
-        alsoUnlocks: 'A Medicaid card is one of the papers that can get you a Virginia birth certificate.',
+        alsoUnlocks: 'A Medicaid card can be one of the two papers that get you a Virginia birth certificate.',
       };
     case 'find-person':
       return {
@@ -175,7 +185,12 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         goTo: 'A Social Security office',
         todo: ['Ask for form SS-5.', 'Ask for a paper that shows you applied.'],
         bring: [],
-        notes: ['This does not hold up your SNAP application.'],
+        notes: [
+          applicant?.money === 'neither'
+            ? 'Turn in your SNAP form first. The office needs this proof before it decides.'
+            : 'Turn in your SNAP form first. The office needs this proof before it decides. With 7-day service, it is due with your other papers.',
+          'Social Security will want proof of your birth and of who you are. Ask what they accept.',
+        ],
       };
     case 'interview':
       return {
@@ -183,6 +198,9 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         why: 'The office cannot decide without it. If you miss it, call and ask for another. If you do not, they turn you down on the 30th day.',
         goTo: 'By phone, or at the office',
         todo: [
+          ...(applicant?.staying === 'program'
+            ? ['Do it with the staff member who applied for you. The office cannot do it without them.']
+            : []),
           'Tell them if anything on this list is true. Many adults get only three months of SNAP, and these can lift that limit.',
           ...(noAddress
             ? ['Ask for a “vault card” you can pick up. Cards come by mail, and the post office will not forward them.']
@@ -198,7 +216,8 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
           'You are in drug or alcohol treatment',
           'You get unemployment, or asked for it',
           'You are Native American',
-          'You have had no home for six months or more',
+          'Six months or more without a home, shelters and halfway houses included',
+          'You are in a work program, volunteer, or work in exchange for rent',
         ],
         bring: [
           ...(applicant?.identity ?? []).map(paper => foodPaperNames[paper]),
