@@ -46,6 +46,7 @@ Each acceptance test includes:
 | AT-011 | Virginia ID guide, signed out | The expected steps for each documented case, or a plain refusal with who to call |
 | AT-012 | Saving a guide Route | Steps become Confirmed Facts with official-rule Provenance; completed steps and the person's own Facts survive a replacement |
 | AT-013 | Guide hidden | Page, home link, save page and save API are all absent until the guide is on and all six answers are recorded |
+| AT-014 | Home page, signed out, guide hidden | Says what Pathfinder does, shows a Route the engine ordered, offers a way to start, and never mentions the guide |
 
 ## Cross-Cutting Acceptance Criteria
 

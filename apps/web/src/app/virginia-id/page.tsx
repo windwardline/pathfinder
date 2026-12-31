@@ -8,12 +8,13 @@ import { PublicFrame } from '@/components/guide/PublicFrame';
 import { guideText } from '@/lib/guide/copy';
 import { guideVisible } from '@/lib/guide/visibility';
 import { hasSessionCookie } from '@/lib/session-cookie';
+import { SITE_ORIGIN } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Get a Virginia ID after prison or jail',
   description:
     'What to bring, what it costs, and what to do first to get a Virginia ID card after release, even with no birth certificate.',
-  alternates: { canonical: 'https://pathfinder.windwardline.com/virginia-id' },
+  alternates: { canonical: `${SITE_ORIGIN}/virginia-id` },
 };
 
 export default async function VirginiaIdPage() {
