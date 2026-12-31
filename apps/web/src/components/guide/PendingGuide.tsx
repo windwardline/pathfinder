@@ -4,11 +4,12 @@ import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { GuideId } from '@pathfinder/core';
+import { pendingFood } from '@/lib/food/pending';
 import { GUIDES } from '@/lib/guide/guides';
 import { hasPending } from '@/lib/guide/pending-answers';
 
 const subscribe = () => () => {};
-const HAS: Partial<Record<GuideId, () => boolean>> = { 'va-id': hasPending };
+const HAS: Record<GuideId, () => boolean> = { 'va-food': pendingFood.has, 'va-id': hasPending };
 
 /** Offers each route that was never saved, such as when the first sign-in link expired. */
 export function PendingGuide({ guides }: { guides: GuideId[] }) {
@@ -16,7 +17,7 @@ export function PendingGuide({ guides }: { guides: GuideId[] }) {
 }
 
 function Pending({ guide }: { guide: GuideId }) {
-  const waiting = useSyncExternalStore(subscribe, HAS[guide] ?? (() => false), () => false);
+  const waiting = useSyncExternalStore(subscribe, HAS[guide], () => false);
   if (!waiting) return null;
   return (
     <Link

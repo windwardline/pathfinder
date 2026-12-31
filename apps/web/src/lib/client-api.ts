@@ -1,7 +1,7 @@
 // Typed client for the Pathfinder APIs. Errors always surface — the UI never
 // treats a failed request as an empty result.
 
-import type { GuideAnswers, GuideRecord } from '@pathfinder/core';
+import type { FoodAnswers, GuideAnswers, GuideRecord } from '@pathfinder/core';
 
 export type StepStatus = 'FOCUS' | 'UPCOMING' | 'BLOCKED' | 'COMPLETED';
 export type RouteStatus = 'ACTIVE' | 'BLOCKED' | 'COMPLETED' | 'EMPTY';
@@ -193,17 +193,19 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
+const saveRoute = (path: string, answers: GuideAnswers | FoodAnswers, replaceExisting: boolean) =>
+  request<{ outcome: 'saved' | 'unchanged' | 'replaced'; reroute: RerouteRecord | null }>(path, {
+    method: 'POST',
+    body: JSON.stringify({ answers, replaceExisting, idempotencyKey: crypto.randomUUID() }),
+  });
+
 export const api = {
   getRoute: () => request<RouteResponse>('/api/route'),
   getFacts: () => request<{ facts: FactRecord[] }>('/api/facts'),
   saveGuide: (answers: GuideAnswers, replaceExisting: boolean) =>
-    request<{ outcome: 'saved' | 'unchanged' | 'replaced'; reroute: RerouteRecord | null }>(
-      '/api/guide/virginia-id/save',
-      {
-        method: 'POST',
-        body: JSON.stringify({ answers, replaceExisting, idempotencyKey: crypto.randomUUID() }),
-      }
-    ),
+    saveRoute('/api/guide/virginia-id/save', answers, replaceExisting),
+  saveFoodGuide: (answers: FoodAnswers, replaceExisting: boolean) =>
+    saveRoute('/api/guide/virginia-food/save', answers, replaceExisting),
   getHistory: () => request<{ history: HistoryEntry[] }>('/api/history'),
   extract: (text: string) =>
     request<{ facts: FactRecord[]; omittedCandidates: number }>('/api/ai/extract', {

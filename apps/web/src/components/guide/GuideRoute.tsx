@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { DMV_LIST_URL, PHONE, guideText } from '@/lib/guide/copy';
-import type { GuideResult } from '@/lib/guide/result';
+import type { GuideResult, GuideStep } from '@/lib/guide/result';
 import { GuideDetails } from './GuideDetails';
 
 /** The answer: a route, an honest "no confirmed way", or where to go instead. */
@@ -65,50 +65,73 @@ export function GuideRoute({ result, children }: { result: GuideResult; children
         <p>{guideText.callFirst}</p>
         <Contact phone={PHONE.dmv} />
       </div>
-      <ol className="space-y-3">
-        {result.steps.map((step, index) => {
-          const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : guideText.stateIdUnlocks;
-          return (
-            <li
-              key={step.guide.stepKey}
-              data-step={step.guide.stepKey}
-              className="guide-step rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-6 sm:py-5"
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="font-serif text-xl leading-snug">
-                  {index + 1}. {step.title}
-                </h3>
-                <span className="flex gap-1.5 text-xs font-medium">
-                  {index === 0 && (
-                    <span className="rounded-full bg-spruce-soft px-2.5 py-0.5 text-spruce-ink">
-                      Do this first
-                    </span>
-                  )}
-                  {step.deadline && (
-                    <time
-                      dateTime={step.deadline}
-                      className="rounded-full bg-amber-soft px-2.5 py-0.5 text-amber"
-                    >
-                      By {shortDate(step.deadline)}
-                    </time>
-                  )}
-                </span>
-              </div>
-              <GuideDetails guide={step.guide} />
-              <p className="mt-2.5 text-sm">
-                <span className="font-medium text-ink-soft">Unlocks: </span>
-                {unlocks}
-              </p>
-            </li>
-          );
-        })}
-      </ol>
+      <GuideSteps steps={result.steps} finish={guideText.stateIdUnlocks} />
       {children}
     </>
   );
 }
 
-function Contact({ phone }: { phone: (typeof PHONE)[keyof typeof PHONE] }) {
+/** The numbered steps of any guide's route. */
+export function GuideSteps({
+  steps,
+  finish,
+}: {
+  steps: GuideStep[];
+  /** What a step that nothing waits on leads to. */
+  finish: string;
+}) {
+  return (
+    <ol className="space-y-3">
+      {steps.map((step, index) => {
+        const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : finish;
+        return (
+          <li
+            key={step.guide.stepKey}
+            data-step={step.guide.stepKey}
+            className="guide-step rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-6 sm:py-5"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 className="font-serif text-xl leading-snug">
+                {index + 1}. {step.title}
+              </h3>
+              <span className="flex gap-1.5 text-xs font-medium">
+                {index === 0 && (
+                  <span className="rounded-full bg-spruce-soft px-2.5 py-0.5 text-spruce-ink">
+                    Do this first
+                  </span>
+                )}
+                {step.deadline && (
+                  <time
+                    dateTime={step.deadline}
+                    className="rounded-full bg-amber-soft px-2.5 py-0.5 text-amber"
+                  >
+                    By {shortDate(step.deadline)}
+                  </time>
+                )}
+              </span>
+            </div>
+            <GuideDetails guide={step.guide} />
+            <p className="mt-2.5 text-sm">
+              <span className="font-medium text-ink-soft">Unlocks: </span>
+              {unlocks}
+            </p>
+            {step.guide.alsoUnlocks && (
+              <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                {step.guide.alsoUnlocks}
+              </p>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function Contact({
+  phone,
+}: {
+  phone: { label: string; number: string; href: string };
+}) {
   return (
     <p className="font-medium">
       {phone.label}:{' '}

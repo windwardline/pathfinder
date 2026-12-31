@@ -195,6 +195,23 @@ body {
   }
 }
 
+/* The food guide asks only what the answers so far call for. */
+@supports selector(:has(a)) {
+  .food-form:not(:has([name='citizen'][value='yes']:checked)) .food-staying,
+  .food-form:not(:has([name='citizen'][value='yes']:checked)) .food-treatment,
+  .food-form:not(:has([name='citizen'][value='yes']:checked)) .food-applicant,
+  .food-form:not(:has([name='staying'][value='program']:checked)) .food-treatment,
+  .food-form:not(:has([name='staying']:checked)) .food-applicant,
+  .food-form:has([name='staying'][value='inside']:checked) .food-applicant,
+  .food-form:has([name='staying'][value='program']:checked):not(
+      :has([name='treatment'][value='yes']:checked)
+    )
+    .food-applicant,
+  .no-js-only {
+    display: none;
+  }
+}
+
 /* Numbered here, so a hidden follow-up never leaves a gap in the count. */
 .guide-form {
   counter-reset: guide-question;

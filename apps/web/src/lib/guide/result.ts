@@ -81,11 +81,16 @@ export function resultFor(
     kind: 'route',
     planHash: planned.planHash,
     refusable: planned.refusable,
-    steps: routeForPlan(planned.facts).steps.map(({ actionId, title, unlocks, deadline, guide }) => {
-      if (!guide) throw new Error('A guide step has no guide record.');
-      return { actionId, title, unlocks, ...(deadline ? { deadline } : {}), guide };
-    }),
+    steps: stepsFrom(planned.facts),
   };
+}
+
+/** A guide's Facts as the steps a reader sees, in the Route Engine's order. */
+export function stepsFrom(facts: Fact[]): GuideStep[] {
+  return routeForPlan(facts).steps.map(({ actionId, title, unlocks, deadline, guide }) => {
+    if (!guide) throw new Error('A guide step has no guide record.');
+    return { actionId, title, unlocks, ...(deadline ? { deadline } : {}), guide };
+  });
 }
 
 /** Papers that would get a birth certificate: one from the first list, or two from the second. */

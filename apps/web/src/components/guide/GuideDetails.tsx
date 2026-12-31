@@ -16,12 +16,35 @@ export function GuideDetails({
       {guide.notice && (
         <div className="mt-3 rounded-lg bg-amber-soft px-3.5 py-3 text-sm leading-relaxed">
           <p className="font-medium">Before you do this</p>
-          <p className="mt-0.5">{guide.notice}</p>
+          <p className="mt-0.5">
+            <WithPhones text={guide.notice} />
+          </p>
         </div>
       )}
       <dl className="mt-3 grid gap-x-5 gap-y-2.5 text-sm leading-relaxed sm:grid-cols-[6.5rem_1fr]">
       {why && <Row term="Why">{guide.why}</Row>}
-      {guide.goTo && <Row term="Go to">{guide.goTo}</Row>}
+      {(guide.goTo || guide.link) && (
+        <Row term="Go to">
+          <WithPhones text={guide.goTo ?? ''} />
+          {guide.link && (
+            <a
+              href={guide.link.url}
+              target="_blank"
+              rel="noreferrer"
+              className="guide-source -my-1.5 block w-fit py-3 text-spruce underline underline-offset-2"
+            >
+              {guide.link.label}
+            </a>
+          )}
+        </Row>
+      )}
+      {guide.todo && guide.todo.length > 0 && (
+        <Row term="Do">
+          {guide.todo.map(item => (
+            <p key={item}>{item}</p>
+          ))}
+        </Row>
+      )}
       {guide.bring.length > 0 && (
         <Row term={gathers ? 'What counts' : 'Bring'}>
           <ul className="list-disc space-y-0.5 pl-4">
@@ -35,7 +58,9 @@ export function GuideDetails({
       {guide.notes.length > 0 && (
         <Row term="Know this">
           {guide.notes.map(note => (
-            <p key={note}>{note}</p>
+            <p key={note}>
+              <WithPhones text={note} />
+            </p>
           ))}
         </Row>
       )}
@@ -52,6 +77,25 @@ export function GuideDetails({
       </Row>
       </dl>
     </>
+  );
+}
+
+const PHONE = /((?:1-)?\d{3}-\d{3}-\d{4})/;
+
+/** Turns each phone number in a sentence into a link that dials it. */
+function WithPhones({ text }: { text: string }) {
+  return text.split(PHONE).map((part, index) =>
+    PHONE.test(part) ? (
+      <a
+        key={index}
+        href={`tel:+1${part.replace(/^1-/, '').replaceAll('-', '')}`}
+        className="-my-3 inline-block whitespace-nowrap py-3 text-spruce underline underline-offset-2"
+      >
+        {part}
+      </a>
+    ) : (
+      part
+    )
   );
 }
 
