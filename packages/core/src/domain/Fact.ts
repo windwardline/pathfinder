@@ -1,3 +1,4 @@
+import type { GuideRecord } from '../rules/guide-record';
 import { Provenance } from './Provenance';
 
 export enum FactStatus {
@@ -29,6 +30,8 @@ export interface ActionFactPayload {
       effortCost?: number;
     };
   };
+  /** Present on Actions written by a guide. Server-owned. */
+  guide?: GuideRecord;
 }
 
 export interface DependencyFactPayload {

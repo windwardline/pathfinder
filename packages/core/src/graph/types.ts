@@ -1,3 +1,6 @@
+import type { GuideRecord } from '../rules/guide-record';
+
+
 export interface GraphNode {
   id: string;
   type: 'GOAL' | 'ACTION' | 'REQUIREMENT' | 'OBLIGATION' | 'CONSTRAINT' | 'DEADLINE' | 'BLOCKER' | 'UNLOCK';
@@ -28,6 +31,8 @@ export interface Action extends GraphNode {
     conflictAvoidance?: number;
     effortCost?: number;
   };
+  /** Passed through to the Route step. Never read for ordering. */
+  guide?: GuideRecord;
 }
 
 export interface Requirement extends GraphNode {

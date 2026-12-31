@@ -18,6 +18,8 @@ export * from './rules/dates';
 export * from './rules/virginia-id';
 export * from './rules/review';
 export * from './rules/planner';
+export * from './rules/guide-record';
+export * from './rules/plan-route';
 
 export * from './history/RouteHistory';
 export * from './db/schema';

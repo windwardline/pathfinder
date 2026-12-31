@@ -228,6 +228,7 @@ export class RouteEngine {
         deadline: action.routing?.deadline,
         mandatoryObligation: action.routing?.mandatoryObligation,
         constraintIds: [...(graph.actionConstraintIds.get(id) ?? [])].sort(),
+        ...(action.guide ? { guide: action.guide } : {}),
       });
     }
 
@@ -253,6 +254,7 @@ export class RouteEngine {
         deadline: action.routing?.deadline,
         mandatoryObligation: action.routing?.mandatoryObligation,
         constraintIds: [...(graph.actionConstraintIds.get(id) ?? [])].sort(),
+        ...(action.guide ? { guide: action.guide } : {}),
       });
     }
 
