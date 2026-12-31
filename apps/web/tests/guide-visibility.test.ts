@@ -7,13 +7,11 @@ const book = (answer: string | null): Rulebook => ({
   confirmations: VIRGINIA_ID.confirmations.map(item => ({
     ...item,
     answer,
-    office: answer && 'DMV',
-    answeredOn: answer && '2027-01-04',
   })),
 });
 
 describe('guide visibility', () => {
-  it('stays hidden in production until the calls are answered', () => {
+  it('stays hidden in production until all six questions are answered', () => {
     expect(guideVisible({ ID_GUIDE: 'on', VERCEL_ENV: 'production' }, book(null))).toBe(false);
     expect(guideVisible({ ID_GUIDE: 'on', VERCEL_ENV: 'production' }, book('Yes'))).toBe(true);
   });

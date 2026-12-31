@@ -18,9 +18,11 @@ const OWNER = 'Michael Peacock';
 const CHECKED = '2026-12-31';
 
 const DMV_141: RuleSource = {
+  // The edition DMV's ID card page links to. A 07/01/2026 draft is also on the
+  // site; no rule here rests on it alone.
   label: 'Virginia DMV, form DMV 141',
-  url: 'https://www.dmv.virginia.gov/sites/default/files/documents/DMV-141_draft_07012026.pdf',
-  edition: '07/01/2026',
+  url: 'https://www.dmv.virginia.gov/sites/default/files/forms/dmv141.pdf',
+  edition: '06/28/2024',
   checkedOn: CHECKED,
 };
 const DMV_ID: RuleSource = {
@@ -53,6 +55,18 @@ const VDH_FAQ: RuleSource = {
   edition: '12/16/2026',
   checkedOn: CHECKED,
 };
+const VDH_ID_LIST: RuleSource = {
+  label: 'Virginia Department of Health, ID requirements',
+  url: 'https://www.vdh.virginia.gov/vital-records/id-requirements/',
+  edition: '01/28/2026',
+  checkedOn: CHECKED,
+};
+const CORRECTIONS_REPORT: RuleSource = {
+  label: 'Virginia Department of Corrections, House Document 10',
+  url: 'https://rga.lis.virginia.gov/Published/2025/HD10/PDF',
+  edition: '11/01/2025',
+  checkedOn: CHECKED,
+};
 const CDC: RuleSource = {
   label: 'CDC list of state vital records offices',
   url: 'https://www.cdc.gov/nchs/w2w/index.htm',
@@ -61,7 +75,7 @@ const CDC: RuleSource = {
 };
 
 /** The edition date where the source states one that governs, otherwise the day it was first read. */
-const EFFECTIVE = new Map<RuleSource, string>([[DMV_141, '2026-07-01']]);
+const EFFECTIVE = new Map<RuleSource, string>([[DMV_141, '2024-06-28']]);
 const effectiveFrom = (source: RuleSource) => EFFECTIVE.get(source) ?? CHECKED;
 
 function use(
@@ -122,12 +136,13 @@ const secondaryBirth: PaperId[] = [
 ];
 
 export const VIRGINIA_ID: Rulebook = {
-  version: 'va-id/2027.1',
+  version: 'va-id/2027.2',
   uses: [
-    // The statute counts 120 days from release and DMV from issue. The planner
-    // uses whichever ends first. The form is not on the legal presence list.
-    use('prison-form', 'identity', DMV_141, { validDays: 120 }),
-    use('prison-form', 'residency-primary', STATUTE, { fills: 2, validDays: 120 }),
+    // The statute counts 120 days from release and DMV's draft from issue. The
+    // planner uses whichever ends first. The form is on no legal presence list,
+    // and DMV 141 counts it as one proof of address, not two.
+    use('prison-form', 'identity', STATUTE, { validDays: 120 }),
+    use('prison-form', 'residency-primary', STATUTE, { validDays: 120 }),
     use('birth-certificate', 'identity', DMV_141),
     use('birth-certificate', 'legal-presence', DMV_141),
     use('us-passport', 'identity', DMV_141),
@@ -212,36 +227,60 @@ export const VIRGINIA_ID: Rulebook = {
     }),
   ],
   confirmations: [
-    { id: 1, question: 'Which DMV 141 edition is in force?', answer: null, office: null, answeredOn: null },
+    {
+      id: 1,
+      question: 'Which DMV 141 edition is in force?',
+      settledBy: 'source',
+      answer:
+        'DMV’s ID card page links the 06/28/2024 edition. A 07/01/2026 file on the site is named a draft and is not linked there. The rules use the linked edition.',
+      sources: [DMV_ID, DMV_141],
+      answeredOn: CHECKED,
+    },
     {
       id: 2,
       question:
         "Is the prison's Offender Identification form the same as the Offender Information Form on the DMV and VDH lists, and do local jails issue it?",
-      answer: null,
-      office: null,
-      answeredOn: null,
+      settledBy: 'source',
+      answer:
+        'The Department of Corrections describes its watermarked Offender Information Form as the form the statute prescribes. Probation officers issue one too. The same report says jails have no standard form.',
+      sources: [CORRECTIONS_REPORT, STATUTE],
+      answeredOn: CHECKED,
     },
-    { id: 3, question: 'Does DMV accept the form as proof of legal presence?', answer: null, office: null, answeredOn: null },
+    {
+      id: 3,
+      question: 'Does DMV accept the form as proof of legal presence?',
+      settledBy: 'guide',
+      answer:
+        'The statute says it may serve. DMV 141 does not list it. The guide never counts it, and always asks for a birth certificate or passport.',
+      sources: [STATUTE, DMV_141],
+      answeredOn: CHECKED,
+    },
     {
       id: 4,
       question: 'Can a person buy a Virginia birth certificate and apply for an ID card in the same visit?',
-      answer: null,
-      office: null,
-      answeredOn: null,
+      settledBy: 'guide',
+      answer:
+        'DMV says eligible customers leave with the record in hand. It does not say whether they can apply for an ID on that visit. The guide tells the reader to ask.',
+      sources: [DMV_RECORDS],
+      answeredOn: CHECKED,
     },
     {
       id: 5,
       question: 'Does one birth certificate prove both identity and legal presence?',
-      answer: null,
-      office: null,
-      answeredOn: null,
+      settledBy: 'source',
+      answer:
+        'DMV 141 lists a birth document for U.S. citizens under one heading, “Proof of Identification and Legal Presence”, and again on each separate list.',
+      sources: [DMV_141],
+      answeredOn: CHECKED,
     },
     {
       id: 6,
       question: 'Can the form still be used to order a birth certificate after 120 days?',
-      answer: null,
-      office: null,
-      answeredOn: null,
+      settledBy: 'guide',
+      answer:
+        'Neither list of papers for a birth certificate states a time limit for it. The guide tells a person whose form is older to call first.',
+      sources: [DMV_RECORDS_LIST, VDH_ID_LIST],
+      answeredOn: CHECKED,
     },
   ],
 };

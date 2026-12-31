@@ -32,7 +32,7 @@ const created: string[] = [];
 const today = virginiaToday();
 
 const prisonForm: GuideAnswers = {
-  papers: ['prison-form', 'ssn-known'],
+  papers: ['prison-form', 'shelter-agreement', 'ssn-known'],
   born: 'virginia',
   formIssuedOn: addDays(today, -28),
   releasedOn: addDays(today, -27),
@@ -121,7 +121,7 @@ integration('saving a guide route', () => {
     expect(saved[1].deadline).toBeTruthy();
     const records = await db.select().from(provenance).where(eq(provenance.userId, userId));
     expect(records.map(record => record.sourceReference)).toContain(
-      'va-id/2027.1#va-id.step.birth-certificate-dmv'
+      'va-id/2027.2#va-id.step.birth-certificate-dmv'
     );
     expect(new Set(records.map(record => record.sourceType))).toEqual(new Set(['VERIFIED_RULE']));
     expect(await count(rerouteEvents)).toBe(1);

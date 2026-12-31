@@ -27,8 +27,19 @@ certificate needs identification.
   keeps completed steps, and never removes a Fact the person added.
 - The guide covers adults born in the United States who want a standard Virginia
   ID card. Everyone else is sent to the official list.
-- The guide stays hidden in production until the owner has turned it on and the
-  six open questions in the rulebook have answers from the agencies.
+- The guide stays hidden in production until the owner has turned it on and each
+  of the six open questions in the rulebook has an answer and its sources.
+- On 2026-12-31 the owner decided to launch on published sources, without calls to
+  the agencies. Three questions are answered by a source. No source settles the
+  other three: whether the prison form proves legal presence, whether one visit
+  is enough, and whether the form can order a birth certificate after 120 days.
+  The guide relies on none of them, and tells the reader to ask or call.
+- The prison form's last day is the earlier of 120 days from release, which the
+  statute sets, and 120 days from issue, which only DMV's draft form states. The
+  issue date is a caution. When the release date is blank, the guide has only the
+  issue date, so it tells anyone released before that date to go sooner.
+- Every route says that it comes from published rules, that no office has
+  confirmed it, and which number to call first.
 
 ## Consequences
 

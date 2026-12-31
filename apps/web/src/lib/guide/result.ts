@@ -45,11 +45,11 @@ export interface PlannedGuide {
 export function planFor(
   answers: GuideAnswers,
   today: string,
-  options: { now: Date; newId: (ref: string) => string }
+  options: { now: Date; newId: (ref: string) => string; refused?: PaperId[] }
 ): PlannedGuide | Exclude<GuideResult, { kind: 'route' }> {
   const plan = planGuide(VIRGINIA_ID, answers, today);
   if (plan.kind === 'not-covered') return plan;
-  if (plan.kind === 'no-confirmed-way') return { kind: plan.kind, ...openings(answers.papers) };
+  if (plan.kind === 'no-confirmed-way') return { kind: plan.kind, ...openings([...answers.papers, ...(options.refused ?? [])]) };
 
   const planHash = sha256({
     version: VIRGINIA_ID.version,
@@ -70,8 +70,12 @@ export function planFor(
   };
 }
 
-export function resultFor(answers: GuideAnswers, today: string): GuideResult {
-  const planned = planFor(answers, today, { now: new Date(0), newId: ref => ref });
+export function resultFor(
+  answers: GuideAnswers,
+  today: string,
+  refused: PaperId[] = []
+): GuideResult {
+  const planned = planFor(answers, today, { now: new Date(0), newId: ref => ref, refused });
   if ('kind' in planned) return planned;
   return {
     kind: 'route',

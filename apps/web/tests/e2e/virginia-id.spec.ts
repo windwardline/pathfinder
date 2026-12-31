@@ -18,7 +18,7 @@ async function expectAccessible(page: Page) {
   ).toEqual([]);
 }
 
-/** Born in Virginia, with a four-week-old prison form and nothing else. */
+/** Born in Virginia, with a four-week-old prison form and a shelter agreement. */
 async function answerCaseOne(page: Page) {
   const issued = addDays(virginiaToday(), -28);
   await page.getByLabel('Prison release form').check();
@@ -27,7 +27,7 @@ async function answerCaseOne(page: Page) {
   await page.getByLabel('Yes, all nine digits').check();
   await page
     .getByRole('group', { name: /What can show where you live/ })
-    .getByLabel('None of these')
+    .getByLabel('Approved homeless shelter agreement')
     .check();
   await page.getByRole('button', { name: 'Show my route' }).click();
 }

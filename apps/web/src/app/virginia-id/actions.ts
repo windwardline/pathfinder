@@ -49,7 +49,7 @@ export async function buildGuide(_previous: GuideState, form: FormData): Promise
     answers: parsed.answers,
     values: valuesFrom(form, refused),
     refused,
-    result: resultFor(parsed.answers, today),
+    result: resultFor(parsed.answers, today, refused),
   };
 }
 

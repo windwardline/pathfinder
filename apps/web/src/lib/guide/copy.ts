@@ -9,7 +9,7 @@ import type {
 
 /**
  * Every word of the Virginia ID guide. It is one file so that a translation, or
- * a change after a phone call, happens in one place. Import types only: this
+ * a change to a rule, happens in one place. Import types only: this
  * file is also used in the browser.
  */
 
@@ -23,7 +23,7 @@ export const PHONE = {
 } as const;
 
 export const DMV_LIST_URL =
-  'https://www.dmv.virginia.gov/sites/default/files/documents/DMV-141_draft_07012026.pdf';
+  'https://www.dmv.virginia.gov/sites/default/files/forms/dmv141.pdf';
 
 /** `name` is the paper on a list. `hint` helps a person recognize it. */
 /** Papers that count once, whichever of them someone holds. */
@@ -32,7 +32,7 @@ export const kindNames = { 'utility-bill': 'Utility bill, six months old or less
 export const paperNames: Record<PaperId, { name: string; hint?: string }> = {
   'prison-form': {
     name: 'Prison release form',
-    hint: 'Virginia calls it the Offender Information Form.',
+    hint: 'Virginia calls it the Offender Information Form. Papers from a local jail are not this form.',
   },
   'probation-form': {
     name: 'U.S. Probation form',
@@ -95,7 +95,6 @@ export const SSN_PAPERS = [
   'W-2 form',
   'Pay stub that shows your full number',
   'SSA-1099 or other 1099 form that shows your full number',
-  'Prison release form under 120 days old, if it shows your full number',
 ];
 
 export const guideText = {
@@ -105,6 +104,10 @@ export const guideText = {
   privacy:
     'We do not ask for your name, your number, or your record. Your answers are used to work out your route and are not kept.',
   disclaimer: 'This is not legal advice. Pathfinder is not run by the state.',
+  callFirst:
+    'These steps come from published state rules. No office has confirmed them to us, and a clerk may ask for something else. Call before you go.',
+  probationOfficer:
+    'If you are on state probation or parole, ask your officer for an Offender Information Form. It is on the list of papers for a birth certificate.',
   stateIdUnlocks: 'Jobs, bank accounts, and housing that ask for ID',
 };
 
@@ -122,7 +125,10 @@ const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepTe
     why: `${PROVES} What you have now is enough to order it.`,
     goTo: 'Any DMV customer service center',
     bring: step.bring.map(paper => paperNames[paper].name),
-    notes: ['Bring originals, not copies.'],
+    notes: [
+      'Bring originals, not copies.',
+      'If DMV finds your record, you can leave with it that day. Ask if you can apply for your ID on the same visit.',
+    ],
   }),
   'birth-certificate-relative': () => ({
     title: 'Have a relative order your birth certificate',
@@ -147,6 +153,7 @@ const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepTe
     title: 'Gather proof of your Virginia address',
     why: [
       addressNeed(step.have),
+      !step.have.includes('prison-form') &&
       plan.steps.some(other => other.bring.includes('prison-form'))
         ? 'Do not count on your prison form here. It proves your address for only 120 days.'
         : '',
@@ -165,7 +172,7 @@ const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepTe
   'state-id': (step, plan) => ({
     title: 'Apply for your state ID',
     why: plan.formLastDay
-      ? `Go by ${longDate(plan.formLastDay)}. After that day DMV will not take your prison form as proof of who you are and where you live.`
+      ? `Go by ${longDate(plan.formLastDay)}. After that day DMV may not take your prison form as proof of where you live.`
       : 'With these papers you have everything on DMV’s list.',
     goTo: 'Any DMV customer service center',
     bring: step.bring.map(paper => paperNames[paper].name),
@@ -188,6 +195,9 @@ const PRIMARY_ADDRESS: PaperId[] = [
 const SECONDARY_ADDRESS: PaperId[] = ['postmarked-mail', 'government-letter', 'business-bill'];
 
 function addressNeed(have: PaperId[]): string {
+  if (have.includes('prison-form')) {
+    return 'DMV asks for two proofs. Your prison form counts as one for up to 120 days after your release, so you need one more. After that you need two.';
+  }
   if (have.some(paper => PRIMARY_ADDRESS.includes(paper))) {
     return 'DMV asks for two proofs. You have one, so you need one more.';
   }
@@ -217,6 +227,11 @@ export const stepCopy: StepCopy = (step, plan) => {
   }
   if (step.flags.includes('form-date-unknown')) {
     notes.unshift('If your form is over 120 days old, call first.');
+  }
+  if (step.flags.includes('release-date-unknown')) {
+    notes.unshift(
+      'If you were released before the date on your form, go sooner. The law counts 120 days from your release.'
+    );
   }
   if (step.flags.includes('rule-overdue')) {
     notes.unshift(`Last checked on ${longDate(step.rule.source.checkedOn)}. Call before you go.`);

@@ -22,7 +22,11 @@ export interface GuideAnswers {
   born: 'virginia' | 'other-state' | 'outside-us';
 }
 
-export type StepFlag = 'form-over-120-days' | 'form-date-unknown' | 'rule-overdue';
+export type StepFlag =
+  | 'form-over-120-days'
+  | 'form-date-unknown'
+  | 'release-date-unknown'
+  | 'rule-overdue';
 
 export interface PlannedStep {
   key: StepKey;
@@ -50,7 +54,13 @@ export type GuidePlan =
 const GOAL: StepKey = 'state-id';
 const FORM_DAYS = 120;
 
-/** The earlier of 120 days from issue (DMV) and from release (statute). Unknown without an issue date. */
+/**
+ * The earlier of 120 days from issue and from release. The statute counts from
+ * release. Only DMV's draft form counts from issue, so with both dates that one
+ * is a caution. With no release date it can be too late, because a probation
+ * officer may issue the form after release: `release-date-unknown` warns the
+ * reader. Unknown without an issue date.
+ */
 export function formLastDay(issuedOn?: string, releasedOn?: string): string | undefined {
   if (!issuedOn) return undefined;
   const from = releasedOn && releasedOn < issuedOn ? releasedOn : issuedOn;
@@ -76,7 +86,7 @@ export function planGuide(book: Rulebook, answers: GuideAnswers, today: string):
 
   const plans = goal
     ? minimalReaching(optional, chosen => reach(chosen, goal, held, uses, today, lastDay))
-        .map(chosen => describePlan(chosen, goal, held, uses, today, lastDay))
+        .map(chosen => describePlan(chosen, goal, held, uses, today, lastDay, Boolean(answers.releasedOn)))
     : [];
   if (plans.length === 0) {
     return { kind: 'no-confirmed-way', missing: ['birth-primary', 'birth-secondary'] };
@@ -183,7 +193,8 @@ function describePlan(
   held: PaperId[],
   uses: PaperUse[],
   today: string,
-  lastDay: string | undefined
+  lastDay: string | undefined,
+  releaseKnown: boolean
 ): GuideRoutePlan {
   const steps = reached.map(({ step, day, papers }): PlannedStep => {
     const usable = uses.filter(use => usableOn(use, day, lastDay));
@@ -202,6 +213,9 @@ function describePlan(
     if (bring.includes('prison-form') && step !== goal) {
       if (lastDay === undefined) flags.push('form-date-unknown');
       else if (today > lastDay) flags.push('form-over-120-days');
+    }
+    if (bring.includes('prison-form') && step === goal && !releaseKnown) {
+      flags.push('release-date-unknown');
     }
     if ([step, ...relied].some(rule => isOverdue(rule, today))) flags.push('rule-overdue');
     return {
