@@ -170,6 +170,25 @@ describe('the prison form', () => {
     );
   });
 
+  it('warns that its last day may be earlier when the release date is unknown', () => {
+    const flags = (dates: Partial<GuideAnswers>) =>
+      route(
+        planGuide(
+          VIRGINIA_ID,
+          {
+            papers: ['birth-certificate', 'prison-form', 'shelter-agreement', 'ssn-known'],
+            born: 'virginia',
+            ...dates,
+          },
+          TODAY
+        )
+      ).steps.find(step => step.key === 'state-id')!.flags;
+    expect(flags({ formIssuedOn: '2026-12-03' })).toEqual(['release-date-unknown']);
+    expect(flags(validForm)).toEqual([]);
+    // Without an issue date the form is not used, so there is no last day to doubt.
+    expect(flags({})).toEqual([]);
+  });
+
   it('is flagged only once it is over 120 days old', () => {
     const flags = (name: string) =>
       route(planGuide(VIRGINIA_ID, caseNamed(name).answers, TODAY)).steps.find(

@@ -128,11 +128,21 @@ describe('the guide action', () => {
     expect(result.steps[1].guide.why).toContain('one more');
   });
 
+  it('tells a reader who left the release date blank that the day may be sooner', async () => {
+    const { result } = await answer(
+      cases[0].entries.filter(([name]) => name !== 'releasedOn')
+    );
+    if (result.kind !== 'route') throw new Error('Expected a route.');
+    expect(result.steps[1].guide.notes?.[0]).toBe(
+      'If you were released before the date on your form, go sooner. The law counts 120 days from your release.'
+    );
+  });
+
   it('counts a current prison form as one address proof and asks for one more', async () => {
     const { result } = await answer(cases[2].entries);
     if (result.kind !== 'route') throw new Error('Expected a route.');
     expect(result.steps[0].guide.why).toBe(
-      'DMV asks for two proofs. Your prison form counts as one until it is 120 days old, so you need one more. After that you need two.'
+      'DMV asks for two proofs. Your prison form counts as one for up to 120 days after your release, so you need one more. After that you need two.'
     );
   });
 

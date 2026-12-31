@@ -36,7 +36,8 @@ certificate needs identification.
   The guide relies on none of them, and tells the reader to ask or call.
 - The prison form's last day is the earlier of 120 days from release, which the
   statute sets, and 120 days from issue, which only DMV's draft form states. The
-  issue date is a caution. It can send a person early, never late.
+  issue date is a caution. When the release date is blank, the guide has only the
+  issue date, so it tells anyone released before that date to go sooner.
 - Every route says that it comes from published rules, that no office has
   confirmed it, and which number to call first.
 

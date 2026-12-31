@@ -196,7 +196,7 @@ const SECONDARY_ADDRESS: PaperId[] = ['postmarked-mail', 'government-letter', 'b
 
 function addressNeed(have: PaperId[]): string {
   if (have.includes('prison-form')) {
-    return 'DMV asks for two proofs. Your prison form counts as one until it is 120 days old, so you need one more. After that you need two.';
+    return 'DMV asks for two proofs. Your prison form counts as one for up to 120 days after your release, so you need one more. After that you need two.';
   }
   if (have.some(paper => PRIMARY_ADDRESS.includes(paper))) {
     return 'DMV asks for two proofs. You have one, so you need one more.';
@@ -227,6 +227,11 @@ export const stepCopy: StepCopy = (step, plan) => {
   }
   if (step.flags.includes('form-date-unknown')) {
     notes.unshift('If your form is over 120 days old, call first.');
+  }
+  if (step.flags.includes('release-date-unknown')) {
+    notes.unshift(
+      'If you were released before the date on your form, go sooner. The law counts 120 days from your release.'
+    );
   }
   if (step.flags.includes('rule-overdue')) {
     notes.unshift(`Last checked on ${longDate(step.rule.source.checkedOn)}. Call before you go.`);
