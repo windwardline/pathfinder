@@ -31,7 +31,6 @@ export const metadata: Metadata = {
   icons: {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
-    apple: "/apple-touch-icon.png",
   },
   // Titles and descriptions are filled in from each page's own.
   openGraph: { type: "website", siteName: "Pathfinder", locale: "en_US" },

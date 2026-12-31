@@ -297,5 +297,5 @@ function quoteTitles(titles: string[]): string {
  */
 function beforeStep(title: string): string {
   const match = title.match(/^complete\s+(.*)$/i);
-  return match ? `you can complete ${match[1]}.` : quoteTitles([title]);
+  return match ? `you can complete ${match[1].replace(/\.$/, '')}.` : quoteTitles([title]);
 }

@@ -119,6 +119,21 @@ describe('RouteEngine - Golden Fixtures', () => {
     expect(route.steps[route.steps.length - 1].actionId).toBe('f-birth');
   });
 
+  it('ends the sentence once when a title brings its own punctuation', () => {
+    const why = (title: string) =>
+      buildRoute([
+        actionFact('a', 'First'),
+        actionFact('b', title),
+        dependencyFact('d', 'a', 'b'),
+      ]).steps[0].explanation;
+    expect(why('Complete the intake form.')).toBe(
+      'This comes next because it is required before you can complete the intake form.'
+    );
+    expect(why('Call the clinic.')).toBe(
+      'This comes next because it is required before “Call the clinic.”'
+    );
+  });
+
   it('names a step by its title, so the sentence never runs two verbs together', () => {
     const route = buildRoute([
       actionFact('id', 'Obtain a state ID'),
