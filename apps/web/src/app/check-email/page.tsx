@@ -16,12 +16,12 @@ export default function CheckEmailPage() {
         </span>
         <h1 className="mt-6 font-serif text-3xl tracking-tight">Check your email</h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-          We sent you a sign-in link. It stays valid for 15 minutes — open it on this device to
-          continue to your Route.
+          We sent you a sign-in link. It works for 15 minutes. Open it on this device. If it does not
+          come in a few minutes, look in your spam folder.
         </p>
         <a
           href="/signin"
-          className="mt-8 inline-block text-sm text-spruce underline-offset-2 hover:underline"
+          className="mt-5 inline-flex min-h-11 items-center text-sm text-spruce underline-offset-2 hover:underline"
         >
           Use a different email
         </a>

@@ -10,7 +10,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
-    "db:reapply-deletions": "tsx src/db/reapply-deletions.ts"
+    "db:reapply-deletions": "tsx src/db/reapply-deletions.ts",
+    "rules:review": "tsx src/rules/check-review.ts"
   },
   "dependencies": {
     "@auth/core": "^0.41.3",

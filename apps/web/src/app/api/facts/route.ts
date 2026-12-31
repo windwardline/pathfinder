@@ -7,7 +7,7 @@ import {
   facts as factsTable,
   provenance as provenanceTable,
 } from '@pathfinder/core';
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { auth } from '@/auth';
 import { factsRequestSchema } from '@/lib/validation';
 import {
@@ -24,10 +24,11 @@ import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
 import { recordAuditEvent } from '@/lib/audit';
 import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { provenanceIntegrityHash } from '@/lib/provenance';
-import { followCorrections } from '@/lib/fact-references';
+import { followCorrections, referencedIds } from '@/lib/fact-references';
 import { affectedActionIds, canLinkResolution } from '@/lib/fact-presentation';
 import type { FactPayload } from '@/lib/client-api';
 import { emitOperationalEvent } from '@/lib/telemetry';
+import { logFailure } from '@/lib/log-failure';
 
 class FactMutationError extends Error {
   constructor(
@@ -161,6 +162,12 @@ export async function POST(request: Request) {
               );
             }
             const replacementId = crypto.randomUUID();
+            // A guide record is server-owned, so the request schema drops it.
+            // A correction changes the wording and keeps what the guide wrote.
+            const guide = toDomainFact(existing)?.payload.guide;
+            const replacementPayload = guide
+              ? { ...req.replacementPayload, guide }
+              : req.replacementPayload;
             const requestedProvenance = req.provenanceId
               ? (
                   await tx
@@ -190,7 +197,7 @@ export async function POST(request: Request) {
                 id: replacementId,
                 userId,
                 factType: req.replacementPayload.key,
-                factText: JSON.stringify(req.replacementPayload),
+                factText: JSON.stringify(replacementPayload),
                 status: FactStatus.Proposed,
                 supersedesFactId: existing.id,
                 provenanceId: requestedProvenance?.id,
@@ -281,6 +288,34 @@ export async function POST(request: Request) {
               .where(currentFactPredicate(existing, userId, FactStatus.Confirmed))
               .returning();
             if (!updated) throw concurrentMutation('expiration');
+            // A guide writes hidden links between its steps. Taking off a step takes
+            // off its links; a link the person made themselves still refuses below.
+            const links = factsBefore.filter(
+              fact =>
+                fact.payload.guide &&
+                fact.payload.key !== 'ACTION' &&
+                referencedIds(fact.payload).includes(existing.id)
+            );
+            if (links.length > 0) {
+              await tx
+                .update(factsTable)
+                .set({
+                  status: FactStatus.Expired,
+                  expiresAt: expiredAt,
+                  version: sql`${factsTable.version} + 1`,
+                  updatedAt: expiredAt,
+                })
+                .where(
+                  and(
+                    eq(factsTable.userId, userId),
+                    eq(factsTable.status, FactStatus.Confirmed),
+                    inArray(factsTable.id, links.map(fact => fact.id))
+                  )
+                );
+              for (const link of links) {
+                await recordFactEvent(tx, link.id, userId, 'EXPIRE', userId, 'GUIDE_STEP_REMOVED');
+              }
+            }
             await recordFactEvent(
               tx,
               existing.id,
@@ -524,7 +559,7 @@ export async function POST(request: Request) {
       });
     }
     if (error instanceof GraphVersionError) {
-      console.error('Fact transition rejected by Route validation:', error.message);
+      logFailure('Fact transition rejected by Route validation', error);
       return apiError({
         status: 422,
         code: 'INVALID_ROUTE_INPUT',
@@ -533,7 +568,7 @@ export async function POST(request: Request) {
         correlationId: id,
       });
     }
-    console.error('POST /api/facts failed:', error);
+    logFailure('POST /api/facts', error);
     return apiError({
       status: 500,
       code: 'INTERNAL_ERROR',
@@ -613,7 +648,7 @@ export async function GET(request: Request) {
       id
     );
   } catch (error) {
-    console.error('GET /api/facts failed:', error);
+    logFailure('GET /api/facts', error);
     return apiError({
       status: 500,
       code: 'INTERNAL_ERROR',

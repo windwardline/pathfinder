@@ -105,6 +105,7 @@ export class GraphVersion {
             fact.provenanceHistory ?? (fact.provenance ? [fact.provenance] : []),
           goalId: payload.value.goalId,
           routing: payload.value.routing,
+          ...(payload.guide ? { guide: payload.guide } : {}),
         } as Action);
       } else if (payload.key === 'DEPENDENCY') {
         if (

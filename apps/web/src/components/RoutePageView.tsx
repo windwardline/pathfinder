@@ -17,7 +17,7 @@ import { StatusBadge } from './StatusBadge';
  * progressive disclosure per step. Blocked is distinct from inactive; the
  * dependency graph itself is never exposed.
  */
-export function RoutePageView() {
+export function RoutePageView({ guide = false }: { guide?: boolean }) {
   const { data, loading, error, refresh } = useRouteData();
   const [reopening, setReopening] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -55,10 +55,10 @@ export function RoutePageView() {
 
   return (
     <div>
-      <header className="mb-8">
+      <header className="mb-5 md:mb-8">
         <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">Route</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-3">
-          <h1 className="font-serif text-3xl tracking-tight md:text-4xl">Your complete Route</h1>
+          <h1 className="font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">Your complete Route</h1>
           {route.status === 'BLOCKED' && <StatusBadge status="BLOCKED" />}
         </div>
         {route.steps.length > 0 && (
@@ -88,9 +88,15 @@ export function RoutePageView() {
         <EmptyState
           kind={proposedCount > 0 ? 'no-confirmed-facts' : 'no-facts'}
           onSeeded={refresh}
+          guide={guide}
         />
       ) : (
-        <RouteStepList steps={route.steps} reopening={reopening} onReopen={reopen} />
+        <RouteStepList
+          steps={route.steps}
+          guideOpen={guide}
+          reopening={reopening}
+          onReopen={reopen}
+        />
       )}
 
       {reroute && <RerouteSummary reroute={reroute} onClose={() => setReroute(null)} />}

@@ -1,4 +1,5 @@
 import type { Provenance } from '../domain/Provenance';
+import type { GuideRecord } from '../rules/guide-record';
 
 export const ROUTE_ENGINE_VERSION = 'release-1.0';
 export const ROUTE_RULE_SET_VERSION = 'release-1.0';
@@ -39,6 +40,8 @@ export interface RouteStep {
   mandatoryObligation?: boolean;
   /** Confirmed Constraint references affecting this Action; not rendered as a graph. */
   constraintIds?: string[];
+  /** What to bring, cost, and source, for a step written by a guide. */
+  guide?: GuideRecord;
 }
 
 export class RouteVersion {

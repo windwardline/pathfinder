@@ -5,6 +5,7 @@ import { correlationId } from '@/lib/api-response';
 import { ENGINE_VERSION, RULE_SET_VERSION } from '@/lib/route-service';
 import { releaseIdentity } from '@/lib/release';
 import { runRouteEngineCanary } from '@/lib/route-engine-canary';
+import { logFailure } from '@/lib/log-failure';
 
 /** Public, non-sensitive readiness check for deployment and incident verification. */
 export async function GET(request?: Request) {
@@ -14,7 +15,7 @@ export async function GET(request?: Request) {
     await db.execute(sql`select 1`);
     database = true;
   } catch (error) {
-    console.error('Health database check failed:', error);
+    logFailure('Health database check', error);
   }
 
   const configuration = Boolean(
@@ -24,7 +25,7 @@ export async function GET(request?: Request) {
   try {
     routeEngine = runRouteEngineCanary().ready;
   } catch (error) {
-    console.error('Health Route Engine canary failed:', error);
+    logFailure('Health Route Engine canary', error);
   }
   const ready = database && configuration && routeEngine;
   const response = NextResponse.json(

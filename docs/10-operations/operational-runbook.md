@@ -56,6 +56,31 @@ After deployment:
 - Remove expired operational credentials in accordance with policy.
 - Confirm documentation remains current.
 
+## Virginia ID Guide
+
+### Launch
+
+1. Ask DMV, (804) 497-7100, and the state vital records office, (804) 662-6200,
+   the six questions in `confirmations` in
+   `packages/core/src/rules/virginia-id.ts`. Record each answer, the office, and
+   the date.
+2. Where an answer changes a rule, change its expected cases first, then the rule.
+3. Have someone who has been through Virginia reentry use the preview. If no one
+   could be found, say so in the launch note.
+4. Set `ID_GUIDE` to `on` in Vercel production and redeploy. With an answer
+   missing, the guide stays hidden whatever the setting.
+5. Check the signed-out page and one save on the live site.
+
+To hide the guide, remove `ID_GUIDE` and redeploy. Saved Routes keep working.
+
+### Recheck every 90 days
+
+`rules-review.yml` runs each Monday and opens a `production-alert` issue when a
+rule is past its review date. Open the source each named rule links to, compare
+it with the rule, correct what changed, and set `checkedOn` to today. Raise the
+rulebook version when a rule changes. Never move a date without reading the source.
+Run the check by hand with `pnpm --filter @pathfinder/core rules:review`.
+
 ## Incident Triage
 
 1. Identify severity.

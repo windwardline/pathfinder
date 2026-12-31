@@ -13,6 +13,14 @@ export * from './routing/RouteVersion';
 export * from './routing/RouteEngine';
 export * from './routing/RouteDiff';
 
+export * from './rules/types';
+export * from './rules/dates';
+export * from './rules/virginia-id';
+export * from './rules/review';
+export * from './rules/planner';
+export * from './rules/guide-record';
+export * from './rules/plan-route';
+
 export * from './history/RouteHistory';
 export * from './db/schema';
 export * from './db/client';

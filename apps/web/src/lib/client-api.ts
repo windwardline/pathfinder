@@ -1,6 +1,8 @@
 // Typed client for the Pathfinder APIs. Errors always surface — the UI never
 // treats a failed request as an empty result.
 
+import type { GuideAnswers, GuideRecord } from '@pathfinder/core';
+
 export type StepStatus = 'FOCUS' | 'UPCOMING' | 'BLOCKED' | 'COMPLETED';
 export type RouteStatus = 'ACTIVE' | 'BLOCKED' | 'COMPLETED' | 'EMPTY';
 export type FactStatus = 'PROPOSED' | 'CONFIRMED' | 'REJECTED' | 'SUPERSEDED' | 'EXPIRED';
@@ -23,6 +25,8 @@ export interface RouteStep {
   }>;
   deadline?: string;
   mandatoryObligation?: boolean;
+  /** What to bring, cost, and source, for a step saved from a guide. */
+  guide?: GuideRecord;
 }
 
 export interface Route {
@@ -149,25 +153,42 @@ export interface HistoryEntry {
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
+/** fetch rejects only when there was no answer at all, with a message in browser jargon. */
+async function send(url: string, init: RequestInit): Promise<Response> {
+  const res = await fetch(url, init).catch(() => {
+    throw new ApiError('Pathfinder could not be reached. Check your connection and try again.', 0);
+  });
+  if (res.status === 401) {
+    throw new ApiError('You were signed out. Reload the page to sign in again.', 401);
+  }
+  return res;
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+  const res = await send(url, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   });
-  let data: { error?: string } & T;
+  let data: { error?: string; error_code?: string } & T;
   try {
     data = await res.json();
   } catch {
     throw new ApiError('The server returned an unexpected response.', res.status);
   }
   if (!res.ok) {
-    throw new ApiError(data?.error || 'Something went wrong. Please try again.', res.status);
+    throw new ApiError(
+      data?.error || 'Something went wrong. Please try again.',
+      res.status,
+      data?.error_code
+    );
   }
   return data;
 }
@@ -175,6 +196,14 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   getRoute: () => request<RouteResponse>('/api/route'),
   getFacts: () => request<{ facts: FactRecord[] }>('/api/facts'),
+  saveGuide: (answers: GuideAnswers, replaceExisting: boolean) =>
+    request<{ outcome: 'saved' | 'unchanged' | 'replaced'; reroute: RerouteRecord | null }>(
+      '/api/guide/virginia-id/save',
+      {
+        method: 'POST',
+        body: JSON.stringify({ answers, replaceExisting, idempotencyKey: crypto.randomUUID() }),
+      }
+    ),
   getHistory: () => request<{ history: HistoryEntry[] }>('/api/history'),
   extract: (text: string) =>
     request<{ facts: FactRecord[]; omittedCandidates: number }>('/api/ai/extract', {
@@ -268,7 +297,7 @@ export const api = {
       }),
     }),
   exportData: async () => {
-    const res = await fetch('/api/account/export', {
+    const res = await send('/api/account/export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ confirmation: true }),

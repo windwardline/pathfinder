@@ -2,6 +2,7 @@ import { auth, signIn } from '@/auth';
 import { redirect } from 'next/navigation';
 import { Compass } from 'lucide-react';
 import { TopoBackdrop } from '@/components/TopoBackdrop';
+import { afterSignIn, signInPath } from '@/lib/after-sign-in';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { signinBlockRedirect } from '@/lib/suppression';
 import Link from 'next/link';
@@ -11,18 +12,18 @@ export const metadata = { title: 'Sign in' };
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string | string[]; deleted?: string }>;
 }) {
-  const session = await auth();
+  const [session, { error, next, deleted }] = await Promise.all([auth(), searchParams]);
+  const destination = afterSignIn(next);
   if (session?.user) {
-    redirect('/');
+    redirect(destination);
   }
-  const { error } = await searchParams;
 
   return (
     <div className="flex min-h-dvh flex-col bg-paper lg:flex-row">
       {/* Brand panel */}
-      <div className="relative flex flex-col justify-between overflow-hidden border-b border-hairline bg-spruce px-8 py-10 text-paper lg:w-1/2 lg:border-b-0 lg:border-r lg:px-14 lg:py-14">
+      <div className="relative flex flex-col justify-between overflow-hidden border-b border-hairline bg-spruce px-6 py-5 text-paper lg:w-1/2 lg:border-b-0 lg:border-r lg:px-14 lg:py-14">
         <TopoBackdrop className="pointer-events-none absolute inset-0 h-full w-full text-paper" />
         <div className="relative flex items-center gap-2.5">
           <span
@@ -34,34 +35,40 @@ export default async function SignInPage({
           <span className="font-serif text-2xl tracking-tight">Pathfinder</span>
         </div>
 
-        <div className="relative mt-14 lg:mt-0">
-          <h1 className="max-w-md font-serif text-3xl leading-snug lg:text-[2.6rem] lg:leading-tight">
+        <div className="relative mt-5 lg:mt-0">
+          <h1 className="max-w-md font-serif text-xl leading-snug lg:text-[2.6rem] lg:leading-tight">
             Your reentry route: what comes next, why it comes next, and what it unlocks.
           </h1>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-paper/75">
-            Built for people rebuilding life after incarceration while navigating connected
-            requirements, barriers, deadlines, and opportunities.
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/85 lg:mt-5">
+            For people home from prison or jail.
           </p>
-          <ul className="mt-8 max-w-md space-y-3 text-sm leading-relaxed text-paper/85">
-            <li>One clear Focus Action at a time — never an overwhelming list.</li>
-            <li>Every step explains itself, backed by facts you confirmed.</li>
-            <li>When circumstances change, your Route recalculates and shows exactly what moved.</li>
+          <ul className="mt-8 hidden max-w-md space-y-3 text-sm leading-relaxed text-paper/85 lg:block">
+            <li>One thing to do next, not a list of everything.</li>
+            <li>Each step says why it comes next.</li>
+            <li>When something changes, your Route updates and shows you what moved.</li>
           </ul>
         </div>
 
-        <p className="relative mt-14 text-xs text-paper/60 lg:mt-0">
+        <p className="relative mt-3 text-[13px] text-paper/80 lg:mt-0">
           Your Route is not disclosed to employers, service organizations, or public agencies.
         </p>
       </div>
 
       {/* Sign-in form */}
-      <div className="flex flex-1 items-center justify-center px-6 py-16 lg:px-14">
+      <div className="flex flex-1 items-start justify-center px-6 py-8 lg:items-center lg:py-16 lg:px-14">
         <div className="w-full max-w-sm">
           <h2 className="font-serif text-2xl tracking-tight">Sign in</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-            Enter your email and we&apos;ll send you a secure sign-in link. No password to
-            remember.
+            {destination === '/'
+              ? 'Enter your email and we’ll send you a sign-in link. No password to remember.'
+              : 'Enter your email to save your ID route. We’ll send you a sign-in link. No password to remember.'}
           </p>
+
+          {deleted === '1' && !error && (
+            <p role="status" className="mt-4 rounded-lg bg-raised px-4 py-3 text-sm">
+              Your account and everything in it was deleted.
+            </p>
+          )}
 
           {error && (
             <p role="alert" className="mt-4 rounded-lg bg-brick-soft px-4 py-3 text-sm text-brick">
@@ -70,7 +77,7 @@ export default async function SignInPage({
                 : error === 'RateLimit'
                   ? 'Too many sign-in links were requested. Please wait a few minutes and try again.'
                 : error === 'Undeliverable'
-                  ? 'We cannot deliver mail to that address — an earlier message to it bounced or was marked as spam, so it has been blocked. Check the spelling, or use a different address.'
+                  ? 'We cannot deliver mail to that address. An earlier message to it bounced or was marked as spam. Check the spelling, or use a different address.'
                 : 'Sign-in did not work. Please try again.'}
             </p>
           )}
@@ -80,7 +87,7 @@ export default async function SignInPage({
               'use server';
               const email = String(formData.get('email') ?? '').trim().toLowerCase();
               if (!(await checkRateLimit(`signin:${email}`, 5, 15 * 60_000))) {
-                redirect('/signin?error=RateLimit');
+                redirect(signInPath(destination, 'RateLimit'));
               }
               // This is where suppression is ENFORCED, because it runs before
               // Auth.js is involved. Two reasons it cannot be enforced in the
@@ -90,11 +97,11 @@ export default async function SignInPage({
               // whose address can never work to simply try again.
               const blocked = await signinBlockRedirect(process.env.RESEND_API_KEY, email);
               if (blocked) {
-                redirect(blocked);
+                redirect(signInPath(destination, 'Undeliverable'));
               }
               await signIn('resend', {
                 email,
-                redirectTo: '/',
+                redirectTo: destination,
               });
             }}
             className="mt-6"
@@ -109,7 +116,7 @@ export default async function SignInPage({
               required
               autoComplete="email"
               placeholder="you@example.com"
-              className="mt-2 w-full rounded-xl border border-hairline bg-surface px-4 py-3 text-sm placeholder:text-ink-faint focus:border-spruce focus:outline-none"
+              className="mt-2 w-full rounded-xl border border-hairline bg-surface px-4 py-3 text-base sm:text-sm placeholder:text-ink-faint focus:border-spruce"
             />
             <button
               type="submit"
@@ -118,9 +125,10 @@ export default async function SignInPage({
               Email me a sign-in link
             </button>
           </form>
-          <p className="mt-5 text-center text-xs leading-relaxed text-ink-faint">
-            By continuing, you can review how Pathfinder handles your information in its{' '}
-            <Link href="/privacy" className="text-spruce underline underline-offset-2">privacy and trust notice</Link>.
+          <p className="mt-5 text-center text-[13px] leading-relaxed text-ink-faint">
+            <Link href="/privacy" className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2">
+              How Pathfinder handles your information
+            </Link>
           </p>
         </div>
       </div>

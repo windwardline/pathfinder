@@ -1,7 +1,7 @@
 type OperationalEvent = {
   correlationId: string;
   service: 'web' | 'route-engine' | 'facts' | 'authentication' | 'ai-gateway';
-  operation: 'route_generation' | 'fact_mutation' | 'action_completion' | 'action_reopening' | 'magic_link_request';
+  operation: 'route_generation' | 'fact_mutation' | 'action_completion' | 'action_reopening' | 'magic_link_request' | 'guide_save';
   outcome: 'success' | 'rejected' | 'failure';
   severity?: 'info' | 'warning' | 'error';
   durationMs?: number;

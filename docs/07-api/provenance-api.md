@@ -186,6 +186,9 @@ Verified Rule Provenance must include:
 
 Expired Rules may remain in historical Provenance but cannot support current routing.
 
+A rule past its 90-day review date is not expired. It still supports a Route, and
+the step tells the reader to call before going.
+
 ## Evidence Chain Contract
 
 The Evidence Chain API must return structured references without relying on generated prose.

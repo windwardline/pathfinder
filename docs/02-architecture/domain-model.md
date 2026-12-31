@@ -277,6 +277,18 @@ Represents a concrete step that may appear in the Route.
 -   Action status is determined by deterministic domain rules and
     confirmed state.
 
+### Guide record
+
+An Action, Dependency or Deadline that came from a guide also carries a `guide`
+record: the guide's name, the rule's id, and a hash of the plan. An Action's record
+adds the step key, the rulebook version, why the step comes now, where to go, what to bring,
+the cost, and the official source with the date it was checked. The server writes
+the record and keeps it through a correction. A client cannot supply one.
+
+An account holds one current guide Route. Its completed steps stay when another
+replaces it. Every step of the new Route is saved as shown, including one finished
+before, because the answers say what the person holds now.
+
 ## 5.6 Requirement
 
 Represents a prerequisite that must be satisfied before another entity

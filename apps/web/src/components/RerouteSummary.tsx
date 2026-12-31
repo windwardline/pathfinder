@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 
 const REASON_LABELS: Record<string, string> = {
   FACT_CONFIRMED: 'You confirmed a fact',
-  FACT_SUPERSEDED: 'A fact was superseded',
+  FACT_SUPERSEDED: 'A Fact was updated',
   FACT_REJECTED: 'A fact was rejected',
   ACTION_COMPLETED: 'You completed an Action',
   ACTION_REOPENED: 'You reopened an Action',
@@ -61,7 +61,7 @@ export function RerouteSummary({
           if (event.target === event.currentTarget) onClose();
         }}
       >
-        <div className="w-full max-w-lg rounded-2xl border border-hairline bg-surface p-7 text-ink shadow-xl">
+        <div className="w-full max-w-lg rounded-2xl border border-hairline bg-surface p-4 sm:p-6 text-ink shadow-xl">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-medium uppercase tracking-widest text-spruce">
@@ -75,7 +75,7 @@ export function RerouteSummary({
               ref={closeRef}
               onClick={onClose}
               aria-label="Close Reroute summary"
-              className="rounded-md p-1.5 text-ink-faint transition-colors hover:bg-raised hover:text-ink"
+              className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-ink-faint transition-colors hover:bg-raised hover:text-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -148,14 +148,14 @@ export function RerouteSummary({
 
           <button
             onClick={onClose}
-            className="mt-7 w-full rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+            className="min-h-11 mt-7 w-full rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
           >
             Back to your Route
           </button>
           {onUndo && (
             <button
               onClick={onUndo}
-              className="mt-2 w-full rounded-lg px-5 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised hover:text-ink"
+              className="min-h-11 mt-2 w-full rounded-lg px-5 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised hover:text-ink"
             >
               Undo
             </button>
@@ -176,14 +176,14 @@ function DiffSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex gap-3">
+    <div className="gap-3 sm:flex">
       <dt
         className={
           tone === 'spruce'
-            ? 'w-36 shrink-0 text-xs font-medium uppercase tracking-wide text-spruce'
+            ? 'shrink-0 sm:w-36 text-xs font-medium uppercase tracking-wide text-spruce'
             : tone === 'amber'
-              ? 'w-36 shrink-0 text-xs font-medium uppercase tracking-wide text-amber'
-              : 'w-36 shrink-0 text-xs font-medium uppercase tracking-wide text-ink-faint'
+              ? 'shrink-0 sm:w-36 text-xs font-medium uppercase tracking-wide text-amber'
+              : 'shrink-0 sm:w-36 text-xs font-medium uppercase tracking-wide text-ink-faint'
         }
       >
         {label}

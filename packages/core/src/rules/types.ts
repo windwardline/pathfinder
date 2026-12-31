@@ -1,0 +1,116 @@
+/** What an office asks a paper to prove. */
+export type Purpose =
+  | 'identity'
+  | 'legal-presence'
+  | 'residency-primary'
+  | 'residency-secondary'
+  | 'ssn'
+  | 'birth-primary'
+  | 'birth-secondary'
+  | 'relative-request';
+
+/** Papers a person can hold, or that a step gives them. The order breaks ties. */
+export const PAPER_IDS = [
+  'prison-form',
+  'probation-form',
+  'birth-certificate',
+  'us-passport',
+  'work-school-id',
+  'state-id-1yr',
+  'state-id-5yr',
+  'medicaid-card',
+  'utility-bill-2mo',
+  'utility-bill-6mo',
+  'school-records',
+  'dd214',
+  'selective-service',
+  'relative-with-id',
+  'lease',
+  'shelter-agreement',
+  'change-of-address',
+  'bank-statement',
+  'pay-stub',
+  'medical-bill',
+  'postmarked-mail',
+  'government-letter',
+  'business-bill',
+  'ssn-known',
+  'ssn-paper',
+  'address-proofs',
+  'state-id',
+] as const;
+export type PaperId = (typeof PAPER_IDS)[number];
+
+export type StepKey =
+  | 'birth-certificate-dmv'
+  | 'birth-certificate-relative'
+  | 'birth-certificate-other-state'
+  | 'gather-address'
+  | 'gather-ssn'
+  | 'state-id';
+
+export interface Need {
+  purpose: Purpose;
+  count: number;
+}
+
+/** Met when every Need in any one of the inner lists is met. */
+export type AnyOf = Need[][];
+
+export interface RuleSource {
+  label: string;
+  url: string;
+  edition: string;
+  /** The day a person last read the source, as YYYY-MM-DD. */
+  checkedOn: string;
+}
+
+export interface RuleMeta {
+  id: string;
+  jurisdiction: 'US-VA';
+  owner: string;
+  effectiveFrom: string;
+  /** Last day the rule applies. A rule past this day is never used. */
+  effectiveTo?: string;
+  source: RuleSource;
+}
+
+export interface PaperUse extends RuleMeta {
+  paper: PaperId;
+  purpose: Purpose;
+  /** How many proofs this one paper counts as. */
+  fills: number;
+  /** Papers of one kind count once for a purpose, however many are held. */
+  kind?: 'utility-bill';
+  /** Limits this use only. The same paper may have no limit for another use. */
+  validDays?: number;
+}
+
+export interface StepRule extends RuleMeta {
+  key: StepKey;
+  /** `office` issues a paper, `gather` is the person's own work, `outside` has rules we have not read. */
+  kind: 'office' | 'gather' | 'outside';
+  requires: AnyOf[];
+  yields: PaperId[];
+  costLabel?: string;
+  costCents: number;
+  /** Our own planning allowance, not an official time. Never shown to a reader. */
+  planDays: number;
+  mailOption?: string;
+}
+
+/** A question only the agency can answer. The guide stays hidden until all are answered. */
+export interface Confirmation {
+  id: 1 | 2 | 3 | 4 | 5 | 6;
+  question: string;
+  answer: string | null;
+  office: string | null;
+  answeredOn: string | null;
+}
+
+export interface Rulebook {
+  version: string;
+  uses: PaperUse[];
+  steps: StepRule[];
+  confirmations: Confirmation[];
+}

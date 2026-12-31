@@ -30,6 +30,12 @@ export function followCorrections(
   return { ...payload, value };
 }
 
+/** The ids of the Facts a payload points at. */
+export function referencedIds(payload: Fact['payload']): string[] {
+  if (!payload.value || typeof payload.value !== 'object') return [];
+  return REFERENCE_FIELDS.flatMap(field => payload.value[field] ?? []);
+}
+
 function currentId(id: string, corrections: ReadonlyMap<string, string>): string {
   const visited = new Set<string>();
   let current = id;

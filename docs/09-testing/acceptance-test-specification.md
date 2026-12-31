@@ -43,6 +43,9 @@ Each acceptance test includes:
 | AT-008 | Completed Focus Action | Correct next Focus Action |
 | AT-009 | Provenance validation | Every route-affecting Fact traceable |
 | AT-010 | Route completion | Completed Route state |
+| AT-011 | Virginia ID guide, signed out | The expected steps for each documented case, or a plain refusal with who to call |
+| AT-012 | Saving a guide Route | Steps become Confirmed Facts with official-rule Provenance; completed steps and the person's own Facts survive a replacement |
+| AT-013 | Guide hidden | Page, home link, save page and save API are all absent until the guide is on and all six answers are recorded |
 
 ## Cross-Cutting Acceptance Criteria
 

@@ -56,6 +56,18 @@ This document provides the canonical definitions for persistent data elements us
 | source_reference | Human-auditable reference to the originating evidence. |
 | integrity_hash | Hash used to detect unauthorized modification. |
 
+## Guide Fields
+
+Stored inside a Fact's `value_json` envelope as `guide`. Only the server writes them.
+
+| Field | Definition |
+|---|---|
+| guide | Which guide produced the Fact, such as `va-id`. |
+| ruleId | The rule the step or link came from. |
+| rulebookVersion | The rulebook version the step came from. Actions only. |
+| planHash | Hash that tells whether two saves are the same plan. |
+| stepKey | The step's stable name within the guide. Actions only. |
+
 ## Routing Fields
 
 | Field | Definition |

@@ -82,8 +82,10 @@ When documents conflict, the higher-authority source governs.
 | ADR-004-confirmed-fact-trust-model.md | Only Confirmed Facts affect routing |
 | ADR-005-dependency-graph-as-infrastructure.md | The graph is infrastructure |
 | ADR-006-compact-snapshot-persistence.md | Release 1 uses a compact immutable snapshot projection |
+| ADR-007-verified-rules-and-planner.md | Verified Rules are data, and a planner chooses steps the Route Engine orders |
 | PD-001-release-1-2-conformance.md | Release 1.2 closes conformance and pilot-readiness gaps |
 | PD-002-route-dead-end-corrections.md | Corrects blocked steps, hidden Obligations, deadline dates, and permanent completion |
+| PD-003-virginia-id-guide.md | Opens the Virginia ID guide to anyone, with optional saving |
 
 ## 06 — Development
 

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { RouteStep } from '@/lib/client-api';
 import { formatLocalDateTime } from '@/lib/local-time';
+import { GuideDetails } from './guide/GuideDetails';
+import { SavedGuideNote } from './guide/SavedGuideNote';
 import { StatusBadge } from './StatusBadge';
 
 /**
@@ -15,11 +17,15 @@ export function FocusActionCard({
   step,
   completing,
   onComplete,
+  guideOpen = false,
 }: {
   step: RouteStep;
   completing: boolean;
   onComplete: (actionId: string) => void;
+  /** Whether the ID guide can be opened from a saved guide step. */
+  guideOpen?: boolean;
 }) {
+  const [now] = useState(() => Date.now());
   const [showReasons, setShowReasons] = useState(false);
   const provenanceSources = [
     ...new Set(step.provenance.map(item => provenanceLabel(item.source))),
@@ -31,7 +37,7 @@ export function FocusActionCard({
       className="relative overflow-hidden rounded-2xl border border-spruce/25 bg-surface shadow-[0_1px_3px_rgba(28,35,33,0.06)]"
     >
       <div className="absolute inset-y-0 left-0 w-1 bg-spruce" aria-hidden="true" />
-      <div className="px-7 py-7 md:px-9 md:py-8">
+      <div className="py-5 pl-5 pr-4 md:px-9 md:py-8">
         <div className="flex items-center gap-2">
           <span
             aria-hidden="true"
@@ -40,7 +46,7 @@ export function FocusActionCard({
           <StatusBadge status="FOCUS" />
         </div>
 
-        <h2 id="focus-action-title" className="mt-4 font-serif text-3xl leading-tight md:text-4xl">
+        <h2 id="focus-action-title" className="mt-3 font-serif text-2xl leading-tight md:text-4xl">
           {step.title}
         </h2>
         {step.description && (
@@ -49,12 +55,20 @@ export function FocusActionCard({
           </p>
         )}
 
-        <div className="mt-6 rounded-xl bg-raised px-5 py-4">
+        <div className="mt-4 rounded-xl bg-raised px-4 py-4 md:mt-6 md:px-5">
           <h3 className="font-serif text-sm italic text-ink-soft">Why it comes next.</h3>
-          <p className="mt-1.5 text-sm leading-relaxed">{step.explanation}</p>
+          <p className="mt-1.5 text-sm leading-relaxed">{step.guide?.why ?? step.explanation}</p>
+          {step.guide && <GuideDetails guide={step.guide} why={false} />}
+          {step.guide && guideOpen && (
+            <SavedGuideNote
+              checkedOn={step.guide.source.checkedOn}
+              deadline={step.deadline}
+              now={now}
+            />
+          )}
           {step.unlocks.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-ink-soft">Unlocks:</span>
+              <span className="text-[13px] font-medium text-ink-soft">Unlocks:</span>
               {step.unlocks.map(title => (
                 <span
                   key={title}
@@ -66,7 +80,7 @@ export function FocusActionCard({
             </div>
           )}
           {step.deadline && (
-            <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+            <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">
               <span className="font-medium">Confirmed Deadline:</span>{' '}
               <time dateTime={step.deadline}>
                 {formatLocalDateTime(step.deadline)}
@@ -74,12 +88,12 @@ export function FocusActionCard({
             </p>
           )}
           {step.mandatoryObligation && (
-            <p className="mt-2 text-xs text-ink-soft">
+            <p className="mt-2 text-[13px] text-ink-soft">
               A Confirmed mandatory Obligation influenced this placement.
             </p>
           )}
           {provenanceSources.length > 0 && (
-            <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+            <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">
               <span className="font-medium">Supported by:</span>{' '}
               {provenanceSources.join(' · ')}
             </p>
@@ -87,22 +101,22 @@ export function FocusActionCard({
           <button
             onClick={() => setShowReasons(v => !v)}
             aria-expanded={showReasons}
-            className="mt-3 text-xs text-ink-faint underline-offset-2 hover:text-ink-soft hover:underline"
+            className="-mb-2 mt-1 min-h-11 text-[13px] text-ink-faint underline-offset-2 hover:text-ink-soft hover:underline"
           >
             {showReasons ? 'Hide reason codes' : 'Show reason codes'}
           </button>
           {showReasons && (
-            <p className="mt-2 font-mono text-[11px] tracking-wide text-ink-faint">
+            <p className="mt-2 font-mono text-xs tracking-wide text-ink-faint">
               {step.reasonCodes.join(' · ')}
             </p>
           )}
         </div>
 
-        <div className="mt-7">
+        <div className="mt-4 md:mt-7">
           <button
             onClick={() => onComplete(step.actionId)}
             disabled={completing}
-            className="inline-flex items-center gap-2 rounded-lg bg-spruce px-6 py-3 text-sm font-medium text-paper transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-spruce min-h-11 px-6 py-2.5 text-sm font-medium text-paper transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-60"
           >
             {completing ? (
               <>
@@ -129,6 +143,7 @@ function provenanceLabel(source: string): string {
     user_confirmation: 'your confirmation',
     user_completion: 'your completion update',
     user_reopening: 'your reopening',
+    verified_rule: 'an official rule',
     seed_demonstration: 'demonstration scenario source',
   };
   return labels[source] ?? source.replaceAll('_', ' ');

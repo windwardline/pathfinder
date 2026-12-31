@@ -11,13 +11,14 @@ import { RerouteSummary } from './RerouteSummary';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { ObligationList } from './ObligationList';
+import { PendingGuide } from './guide/PendingGuide';
 
 /**
  * Today: the focused presentation of the Route — the Focus Action, its
  * explanation, and a short look at what's coming, without implying the Route
  * is limited to what's shown.
  */
-export function TodayView() {
+export function TodayView({ guide = false }: { guide?: boolean }) {
   const { data, loading, error, refresh } = useRouteData();
   const [completing, setCompleting] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -71,9 +72,9 @@ export function TodayView() {
 
   return (
     <div>
-      <header className="mb-8">
+      <header className="mb-5 md:mb-8">
         <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">Today</p>
-        <h1 className="mt-1.5 font-serif text-3xl tracking-tight md:text-4xl">
+        <h1 className="mt-1.5 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">
           {focus ? 'What comes next' : 'Your Route'}
         </h1>
       </header>
@@ -88,6 +89,8 @@ export function TodayView() {
           {actionError}
         </p>
       )}
+
+      {guide && <PendingGuide />}
 
       {proposedCount > 0 && (
         <Link
@@ -109,6 +112,7 @@ export function TodayView() {
         <EmptyState
           kind={proposedCount > 0 ? 'no-confirmed-facts' : 'no-facts'}
           onSeeded={refresh}
+          guide={guide}
         />
       )}
       {route.status === 'COMPLETED' && <EmptyState kind="route-completed" />}
@@ -125,6 +129,7 @@ export function TodayView() {
             step={focus}
             completing={completing === focus.actionId}
             onComplete={complete}
+            guideOpen={guide}
           />
 
           {upNext.length > 0 && (

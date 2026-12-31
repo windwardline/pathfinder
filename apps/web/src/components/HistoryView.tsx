@@ -7,7 +7,7 @@ import { ErrorState } from './ErrorState';
 
 const REASON_LABELS: Record<string, string> = {
   FACT_CONFIRMED: 'Fact confirmed',
-  FACT_SUPERSEDED: 'Fact superseded',
+  FACT_SUPERSEDED: 'Fact updated',
   FACT_REJECTED: 'Fact rejected',
   ACTION_COMPLETED: 'Action completed',
   ACTION_REOPENED: 'Action reopened',
@@ -71,11 +71,11 @@ export function HistoryView() {
 
   return (
     <div>
-      <header className="mb-8">
+      <header className="mb-5 md:mb-8">
         <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">
           Route History
         </p>
-        <h1 className="mt-1.5 font-serif text-3xl tracking-tight md:text-4xl">
+        <h1 className="mt-1.5 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">
           How your Route has changed
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
@@ -99,7 +99,7 @@ export function HistoryView() {
                 </h2>
                 <time
                   dateTime={entry.createdAt}
-                  className="text-xs text-ink-faint"
+                  className="text-[13px] text-ink-faint"
                 >
                   {new Date(entry.createdAt).toLocaleString(undefined, {
                     month: 'short',

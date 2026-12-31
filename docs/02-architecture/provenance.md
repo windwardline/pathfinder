@@ -78,6 +78,9 @@ Release 1 supports:
 
 New source types require an ADR.
 
+A Fact saved from a guide has `VERIFIED_RULE` Provenance whose reference names
+the rule and the rule-set version. The interface calls it an official rule.
+
 ## 6. Evidence Chain
 
 Every Confirmed Fact must support this chain:

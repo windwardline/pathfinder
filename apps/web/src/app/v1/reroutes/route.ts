@@ -11,6 +11,7 @@ import {
   loadCurrentRoute,
   loadRouteHistory,
 } from '@/lib/route-service';
+import { logFailure } from '@/lib/log-failure';
 
 const requestSchema = z.object({
   trigger_type: z.enum([
@@ -165,7 +166,7 @@ export async function POST(request: Request) {
         correlationId: correlation,
       });
     }
-    console.error('POST /v1/reroutes failed:', error);
+    logFailure('POST /v1/reroutes', error);
     return apiError({
       status: 500,
       code: 'ROUTE_RECALCULATION_FAILED',

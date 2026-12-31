@@ -97,6 +97,11 @@ describe('RouteEngine - Golden Fixtures', () => {
     const supervision = route.steps.find(s => s.actionId === 'f-supervision')!;
     expect(supervision.status).toBe(RouteStepStatus.UPCOMING);
 
+    // Two steps are open and nothing ranks this one: say so in plain words.
+    expect(supervision.explanation).toBe(
+      'You can do this now. Nothing else has to come first.'
+    );
+
     const onboarding = route.steps.find(s => s.actionId === 'f-onboard')!;
     expect(onboarding.status).toBe(RouteStepStatus.BLOCKED);
     expect(onboarding.reasonCodes).toContain('BLOCKED_BY_DEPENDENCY');

@@ -34,7 +34,7 @@ export function ExportDataButton() {
       {!confirming ? (
         <button
           onClick={() => setConfirming(true)}
-          className="inline-flex items-center gap-2 rounded-lg border border-hairline px-4 py-2.5 text-sm text-ink transition-colors hover:bg-raised"
+          className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-hairline px-4 py-2.5 text-sm text-ink transition-colors hover:bg-raised"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           Export my data
@@ -49,7 +49,7 @@ export function ExportDataButton() {
             <button
               onClick={exportData}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-spruce px-4 py-2.5 text-sm font-medium text-paper disabled:opacity-60"
+              className="min-h-11 inline-flex items-center gap-2 rounded-lg bg-spruce px-4 py-2.5 text-sm font-medium text-paper disabled:opacity-60"
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -61,7 +61,7 @@ export function ExportDataButton() {
             <button
               onClick={() => setConfirming(false)}
               disabled={busy}
-              className="rounded-lg px-4 py-2.5 text-sm text-ink-soft hover:bg-surface disabled:opacity-60"
+              className="min-h-11 rounded-lg px-4 py-2.5 text-sm text-ink-soft hover:bg-surface disabled:opacity-60"
             >
               Cancel
             </button>

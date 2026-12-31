@@ -20,6 +20,7 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { followCorrections } from './fact-references';
 import { sha256 } from './integrity';
 import { provenanceIntegrityHash } from './provenance';
+import { logFailure } from '@/lib/log-failure';
 
 export type FactRow = typeof factsTable.$inferSelect;
 export type ProvenanceRow = typeof provenanceTable.$inferSelect;
@@ -257,7 +258,9 @@ export async function recordProvenance(
   source: string,
   confidence?: number,
   derivedFromFactId?: string,
-  executor: DatabaseExecutor = db
+  executor: DatabaseExecutor = db,
+  /** The exact rule or record relied on. Defaults to the source itself. */
+  reference?: string
 ): Promise<string> {
   const [fact] = await executor
     .select({
@@ -270,7 +273,7 @@ export async function recordProvenance(
     .limit(1);
   if (!fact) throw new Error('Cannot record Provenance for an unknown Fact.');
   const sourceType = provenanceSourceType(source);
-  const sourceReference = source;
+  const sourceReference = reference ?? source;
   const [record] = await executor.insert(provenanceTable).values({
     userId: fact.userId,
     factId,
@@ -307,6 +310,7 @@ export async function recordProvenance(
 function provenanceSourceType(source: string): string {
   if (source === 'ai_extraction') return 'DOCUMENT_EXTRACTION';
   if (source === 'user_correction') return 'USER_CORRECTION';
+  if (source === 'verified_rule') return 'VERIFIED_RULE';
   if (source.startsWith('user_')) return 'USER_ENTRY';
   return 'SYSTEM_DERIVATION';
 }
@@ -337,7 +341,7 @@ export function routeFromSnapshotData(snapshotData: unknown, snapshotId: string)
       }));
     return buildRoute(facts, snapshotId);
   } catch (e) {
-    console.error('Could not rebuild route for snapshot %s:', snapshotId, e);
+    logFailure(`Rebuilding the Route for snapshot ${snapshotId}`, e);
     return null;
   }
 }

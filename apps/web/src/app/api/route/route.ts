@@ -11,6 +11,7 @@ import {
 import { activeObligations } from '@/lib/obligations';
 import { emitOperationalEvent } from '@/lib/telemetry';
 import { APP_VERSION, SCHEMA_VERSION } from '@/lib/release';
+import { logFailure } from '@/lib/log-failure';
 
 /** Returns the current published Route Version. Reads never publish or mutate. */
 export async function GET(request?: Request) {
@@ -76,7 +77,7 @@ export async function GET(request?: Request) {
       httpStatus: error instanceof GraphVersionError ? 422 : 500,
     });
     if (error instanceof GraphVersionError) {
-      console.error('Route engine rejected the confirmed Fact set:', error.message);
+      logFailure('Route engine rejected the confirmed Fact set', error);
       return apiError({
         status: 422,
         code: 'INVALID_ROUTE_INPUT',
@@ -85,7 +86,7 @@ export async function GET(request?: Request) {
         correlationId: correlation,
       });
     }
-    console.error('GET /api/route failed:', error);
+    logFailure('GET /api/route', error);
     return apiError({
       status: 500,
       code: 'INTERNAL_ERROR',

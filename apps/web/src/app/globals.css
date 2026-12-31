@@ -172,3 +172,57 @@ body {
 .focus-marker {
   animation: you-are-here 2.4s ease-in-out infinite;
 }
+
+/*
+ * Virginia ID guide. A follow-up question hides until an answer calls for it.
+ * This needs no script. A browser without :has() shows every question.
+ */
+@supports selector(:has(a)) {
+  .guide-form:not(:has(input[value='prison-form']:checked)) .guide-form-dates,
+  .guide-form:not(:has(input[value='virginia']:checked)) .guide-form-relative,
+  .guide-form:has(
+      input:is(
+          [value='prison-form'],
+          [value='birth-certificate'],
+          [value='us-passport'],
+          [value='work-school-id'],
+          [value='state-id-1yr'],
+          [value='probation-form']
+        ):checked
+    )
+    .guide-form-relative {
+    display: none;
+  }
+}
+
+/* Numbered here, so a hidden follow-up never leaves a gap in the count. */
+.guide-form {
+  counter-reset: guide-question;
+}
+.guide-question::before {
+  counter-increment: guide-question;
+  content: counter(guide-question) '. ';
+}
+
+@media (scripting: none) {
+  .needs-js {
+    display: none;
+  }
+}
+
+@media print {
+  .public-chrome,
+  .guide-form,
+  .guide-actions,
+  #guide-documents,
+  section[aria-labelledby='guide-documents'] {
+    display: none !important;
+  }
+  .guide-step {
+    break-inside: avoid;
+  }
+  .guide-source::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+  }
+}
