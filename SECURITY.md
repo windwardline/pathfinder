@@ -4,7 +4,7 @@
 
 Do not disclose suspected vulnerabilities, credentials, personal data, or exploit details in a public issue or pull request.
 
-After the GitHub repository is created, use its private vulnerability-reporting or Security Advisory workflow. If private reporting is not available, contact the repository owner through an approved private channel before sharing technical details.
+Report it through [private vulnerability reporting](https://github.com/windwardline/pathfinder/security/advisories/new). Only the repository owner sees the report.
 
 Include only the information needed to reproduce and assess the issue:
 

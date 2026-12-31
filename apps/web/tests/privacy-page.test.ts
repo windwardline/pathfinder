@@ -18,6 +18,13 @@ describe('the privacy page', () => {
     expect(text()).toContain('We keep one record that an account was deleted.');
   });
 
+  it('gives a private way to report a security problem', () => {
+    expect(renderToStaticMarkup(PrivacyPage())).toContain(
+      'href="https://github.com/windwardline/pathfinder/security/advisories/new"'
+    );
+    expect(text()).toContain('You need a free GitHub account.');
+  });
+
   it('describes the ID guide only while it is open', () => {
     vi.stubEnv('ID_GUIDE', '');
     expect(text()).not.toContain('Virginia ID guide');
