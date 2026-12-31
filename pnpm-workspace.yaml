@@ -68,7 +68,10 @@ overrides:
   # manifest, decides the version), and while it sat stale the whole-tree
   # osv-scan gate held every open Dependabot PR in this repo red. 4.3.2
   # published 2026-08-26 and clears quarantine unaided.
-  'js-yaml@<4.3.2': 4.3.2
+  # 2026-12-30: GHSA-2xrw-5p2q-h55j covers 4.3.2, so the pin went stale a third
+  # time. A caret floor now, so the fleet sweeper can lift it. 4.3.3 published
+  # 2026-12-06.
+  'js-yaml@<4.3.3': ^4.3.3
   # GHSA-587h-7wmj-h5pm and four siblings: vite through 8.1.5, transitive via
   # vitest. `pnpm update vite --depth Infinity` left 8.1.4 in place and
   # Dependabot's security update failed four times from 2026-10-22, so the
