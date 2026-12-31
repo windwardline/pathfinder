@@ -7,18 +7,19 @@ import {
   factEvents,
   facts,
   graphVersions,
-  idempotencyRecords,
   provenance,
-  rerouteEvents,
-  routingSnapshots,
   sessions,
   users,
   verificationTokens,
 } from '@pathfinder/core';
-import { eq } from 'drizzle-orm';
+import { eq, inArray, or, sql } from 'drizzle-orm';
 import { sha256 } from '../src/lib/integrity';
 
 const USER_ID = 'integration-user';
+const OTHER_USER_ID = 'integration-other-user';
+const DELETION_USER_ID = 'integration-deletion-user';
+/** Stands in for a user of another integration file running beside this one. */
+const BYSTANDER_ID = 'integration-bystander';
 let authenticatedUserId = USER_ID;
 
 vi.mock('@/auth', () => ({
@@ -76,27 +77,53 @@ function seedRequest(scenarioId: (typeof DEMONSTRATION_SCENARIO_IDS)[number]) {
 
 integration('API lifecycle and history integration', () => {
   beforeAll(async () => {
-    await db.delete(auditEvents);
-    await db.delete(accountDeletionReceipts);
-    await db.delete(apiRateLimits);
-    await db.delete(idempotencyRecords);
-    await db.delete(factEvents);
-    await db.delete(rerouteEvents);
-    await db.delete(routingSnapshots);
-    await db.delete(graphVersions);
-    await db.delete(provenance);
-    await db.delete(facts);
-    await db.delete(sessions);
-    // Scoped to this file's own identifier: vitest runs integration files in
-    // parallel against one database, and an unscoped wipe here deleted
-    // timestamp-roundtrip's probe row mid-test (pathfinder main, 2026-11-30).
-    await db.delete(verificationTokens).where(eq(verificationTokens.identifier, 'integration@example.invalid'));
-    await db.delete(users).where(eq(users.id, USER_ID));
+    await db.delete(users).where(eq(users.id, BYSTANDER_ID));
+    await db.insert(users).values({ id: BYSTANDER_ID, email: 'bystander@example.invalid' });
+    await db.insert(facts).values({
+      userId: BYSTANDER_ID,
+      factType: 'ACTION',
+      factText: '{}',
+      status: 'CONFIRMED',
+    });
+    await db
+      .insert(apiRateLimits)
+      .values({ key: `facts:${BYSTANDER_ID}`, windowStart: new Date(), count: 1 })
+      .onConflictDoNothing();
+    // Vitest runs integration files in parallel against one database, so every
+    // delete here names this file's own users. Unscoped wipes failed main twice:
+    // timestamp-roundtrip lost its probe row (2026-11-30) and guide-save lost a
+    // Fact mid-test (2026-12-31). Deleting a user cascades to the rest of its rows.
+    const own = [USER_ID, OTHER_USER_ID, DELETION_USER_ID];
+    await db.delete(users).where(inArray(users.id, own));
+    await db
+      .delete(auditEvents)
+      .where(or(inArray(auditEvents.actorId, own), inArray(auditEvents.resourceId, own.map(sha256))));
+    await db
+      .delete(accountDeletionReceipts)
+      .where(inArray(accountDeletionReceipts.subjectHash, own.map(sha256)));
+    await db
+      .delete(apiRateLimits)
+      .where(inArray(sql`split_part(${apiRateLimits.key}, ':', 2)`, own));
+    await db
+      .delete(verificationTokens)
+      .where(eq(verificationTokens.identifier, 'integration@example.invalid'));
     await db.insert(users).values({
       id: USER_ID,
       email: 'integration@example.invalid',
       emailVerified: new Date(),
     });
+  });
+
+  afterAll(async () => {
+    await db.delete(users).where(eq(users.id, BYSTANDER_ID));
+    await db.delete(apiRateLimits).where(eq(apiRateLimits.key, `facts:${BYSTANDER_ID}`));
+  });
+
+  it("leaves other test files' rows alone while setting up", async () => {
+    expect(await db.select().from(facts).where(eq(facts.userId, BYSTANDER_ID))).toHaveLength(1);
+    expect(
+      await db.select().from(apiRateLimits).where(eq(apiRateLimits.key, `facts:${BYSTANDER_ID}`))
+    ).toHaveLength(1);
   });
 
   it('rejects an Action proposed directly in the completed state', async () => {
@@ -617,7 +644,7 @@ integration('API lifecycle and history integration', () => {
   });
 
   it('blocks cross-user Fact reads and exports only the authenticated user', async () => {
-    const otherUserId = 'integration-other-user';
+    const otherUserId = OTHER_USER_ID;
     await db.delete(users).where(eq(users.id, otherUserId));
     await db.insert(users).values({ id: otherUserId, email: 'other@example.invalid' });
     authenticatedUserId = otherUserId;
@@ -686,7 +713,7 @@ integration('API lifecycle and history integration', () => {
   });
 
   it('deletes the full account aggregate and preserves only a minimal deletion receipt', async () => {
-    const deletionUserId = 'integration-deletion-user';
+    const deletionUserId = DELETION_USER_ID;
     authenticatedUserId = deletionUserId;
     await db.delete(users).where(eq(users.id, deletionUserId));
     await db.insert(users).values({ id: deletionUserId, email: 'delete@example.invalid' });
@@ -731,8 +758,6 @@ integration('API lifecycle and history integration', () => {
 });
 
 integration('Route dead ends, Obligations, and reopening', () => {
-  const OTHER_USER_ID = 'integration-other-user';
-
   async function propose(payload: unknown) {
     const response = await mutateFact(
       jsonRequest('/api/facts', {
