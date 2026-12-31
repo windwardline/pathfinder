@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/font/google', () => {
@@ -18,6 +19,14 @@ describe('what other sites and apps see', () => {
     expect(String(metadata.metadataBase)).toBe(`${ORIGIN}/`);
     expect(metadata.openGraph).toMatchObject({ siteName: 'Pathfinder', type: 'website' });
     expect(metadata.twitter).toMatchObject({ card: 'summary_large_image' });
+  });
+
+  // Next leaves apple-icon.png out of the page when the layout sets any icon itself.
+  it('leaves the icons to the files in src/app', () => {
+    expect(metadata.icons).toBeUndefined();
+    for (const file of ['favicon.ico', 'icon.svg', 'apple-icon.png']) {
+      expect(existsSync(new URL(`../src/app/${file}`, import.meta.url)), file).toBe(true);
+    }
   });
 
   it('keeps search engines out of the API and points them at the sitemap', () => {

@@ -28,10 +28,6 @@ export const metadata: Metadata = {
   },
   description:
     "Pathfinder builds your reentry route by showing what comes next, why it comes next, and what it unlocks.",
-  icons: {
-    icon: "/icon.svg",
-    shortcut: "/icon.svg",
-  },
   // Titles and descriptions are filled in from each page's own.
   openGraph: { type: "website", siteName: "Pathfinder", locale: "en_US" },
   twitter: { card: "summary_large_image" },
