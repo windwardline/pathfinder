@@ -50,7 +50,8 @@ export default function PrivacyPage() {
               {food && (
                 <p className="mt-3">
                   The food guide asks whether you are a U.S. citizen, where you are staying, how tight
-                  money is this month, and which papers you have. If you save that route, the words in
+                  money is this month, which papers you have, and whether you know your Social
+                  Security number. It never asks for the number. If you save that route, the words in
                   its steps can show that you are in a program, or in prison or jail.
                 </p>
               )}

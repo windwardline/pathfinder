@@ -69,7 +69,7 @@ export function GuideDetails({
         >
           {guide.source.label}
         </a>
-        , checked {longDate(guide.source.checkedOn)}
+        <span className="block text-ink-soft">Checked {longDate(guide.source.checkedOn)}</span>
       </Row>
       </dl>
     </>
