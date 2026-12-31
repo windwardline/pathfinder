@@ -1,0 +1,27 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import PrivacyPage from '../src/app/privacy/page';
+
+const text = () => renderToStaticMarkup(PrivacyPage()).replace(/<[^>]+>/g, ' ');
+
+describe('the privacy page', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('uses words a reader knows', () => {
+    for (const term of ['Provenance', 'extraction provider', 'candidate', 'explainable', 'Route Version']) {
+      expect(text()).not.toContain(term);
+    }
+  });
+
+  it('says what is sent to the AI company, and what a deleted account leaves behind', () => {
+    expect(text()).toContain('Groq');
+    expect(text()).toContain('We keep one record that an account was deleted.');
+  });
+
+  it('describes the ID guide only while it is open', () => {
+    vi.stubEnv('ID_GUIDE', '');
+    expect(text()).not.toContain('Virginia ID guide');
+    vi.stubEnv('ID_GUIDE', 'on');
+    expect(text()).toContain('Virginia ID guide');
+  });
+});

@@ -195,7 +195,7 @@ export class RouteEngine {
         } else if (action.routing?.mandatoryObligation) {
           explanation = 'This comes next because it protects a confirmed mandatory Obligation.';
         } else if (unlocks.length >= 1) {
-          explanation = `This comes next because it is required before you can complete ${asCompletable(unlocks[0])}.`;
+          explanation = `This comes next because it is required before ${beforeStep(unlocks[0])}`;
         } else if (initiallyAvailable.size === 1) {
           explanation = 'This comes next because it is the only Action currently available.';
         } else {
@@ -210,7 +210,7 @@ export class RouteEngine {
         );
         explanation = graph.actionBlockers.get(id)?.length
           ? `This Action is currently blocked because ${formatList(graph.actionBlockers.get(id) ?? [])}.`
-          : `This Action becomes available after you complete ${formatList(blockedBy)}.`;
+          : `You can do this after ${quoteTitles(blockedBy)}`;
       }
 
       steps.push({
@@ -280,12 +280,22 @@ function formatList(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
+/** Quotes each title and ends the sentence, as in: “Find your lease” and “Get your ID.” */
+function quoteTitles(titles: string[]): string {
+  if (titles.length === 0) return 'its prerequisites.';
+  const quoted = titles.map(
+    (title, index) =>
+      index === titles.length - 1 && !/[.!?]$/.test(title) ? `“${title}.”` : `“${title}”`
+  );
+  return formatList(quoted);
+}
+
 /**
- * Titles are imperative ("Complete employment onboarding"), so inserting one
- * after "before you can complete …" would double the verb. Matches the
- * canonical explanation copy, which drops the leading verb.
+ * Titles are imperative, so a title placed after "before you can complete"
+ * would run two verbs together. "Complete X" drops its verb, which is the
+ * canonical copy. Any other title is quoted whole.
  */
-function asCompletable(title: string): string {
+function beforeStep(title: string): string {
   const match = title.match(/^complete\s+(.*)$/i);
-  return match ? match[1] : title;
+  return match ? `you can complete ${match[1].replace(/\.$/, '')}.` : quoteTitles([title]);
 }

@@ -408,6 +408,15 @@ Examples:
 > This comes next because it is required before you can complete
 > \[downstream Action\].
 
+This form is for a title that starts with "Complete", which drops its verb. Any
+other title is quoted whole, so the sentence never runs two verbs together:
+
+> This comes next because it is required before “\[downstream Action\].”
+
+### Waiting on another Action
+
+> You can do this after “\[prerequisite Action\].”
+
 ### Deadline
 
 > This comes next because it protects a confirmed deadline.

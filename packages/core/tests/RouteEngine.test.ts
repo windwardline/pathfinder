@@ -106,6 +106,9 @@ describe('RouteEngine - Golden Fixtures', () => {
     expect(onboarding.status).toBe(RouteStepStatus.BLOCKED);
     expect(onboarding.reasonCodes).toContain('BLOCKED_BY_DEPENDENCY');
     expect(onboarding.blockedBy).toEqual(['Obtain a state identification card']);
+    expect(onboarding.explanation).toBe(
+      'You can do this after “Obtain a state identification card.”'
+    );
 
     const completed = route.steps.find(s => s.actionId === 'f-birth')!;
     expect(completed.status).toBe(RouteStepStatus.COMPLETED);
@@ -114,6 +117,34 @@ describe('RouteEngine - Golden Fixtures', () => {
     // Ranks are a contiguous 1..n sequence with incomplete steps ranked before completed ones.
     expect(route.steps.map(s => s.rank)).toEqual([1, 2, 3, 4, 5]);
     expect(route.steps[route.steps.length - 1].actionId).toBe('f-birth');
+  });
+
+  it('ends the sentence once when a title brings its own punctuation', () => {
+    const why = (title: string) =>
+      buildRoute([
+        actionFact('a', 'First'),
+        actionFact('b', title),
+        dependencyFact('d', 'a', 'b'),
+      ]).steps[0].explanation;
+    expect(why('Complete the intake form.')).toBe(
+      'This comes next because it is required before you can complete the intake form.'
+    );
+    expect(why('Call the clinic.')).toBe(
+      'This comes next because it is required before “Call the clinic.”'
+    );
+  });
+
+  it('names a step by its title, so the sentence never runs two verbs together', () => {
+    const route = buildRoute([
+      actionFact('id', 'Obtain a state ID'),
+      actionFact('lease', 'Find your lease'),
+      actionFact('bank', 'Open a checking account'),
+      dependencyFact('d1', 'id', 'bank'),
+      dependencyFact('d2', 'lease', 'bank'),
+    ]);
+    const why = (id: string) => route.steps.find(step => step.actionId === id)!.explanation;
+    expect(why('id')).toBe('This comes next because it is required before “Open a checking account.”');
+    expect(why('bank')).toBe('You can do this after “Find your lease” and “Obtain a state ID.”');
   });
 
   it('GF-001 metamorphic: reordering input facts produces an identical Route', () => {

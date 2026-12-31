@@ -14,7 +14,8 @@ certificate needs identification.
 ## Decision
 
 - Anyone may open the guide at `/virginia-id` and receive a Route without an
-  account. Signed-out visitors to `/` see a short public page.
+  account. Signed-out visitors to `/` see a short public page, whether or not the
+  guide is open. While it is hidden, that page does not mention it.
 - The guide asks which papers a person holds. It never asks for a name, email,
   identification number, or offense.
 - Every official step shows what to bring, the cost, why it comes now, its

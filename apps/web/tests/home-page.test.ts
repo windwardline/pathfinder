@@ -40,9 +40,26 @@ describe('the home page', () => {
     expect(html).toContain('Apply for your state ID');
   });
 
-  it('sends a signed-out visitor to sign in while the guide is hidden', async () => {
+  it('explains itself to a signed-out visitor while the guide is hidden, and never mentions the guide', async () => {
     vi.stubEnv('ID_GUIDE', '');
-    await expect(render()).rejects.toThrow('redirect:/signin');
+    const html = await render();
+    expect(html).toContain(
+      'Pathfinder builds your reentry route by showing what comes next, why it comes next, and what it unlocks.'
+    );
+    expect(html).toMatch(/href="\/signin"[^>]*>Start your Route/);
+    expect(html).not.toContain('Virginia');
+    expect(html).not.toContain('/virginia-id');
+  });
+
+  it('shows a Route the engine ordered as its example while the guide is hidden', async () => {
+    vi.stubEnv('ID_GUIDE', '');
+    const html = await render();
+    expect(html).toContain('made-up person');
+    const steps = [...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(match => match[1]);
+    expect(steps[0]).toBe('Obtain a state identification card');
+    expect(steps).toHaveLength(5);
+    expect(html).toContain('This comes next because it is required before you can complete');
+    expect(html).toContain('You can do this after “Obtain a state identification card.”');
   });
 
   it.each(['on', ''])('shows Today to a signed-in person with the guide set to "%s"', async setting => {

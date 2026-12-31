@@ -15,18 +15,17 @@ export default function PrivacyPage() {
         <p className="mt-6 text-xs font-medium md:mt-12 uppercase tracking-widest text-ink-faint">Privacy and trust</p>
         <h1 className="mt-2 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">Your Route begins with your control.</h1>
         <p className="mt-4 text-[15px] leading-relaxed md:text-base text-ink-soft">
-          Pathfinder is built for people navigating reentry after incarceration. It helps organize
-          confirmed circumstances into an explainable Route; it does not make legal determinations,
-          score personal risk, or give hidden access to authorities or organizations.
+          Pathfinder is for people home from prison or jail. It puts your next steps in order and
+          says why. It does not give legal advice, score you, or let anyone else look at your
+          account.
         </p>
 
         <div className="mt-8 space-y-7 text-sm md:mt-12 md:space-y-10 leading-relaxed text-ink-soft">
           <section>
             <h2 className="font-serif text-2xl text-ink">What Pathfinder keeps</h2>
             <p className="mt-3">
-              Pathfinder stores your account email, the Facts you enter or confirm, their
-              Provenance, and the Route Versions needed to explain changes over time. It collects
-              only information used to build, explain, update, export, or protect your Route.
+              Your email address, what you add, where each item came from, and earlier versions of
+              your Route, so you can see what changed. We use it only to run Pathfinder for you.
             </p>
           </section>
           {guideVisible() && (
@@ -43,29 +42,21 @@ export default function PrivacyPage() {
             </section>
           )}
           <section>
-            <h2 className="font-serif text-2xl text-ink">How AI is bounded</h2>
+            <h2 className="font-serif text-2xl text-ink">When you paste text</h2>
             <p className="mt-3">
-              Text you paste is sent to the configured extraction provider to identify candidate
-              Facts. Extracted source excerpts may be retained as Provenance. Every result begins
-              as a Proposed Fact: AI cannot confirm it, prioritize it, or order your Route.
+              You can paste a letter or notice and let AI pick out the steps in it. That text is
+              sent to Groq, the AI company we use, only when you choose to do this. We may keep
+              the sentence a step came from, so you can check it. Nothing AI finds counts until
+              you confirm it, and AI never decides the order of your Route.
             </p>
           </section>
           <section>
-            <h2 className="font-serif text-2xl text-ink">What you control</h2>
+            <h2 className="font-serif text-2xl text-ink">What you can do</h2>
             <p className="mt-3">
-              You decide which Proposed Facts become Confirmed Facts. From Account, you can export
-              your data, replace it with a clearly labeled fictional demonstration, or permanently
-              delete your account and active sessions. Pathfinder does not disclose your Route to
-              employers, service organizations, or public agencies. Text is sent to the configured
-              extraction provider only when you choose to paste it for AI-assisted extraction.
-            </p>
-          </section>
-          <section>
-            <h2 className="font-serif text-2xl text-ink">Security reports</h2>
-            <p className="mt-3">
-              Report security concerns privately through the repository&apos;s GitHub Security
-              Advisory workflow. Never place credentials, personal information, or participant
-              records in a public issue.
+              You decide what goes on your Route. In Account you can download your
+              data, or delete your account for good. We keep one record that an account was
+              deleted. It has no name, email, or steps in it. We do not share your Route with
+              employers, service organizations, or public agencies.
             </p>
           </section>
         </div>
