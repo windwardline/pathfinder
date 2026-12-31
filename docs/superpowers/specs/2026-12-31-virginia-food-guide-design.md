@@ -29,7 +29,7 @@ today, and what must I do next to keep it?* It adds one step: ask for Medicaid.
 - Other states, cash assistance (TANF), and Spanish in this release.
 - Routes for people who are not U.S. citizens. The guide stops and names legal
   aid, because a wrong answer there can harm someone.
-- Applicants under 18.
+- Applicants under 18. The page says it is for adults. It does not ask an age.
 - A list of food banks. The Vision Lock rules out a resource directory.
 
 ## Anti-goals
@@ -168,10 +168,9 @@ needs only your name, address, and signature. Ask for a copy with the date on it
 **The interview step** lists the work exemptions, because the interview is where
 to claim one. It does not ask which applies.
 
-**The Medicaid step** adds one sentence, shown now and reworded on March 1. Before:
-"From March 1, 2027, some adults must show work. People released in the last three
-months are exempt." After: the same, in the present tense. It is a notice in the
-copy, not a dated rule, so the planner does not hide it until March.
+**The Medicaid step** adds: "Some adults must show work from March 1, 2027. People
+released in the last three months are exempt." It is true before and after that
+date, so a saved route does not go stale.
 
 **Mail.** Someone in a shelter, a halfway house, or no fixed place is told to ask at
 the interview for a "vault card" to pick up, because cards are not forwarded.
@@ -281,7 +280,8 @@ application that is ready to file and has a deadline can then come before applyi
 for food. That is accepted: both can be done now, and only one can expire.
 
 **Visibility.** The guide has its own setting, `FOOD_GUIDE`. In production it also
-needs every open question settled, as the ID guide does.
+needs every open question settled, as the ID guide does. Both open questions here are
+recorded as settled by the guide: no source answers them, and no step relies on them.
 
 **Home page.** Signed out, two choices: "Get food" and "Get your Virginia ID",
 each with one line. Food comes first because it can be done the same day. The
@@ -314,7 +314,10 @@ is hidden, both screens look as they do today.
   ready ID application that has a deadline.
 - The weekly review reads both rulebooks, and fails if either is empty.
 - Tests prove the notice is in every route, before and after saving, and that no
-  copy says a person will or will not qualify.
+  copy says a person will or will not qualify. The test looks for a promise made to
+  the reader, so the sentence about Virginia's drug felony law passes.
+- The production gate accepts a question settled by the guide and rejects one with no
+  answer.
 - Browser tests complete the guide signed out, at phone width, by keyboard, and
   without JavaScript.
 - A test proves the guide makes no database call and logs no answer.
