@@ -12,6 +12,7 @@ vi.mock('@pathfinder/core', async original => ({
   ),
 }));
 
+import { VIRGINIA_ID } from '@pathfinder/core';
 import { buildGuide } from '../src/app/virginia-id/actions';
 import type { GuideState } from '../src/lib/guide/result';
 
@@ -144,6 +145,40 @@ describe('the guide action', () => {
     if (state.result.kind !== 'no-confirmed-way') throw new Error('Expected no way.');
     expect(state.result.one).not.toContain('Prison release form');
     expect(state.result.one.length).toBeGreaterThan(0);
+  });
+
+  // One check for each question no official source settles. A new one needs a new check.
+  const unsettled: Record<number, () => Promise<void>> = {
+    3: async () => {
+      const { result } = await answer(cases[0].entries);
+      if (result.kind !== 'route') throw new Error('Expected a route.');
+      expect(result.steps.at(-1)!.guide.bring).toContain('Birth certificate');
+      expect(
+        VIRGINIA_ID.uses.filter(
+          use => use.paper === 'prison-form' && use.purpose === 'legal-presence'
+        )
+      ).toEqual([]);
+    },
+    4: async () => {
+      const { result } = await answer(cases[0].entries);
+      if (result.kind !== 'route') throw new Error('Expected a route.');
+      expect(result.steps[0].guide.notes?.join(' ')).toContain(
+        'Ask if you can apply for your ID on the same visit.'
+      );
+    },
+    6: async () => {
+      const { result } = await answer(cases[1].entries);
+      if (result.kind !== 'route') throw new Error('Expected a route.');
+      expect(result.steps[0].guide.notes?.[0]).toBe(
+        'Call first. Your form is over 120 days old.'
+      );
+    },
+  };
+
+  it('relies on no question that official sources leave open', async () => {
+    const open = VIRGINIA_ID.confirmations.filter(item => item.settledBy === 'guide');
+    expect(open.map(item => String(item.id))).toEqual(Object.keys(unsettled));
+    for (const item of open) await unsettled[item.id]();
   });
 
   it('removes a refused paper and shows what is left', async () => {
