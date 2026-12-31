@@ -1,6 +1,7 @@
 import { auth } from '@/auth';
 import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
 import { loadRouteHistory } from '@/lib/route-service';
+import { logFailure } from '@/lib/log-failure';
 
 /** Route History with server-computed structured differences for every event. */
 export async function GET(request?: Request) {
@@ -23,7 +24,7 @@ export async function GET(request?: Request) {
       correlation
     );
   } catch (error) {
-    console.error('GET /api/history failed:', error);
+    logFailure('GET /api/history', error);
     return apiError({
       status: 500,
       code: 'INTERNAL_ERROR',

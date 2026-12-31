@@ -23,7 +23,7 @@ export function DeleteAccountSection() {
   };
 
   return (
-    <section className="rounded-2xl border border-brick/25 bg-surface p-6">
+    <section className="rounded-2xl border border-brick/25 bg-surface p-4 sm:p-6">
       <h2 className="text-sm font-medium">Delete account</h2>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
         Permanently remove your account, Facts, Provenance, Route Versions, and active sessions.
@@ -32,7 +32,7 @@ export function DeleteAccountSection() {
       {!open ? (
         <button
           onClick={() => setOpen(true)}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-brick/40 px-4 py-2.5 text-sm text-brick hover:bg-brick-soft"
+          className="min-h-11 mt-4 inline-flex items-center gap-2 rounded-lg border border-brick/40 px-4 py-2.5 text-sm text-brick hover:bg-brick-soft"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
           Start account deletion
@@ -47,13 +47,13 @@ export function DeleteAccountSection() {
             value={confirmation}
             onChange={event => setConfirmation(event.target.value)}
             autoComplete="off"
-            className="mt-2 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm focus:border-brick focus:outline-none"
+            className="min-h-11 mt-2 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-base sm:text-sm focus:border-brick"
           />
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               onClick={deleteAccount}
               disabled={busy || confirmation !== 'DELETE MY ACCOUNT'}
-              className="inline-flex items-center gap-2 rounded-lg bg-brick px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+              className="min-h-11 inline-flex items-center gap-2 rounded-lg bg-brick px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               Permanently delete account
@@ -65,7 +65,7 @@ export function DeleteAccountSection() {
                 setError(null);
               }}
               disabled={busy}
-              className="rounded-lg px-4 py-2.5 text-sm text-ink-soft hover:bg-surface disabled:opacity-60"
+              className="min-h-11 rounded-lg px-4 py-2.5 text-sm text-ink-soft hover:bg-surface disabled:opacity-60"
             >
               Cancel
             </button>

@@ -8,6 +8,7 @@ import { guideVisible } from '@/lib/guide/visibility';
 import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { emitOperationalEvent } from '@/lib/telemetry';
+import { logFailure } from '@/lib/log-failure';
 
 const saveSchema = z.strictObject({
   answers: guideAnswersSchema,
@@ -75,7 +76,7 @@ export async function POST(request: Request) {
       return reject(409, 'IDEMPOTENCY_CONFLICT', error.message);
     }
     emit('failure', 500);
-    console.error('POST /api/guide/virginia-id/save failed:', error);
+    logFailure('POST /api/guide/virginia-id/save', error);
     return reject(500, 'INTERNAL_ERROR', 'Your route could not be saved. Please try again.', true);
   }
 }

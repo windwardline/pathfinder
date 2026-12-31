@@ -1,0 +1,20 @@
+import Link from 'next/link';
+
+export const metadata = { title: 'Page not found' };
+
+export default function NotFound() {
+  return (
+    <main className="mx-auto max-w-xl px-6 py-16">
+      <h1 className="font-serif text-3xl">This page is not here</h1>
+      <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+        The link may be old, or the address may have a typo.
+      </p>
+      <Link
+        href="/"
+        className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper hover:opacity-90"
+      >
+        Go to the first page
+      </Link>
+    </main>
+  );
+}

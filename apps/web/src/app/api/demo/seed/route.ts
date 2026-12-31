@@ -18,6 +18,7 @@ import {
 } from '@/lib/route-service';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { findDemonstrationScenario } from '@/lib/demo-scenarios';
+import { logFailure } from '@/lib/log-failure';
 
 /**
  * Resets the signed-in user's data to one canonical seeded demonstration
@@ -250,7 +251,7 @@ export async function POST(request?: Request) {
         (scenario.blockers?.length ?? 0),
     });
   } catch (error) {
-    console.error('POST /api/demo/seed failed:', error);
+    logFailure('POST /api/demo/seed', error);
     return NextResponse.json(
       { error: 'The demonstration scenario could not be loaded. Please try again.' },
       { status: 500 }

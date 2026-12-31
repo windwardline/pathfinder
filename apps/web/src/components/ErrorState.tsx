@@ -15,7 +15,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       {onRetry && (
         <button
           onClick={onRetry}
-          className="mt-6 rounded-lg border border-hairline px-5 py-2.5 text-sm text-ink transition-colors hover:bg-raised"
+          className="min-h-11 mt-6 rounded-lg border border-hairline px-5 py-2.5 text-sm text-ink transition-colors hover:bg-raised"
         >
           Try again
         </button>

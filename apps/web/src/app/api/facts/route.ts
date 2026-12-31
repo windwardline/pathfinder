@@ -28,6 +28,7 @@ import { followCorrections } from '@/lib/fact-references';
 import { affectedActionIds, canLinkResolution } from '@/lib/fact-presentation';
 import type { FactPayload } from '@/lib/client-api';
 import { emitOperationalEvent } from '@/lib/telemetry';
+import { logFailure } from '@/lib/log-failure';
 
 class FactMutationError extends Error {
   constructor(
@@ -530,7 +531,7 @@ export async function POST(request: Request) {
       });
     }
     if (error instanceof GraphVersionError) {
-      console.error('Fact transition rejected by Route validation:', error.message);
+      logFailure('Fact transition rejected by Route validation', error);
       return apiError({
         status: 422,
         code: 'INVALID_ROUTE_INPUT',
@@ -539,7 +540,7 @@ export async function POST(request: Request) {
         correlationId: id,
       });
     }
-    console.error('POST /api/facts failed:', error);
+    logFailure('POST /api/facts', error);
     return apiError({
       status: 500,
       code: 'INTERNAL_ERROR',
@@ -619,7 +620,7 @@ export async function GET(request: Request) {
       id
     );
   } catch (error) {
-    console.error('GET /api/facts failed:', error);
+    logFailure('GET /api/facts', error);
     return apiError({
       status: 500,
       code: 'INTERNAL_ERROR',

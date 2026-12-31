@@ -8,6 +8,7 @@ import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
 import { recordAuditEvent } from '@/lib/audit';
 import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { deriveDeadlineSeverity } from '@/lib/deadline-policy';
+import { logFailure } from '@/lib/log-failure';
 
 /** Extracts only Proposed Facts; AI never confirms, prioritizes, or sequences. */
 export async function POST(request: Request) {
@@ -164,7 +165,7 @@ export async function POST(request: Request) {
       });
     }
     if (error instanceof ExtractionUnavailableError) {
-      console.error('Extraction unavailable:', error.message);
+      logFailure('Extraction unavailable', error);
       return apiError({
         status: 502,
         code: 'EXTRACTION_UNAVAILABLE',
@@ -174,7 +175,7 @@ export async function POST(request: Request) {
         correlationId: correlation,
       });
     }
-    console.error('POST /api/ai/extract failed:', error);
+    logFailure('POST /api/ai/extract', error);
     return apiError({
       status: 500,
       code: 'INTERNAL_ERROR',

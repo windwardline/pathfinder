@@ -7,6 +7,7 @@ import { apiError, correlationId } from '@/lib/api-response';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { loadCurrentRoute, loadRouteHistory } from '@/lib/route-service';
 import { recordAuditEvent } from '@/lib/audit';
+import { logFailure } from '@/lib/log-failure';
 
 /** Creates an explicit, authenticated, auditable machine-readable export. */
 export async function POST(request: Request) {
@@ -136,7 +137,7 @@ export async function POST(request: Request) {
     response.headers.set('x-correlation-id', correlation);
     return response;
   } catch (error) {
-    console.error('POST /api/account/export failed:', error);
+    logFailure('POST /api/account/export', error);
     return apiError({
       status: 500,
       code: 'EXPORT_FAILED',

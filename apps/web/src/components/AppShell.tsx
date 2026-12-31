@@ -61,7 +61,7 @@ export function AppShell({
 
         <div className="border-t border-hairline px-6 py-4">
           <ThemeLamp className="-ml-2 mb-2" />
-          <p className="truncate text-xs text-ink-faint" title={email}>
+          <p className="truncate text-[13px] text-ink-faint" title={email}>
             {email}
           </p>
           <SignOutButton />
@@ -79,7 +79,6 @@ export function AppShell({
           </span>
           <span className="font-serif text-lg tracking-tight">Pathfinder</span>
         </Link>
-        <ThemeLamp />
       </div>
 
       {/* Mobile bottom tabs */}
@@ -93,7 +92,7 @@ export function AppShell({
             href={href}
             aria-current={active === href ? 'page' : undefined}
             className={cn(
-              'flex flex-col items-center gap-0.5 px-3 py-2 text-[10px]',
+              'flex min-w-14 flex-col items-center gap-0.5 px-1 py-2 text-xs',
               active === href ? 'font-medium text-spruce' : 'text-ink-faint'
             )}
           >
@@ -103,8 +102,8 @@ export function AppShell({
         ))}
       </nav>
 
-      <main id="main-content" className="flex-1 pb-24 pt-16 md:pb-12 md:pt-0">
-        <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-8 md:py-12">{children}</div>
+      <main id="main-content" className="min-w-0 flex-1 pb-24 pt-16 md:pb-12 md:pt-0">
+        <div className="mx-auto w-full max-w-3xl px-4 py-5 md:px-8 md:py-12">{children}</div>
       </main>
     </div>
   );

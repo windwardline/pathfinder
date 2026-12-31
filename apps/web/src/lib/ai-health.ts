@@ -1,4 +1,5 @@
 import { extractionModel } from '@/services/ai/Gateway';
+import { logFailure } from '@/lib/log-failure';
 
 export type ExtractionModelHealth = {
   status: 'ready' | 'not_ready';
@@ -43,7 +44,7 @@ export async function checkExtractionModel(
     if (response.status === 401 || response.status === 403) return notReady('key_rejected');
     return notReady('provider_error');
   } catch (error) {
-    console.error('Extraction model lookup failed:', error);
+    logFailure('Extraction model lookup', error);
     return notReady('provider_unreachable');
   }
 }

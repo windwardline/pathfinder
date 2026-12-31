@@ -19,6 +19,7 @@ import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
 import { recordAuditEvent } from '@/lib/audit';
 import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { emitOperationalEvent } from '@/lib/telemetry';
+import { logFailure } from '@/lib/log-failure';
 
 class ActionMutationError extends Error {
   constructor(
@@ -254,7 +255,7 @@ export async function changeActionStatus(request: Request, mutation: keyof typeo
         correlationId: correlation,
       });
     }
-    console.error('POST /api/actions/%s failed:', mutation, error);
+    logFailure(`POST /api/actions/${mutation}`, error);
     return apiError({
       status: 500,
       code: 'INTERNAL_ERROR',

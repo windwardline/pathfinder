@@ -7,6 +7,7 @@ import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { provenanceIntegrityHash } from '@/lib/provenance';
 import { createV1FactSchema, factPayloadSchema } from '@/lib/validation';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { logFailure } from '@/lib/log-failure';
 
 export async function POST(request: Request) {
   const correlation = correlationId(request);
@@ -143,7 +144,7 @@ export async function POST(request: Request) {
     if (error instanceof IdempotencyConflictError) {
       return apiError({ status: 409, code: 'IDEMPOTENCY_CONFLICT', message: error.message, correlationId: correlation });
     }
-    console.error('POST /v1/facts failed:', error);
+    logFailure('POST /v1/facts', error);
     return apiError({ status: 500, code: 'INTERNAL_ERROR', message: 'The Fact could not be created.', retryable: true, correlationId: correlation });
   }
 }

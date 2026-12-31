@@ -20,6 +20,7 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { followCorrections } from './fact-references';
 import { sha256 } from './integrity';
 import { provenanceIntegrityHash } from './provenance';
+import { logFailure } from '@/lib/log-failure';
 
 export type FactRow = typeof factsTable.$inferSelect;
 export type ProvenanceRow = typeof provenanceTable.$inferSelect;
@@ -340,7 +341,7 @@ export function routeFromSnapshotData(snapshotData: unknown, snapshotId: string)
       }));
     return buildRoute(facts, snapshotId);
   } catch (e) {
-    console.error('Could not rebuild route for snapshot %s:', snapshotId, e);
+    logFailure(`Rebuilding the Route for snapshot ${snapshotId}`, e);
     return null;
   }
 }

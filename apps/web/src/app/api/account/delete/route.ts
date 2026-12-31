@@ -6,6 +6,7 @@ import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { recordAuditEvent } from '@/lib/audit';
 import { sha256 } from '@/lib/integrity';
+import { logFailure } from '@/lib/log-failure';
 
 /** Hard-deletes the account aggregate; foreign-key cascades revoke sessions and user data. */
 export async function POST(request: Request) {
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
       correlation
     );
   } catch (error) {
-    console.error('POST /api/account/delete failed:', error);
+    logFailure('POST /api/account/delete', error);
     return apiError({
       status: 500,
       code: 'DELETION_FAILED',

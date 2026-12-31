@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { extractedFactCandidatesSchema } from '@/lib/validation';
 import { resolveDocumentTimes } from '@/lib/document-time';
 import { PromptRegistry } from './PromptRegistry';
+import { logFailure } from '@/lib/log-failure';
 
 // AI boundary (ADR-003): the model may interpret, extract, summarize, and
 // explain. It never sequences, prioritizes, or confirms facts. Extraction
@@ -56,7 +57,7 @@ export class AIGateway {
       content = response.choices[0]?.message?.content;
     } catch (e) {
       if (e instanceof ExtractionUnavailableError) throw e;
-      console.error('Groq extraction call failed:', e);
+      logFailure('Groq extraction call', e);
       throw new ExtractionUnavailableError('The extraction service is unavailable.');
     }
 

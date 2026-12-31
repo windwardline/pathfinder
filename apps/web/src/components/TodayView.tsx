@@ -72,9 +72,9 @@ export function TodayView({ guide = false }: { guide?: boolean }) {
 
   return (
     <div>
-      <header className="mb-8">
+      <header className="mb-5 md:mb-8">
         <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">Today</p>
-        <h1 className="mt-1.5 font-serif text-3xl tracking-tight md:text-4xl">
+        <h1 className="mt-1.5 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">
           {focus ? 'What comes next' : 'Your Route'}
         </h1>
       </header>

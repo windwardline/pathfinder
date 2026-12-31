@@ -2,11 +2,18 @@ import type { GuideRecord } from '@pathfinder/core';
 import { longDate } from '@/lib/guide/copy';
 
 /** Why, where, what to bring, cost, and source for one guide step. */
-export function GuideDetails({ guide }: { guide: GuideRecord }) {
+export function GuideDetails({
+  guide,
+  why = true,
+}: {
+  guide: GuideRecord;
+  /** Off where the card already says why under its own heading. */
+  why?: boolean;
+}) {
   const gathers = guide.stepKey.startsWith('gather-');
   return (
     <dl className="mt-3 grid gap-x-5 gap-y-2.5 text-sm leading-relaxed sm:grid-cols-[6.5rem_1fr]">
-      <Row term="Why">{guide.why}</Row>
+      {why && <Row term="Why">{guide.why}</Row>}
       {guide.goTo && <Row term="Go to">{guide.goTo}</Row>}
       {guide.bring.length > 0 && (
         <Row term={gathers ? 'What counts' : 'Bring'}>

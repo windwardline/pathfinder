@@ -123,7 +123,7 @@ export function EmptyState({
             </p>
             <a
               href="/facts"
-              className="mt-8 inline-block rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+              className="min-h-11 mt-8 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
             >
               Review Proposed Facts
             </a>
@@ -139,7 +139,7 @@ export function EmptyState({
             </p>
             <a
               href="/facts"
-              className="mt-8 inline-block rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+              className="min-h-11 mt-8 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
             >
               Add new facts
             </a>
@@ -158,15 +158,15 @@ export function EmptyState({
                 {blockedSteps.map(step => (
                   <li key={step.actionId} className="rounded-xl border border-hairline bg-paper/80 px-4 py-3">
                     <p className="text-sm font-medium text-ink">{step.title}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-ink-soft">{step.explanation}</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{step.explanation}</p>
                     {step.blockedBy.length > 0 && (
-                      <p className="mt-2 text-xs text-amber">
+                      <p className="mt-2 text-[13px] text-amber">
                         Next resolvable condition: {step.blockedBy.join(', ')}
                       </p>
                     )}
                     <UnresolvedHint step={step} />
                     {step.provenance.length > 0 && (
-                      <p className="mt-2 text-[11px] text-ink-faint">
+                      <p className="mt-2 text-[13px] text-ink-faint">
                         Supported by {step.provenance.map(item => item.source.replaceAll('_', ' ')).join(', ')}
                       </p>
                     )}
@@ -176,7 +176,7 @@ export function EmptyState({
             )}
             <a
               href="/facts"
-              className="mt-8 inline-block rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+              className="min-h-11 mt-8 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
             >
               Review or update Confirmed Facts
             </a>

@@ -5,6 +5,7 @@ import { db, accounts, sessions, users, verificationTokens } from "@pathfinder/c
 import { toScannerSafeVerificationUrl } from "@/lib/magic-link"
 import { MAGIC_LINK_FROM, magicLinkEmail } from "@/lib/auth-email"
 import { consumeVerificationToken } from "@/lib/verification-token"
+import { logFailure } from "@/lib/log-failure"
 import { emitOperationalEvent } from "@/lib/telemetry"
 import { suppressionStatus } from "@/lib/suppression"
 
@@ -117,6 +118,12 @@ export const authConfig = {
     // Without this, a failed send or a spent link lands on the stock Auth.js
     // error page; /signin already carries the copy for both.
     error: "/signin",
+  },
+  logger: {
+    // The default logger prints the failed query, which holds the email address.
+    error(error) {
+      logFailure("Auth.js", error)
+    },
   },
   callbacks: {
     session({ session, user }) {

@@ -22,7 +22,7 @@ export function ObligationList({ obligations }: { obligations: RouteObligation[]
             className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg border border-hairline bg-surface px-4 py-3 text-sm"
           >
             <span className="min-w-0 break-words">{item.title}</span>
-            <time dateTime={item.startAt} className="text-xs text-ink-soft">
+            <time dateTime={item.startAt} className="text-[13px] text-ink-soft">
               {formatLocalDateTime(item.startAt, { weekday: true })}
             </time>
           </li>

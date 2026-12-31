@@ -25,7 +25,7 @@ export function RouteStepList({ steps, ...reopen }: { steps: RouteStep[] } & Reo
 
   return (
     <div>
-      <ol className="relative ml-4 border-none pl-8">
+      <ol className="relative ml-2.5 pl-6 sm:ml-4 sm:pl-8">
         {/* The route line */}
         <span
           aria-hidden="true"
@@ -47,17 +47,17 @@ function RouteStepItem({ step }: { step: RouteStep }) {
   const isBlocked = step.status === 'BLOCKED';
 
   return (
-    <li className="relative pb-8 last:pb-2">
+    <li className="relative pb-4 last:pb-2 sm:pb-6">
       {/* Trail marker */}
       <span
         aria-hidden="true"
         className={cn(
           'absolute top-1.5 flex items-center justify-center rounded-full border-2',
           isFocus
-            ? 'focus-marker -left-[42px] h-5 w-5 border-spruce bg-spruce'
+            ? 'focus-marker -left-[34px] sm:-left-[42px] h-5 w-5 border-spruce bg-spruce'
             : isBlocked
-              ? '-left-[39px] h-3.5 w-3.5 border-hairline bg-paper'
-              : '-left-[39px] h-3.5 w-3.5 border-spruce bg-paper'
+              ? '-left-[31px] h-3.5 w-3.5 border-hairline bg-paper sm:-left-[39px]'
+              : '-left-[31px] h-3.5 w-3.5 border-spruce bg-paper sm:-left-[39px]'
         )}
       />
 
@@ -70,41 +70,39 @@ function RouteStepItem({ step }: { step: RouteStep }) {
         <button
           onClick={() => setOpen(v => !v)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left sm:px-5"
         >
-          <span className="flex min-w-0 items-center gap-2.5">
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
             {isBlocked && <Lock className="h-3.5 w-3.5 shrink-0 text-amber" aria-hidden="true" />}
             <span
               className={cn(
-                'truncate text-[15px]',
+                'text-[15px] leading-snug [overflow-wrap:anywhere]',
                 isFocus ? 'font-serif text-lg' : isBlocked ? 'text-ink-soft' : 'text-ink'
               )}
             >
               {step.title}
             </span>
-          </span>
-          <span className="flex shrink-0 items-center gap-2.5">
             <StatusBadge status={step.status} />
-            <ChevronDown
-              aria-hidden="true"
-              className={cn('h-4 w-4 text-ink-faint transition-transform', open && 'rotate-180')}
-            />
           </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'h-4 w-4 shrink-0 text-ink-faint transition-transform',
+              open && 'rotate-180'
+            )}
+          />
         </button>
 
         {open && (
-          <div className="border-t border-hairline px-5 pb-4 pt-3">
+          <div className="border-t border-hairline px-4 pb-4 pt-3 sm:px-5">
             {step.description && (
               <p className="text-sm leading-relaxed text-ink-soft">{step.description}</p>
             )}
-            {step.guide ? (
-              <GuideDetails guide={step.guide} />
-            ) : (
-              <p className="mt-2 text-sm leading-relaxed">
-                <span className="font-serif italic text-ink-soft">Why it comes next. </span>
-                {step.explanation}
-              </p>
-            )}
+            <p className="mt-2 text-sm leading-relaxed">
+              <span className="font-serif italic text-ink-soft">Why it comes next. </span>
+              {step.guide?.why ?? step.explanation}
+            </p>
+            {step.guide && <GuideDetails guide={step.guide} why={false} />}
             {step.deadline && (
               <p className="mt-2 text-sm text-ink-soft">
                 Confirmed Deadline:{' '}
@@ -121,7 +119,7 @@ function RouteStepItem({ step }: { step: RouteStep }) {
             <UnresolvedHint step={step} />
             {step.unlocks.length > 0 && (
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-medium text-ink-soft">Unlocks:</span>
+                <span className="text-[13px] font-medium text-ink-soft">Unlocks:</span>
                 {step.unlocks.map(title => (
                   <span
                     key={title}
@@ -132,9 +130,12 @@ function RouteStepItem({ step }: { step: RouteStep }) {
                 ))}
               </div>
             )}
-            <p className="mt-3 font-mono text-[11px] tracking-wide text-ink-faint">
-              {step.reasonCodes.join(' · ')}
-            </p>
+            <details className="mt-1 text-[13px] text-ink-faint">
+              <summary className="min-h-11 cursor-pointer py-3">Reason codes</summary>
+              <p className="font-mono text-xs tracking-wide [overflow-wrap:anywhere]">
+                {step.reasonCodes.join(' · ')}
+              </p>
+            </details>
           </div>
         )}
       </div>
@@ -149,11 +150,11 @@ function CompletedGroup({
 }: { steps: RouteStep[] } & ReopenProps) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="ml-4 mt-2 pl-8">
+    <div className="ml-2.5 mt-2 pl-6 sm:ml-4 sm:pl-8">
       <button
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
-        className="flex items-center gap-2 text-sm text-ink-faint hover:text-ink-soft"
+        className="flex min-h-11 items-center gap-2 text-sm text-ink-soft hover:text-ink"
       >
         <ChevronDown
           aria-hidden="true"
@@ -175,7 +176,7 @@ function CompletedGroup({
                 onClick={() => onReopen(step.actionId)}
                 disabled={reopening !== null}
                 aria-label={`Mark ${step.title} as not complete`}
-                className="shrink-0 rounded-md px-2 py-1.5 text-xs text-ink-soft hover:bg-raised hover:text-ink disabled:opacity-50"
+                className="min-h-11 shrink-0 rounded-md px-2 py-1.5 text-[13px] text-ink-soft hover:bg-raised hover:text-ink disabled:opacity-50"
               >
                 {reopening === step.actionId ? 'Reopening…' : 'Not complete'}
               </button>

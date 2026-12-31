@@ -33,7 +33,7 @@ export function DemonstrationScenarioPanel() {
   };
 
   return (
-    <section className="rounded-2xl border border-spruce/20 bg-surface p-6">
+    <section className="rounded-2xl border border-spruce/20 bg-surface p-4 sm:p-6">
       <div className="flex items-start gap-3">
         <span className="rounded-lg bg-spruce-soft p-2 text-spruce">
           <Route className="h-4 w-4" aria-hidden="true" />
@@ -47,7 +47,7 @@ export function DemonstrationScenarioPanel() {
         </div>
       </div>
 
-      <label htmlFor="account-demonstration-scenario" className="mt-5 block text-xs font-medium text-ink-soft">
+      <label htmlFor="account-demonstration-scenario" className="mt-5 block text-[13px] font-medium text-ink-soft">
         Scenario
       </label>
       <select
@@ -59,7 +59,7 @@ export function DemonstrationScenarioPanel() {
           setScenarioId(nextScenarioId);
           setConfirmed(false);
         }}
-        className="mt-1.5 w-full rounded-lg border border-hairline bg-paper px-3 py-2.5 text-sm focus:border-spruce focus:outline-none"
+        className="min-h-11 mt-1.5 w-full rounded-lg border border-hairline bg-paper px-3 py-2.5 text-base sm:text-sm focus:border-spruce"
       >
         {DEMONSTRATION_SCENARIO_CATALOG.map(item => (
           <option key={item.id} value={item.id}>
@@ -67,8 +67,8 @@ export function DemonstrationScenarioPanel() {
           </option>
         ))}
       </select>
-      <p className="mt-2 text-xs leading-relaxed text-ink-faint">{scenario.objective}</p>
-      <p className="mt-3 rounded-lg bg-raised px-3 py-2 text-xs leading-relaxed text-ink-soft">
+      <p className="mt-2 text-[13px] leading-relaxed text-ink-faint">{scenario.objective}</p>
+      <p className="mt-3 rounded-lg bg-raised px-3 py-2 text-[13px] leading-relaxed text-ink-soft">
         <span className="font-medium text-ink">Next:</span> {scenario.nextStep}
       </p>
 
@@ -85,7 +85,7 @@ export function DemonstrationScenarioPanel() {
       <button
         onClick={replace}
         disabled={!confirmed || busy}
-        className="mt-4 inline-flex items-center gap-2 rounded-lg bg-spruce px-4 py-2.5 text-sm font-medium text-paper disabled:opacity-50"
+        className="min-h-11 mt-4 inline-flex items-center gap-2 rounded-lg bg-spruce px-4 py-2.5 text-sm font-medium text-paper disabled:opacity-50"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         Load this demonstration

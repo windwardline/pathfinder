@@ -135,13 +135,13 @@ test('guided intake exposes every canonical user-facing Fact type', async ({ pag
 
   const factKind = page.getByLabel('What are you adding?');
   await expect(factKind.locator('option')).toHaveText([
-    'An Action',
-    'A Goal',
-    'A Requirement',
-    'A Constraint',
-    'An Obligation',
-    'A Deadline',
-    'A Blocker',
+    'Something to do (Action)',
+    'An appointment I must keep (Obligation)',
+    'A due date (Deadline)',
+    'Something needed first (Requirement)',
+    'Something stopping me now (Blocker)',
+    'Something that limits me (Constraint)',
+    'What I am working toward (Goal)',
   ]);
 
   await factKind.selectOption('CONSTRAINT');
