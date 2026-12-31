@@ -1,6 +1,5 @@
 import type { GuideRecord } from '../rules/guide-record';
 
-
 export interface GraphNode {
   id: string;
   type: 'GOAL' | 'ACTION' | 'REQUIREMENT' | 'OBLIGATION' | 'CONSTRAINT' | 'DEADLINE' | 'BLOCKER' | 'UNLOCK';

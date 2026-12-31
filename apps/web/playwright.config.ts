@@ -45,6 +45,7 @@ export default defineConfig({
     env: {
       ...process.env,
       POSTGRES_URL: databaseUrl,
+      ID_GUIDE: 'on',
       AUTH_SECRET:
         process.env.AUTH_SECRET ?? 'pathfinder-local-e2e-auth-secret-32-characters',
     },
