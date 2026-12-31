@@ -91,7 +91,12 @@ export function RoutePageView({ guide = false }: { guide?: boolean }) {
           guide={guide}
         />
       ) : (
-        <RouteStepList steps={route.steps} reopening={reopening} onReopen={reopen} />
+        <RouteStepList
+          steps={route.steps}
+          guideOpen={guide}
+          reopening={reopening}
+          onReopen={reopen}
+        />
       )}
 
       {reroute && <RerouteSummary reroute={reroute} onClose={() => setReroute(null)} />}

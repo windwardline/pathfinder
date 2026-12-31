@@ -113,8 +113,8 @@ export function ConfirmSave({ email }: { email: string }) {
               Replace your saved ID route?
             </h2>
             <p className="mt-1 text-sm leading-relaxed">
-              You already have one. Steps you finished stay, and so does everything you added
-              yourself.
+              You already have one. Steps you finished stay marked done, and everything you added
+              yourself stays.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button

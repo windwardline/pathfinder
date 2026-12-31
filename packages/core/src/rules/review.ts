@@ -3,7 +3,7 @@ import type { RuleMeta, Rulebook } from './types';
 
 export const REVIEW_AFTER_DAYS = 90;
 
-export function isOverdue(rule: RuleMeta, today: string): boolean {
+export function isOverdue(rule: { source: Pick<RuleMeta['source'], 'checkedOn'> }, today: string): boolean {
   return today > addDays(rule.source.checkedOn, REVIEW_AFTER_DAYS);
 }
 

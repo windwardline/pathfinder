@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Loader2, Trash2 } from 'lucide-react';
 import { api } from '@/lib/client-api';
+import { PENDING_KEY } from '@/lib/guide/pending-age';
 
 export function DeleteAccountSection() {
   const [open, setOpen] = useState(false);
@@ -15,6 +16,7 @@ export function DeleteAccountSection() {
     setError(null);
     try {
       await api.deleteAccount();
+      window.localStorage.removeItem(PENDING_KEY);
       window.location.assign('/signin?deleted=1');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Account deletion could not be completed.');

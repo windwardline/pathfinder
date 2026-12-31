@@ -35,8 +35,10 @@ export default function PrivacyPage() {
               <p className="mt-3">
                 You can use the guide without an account. Your answers are sent to our server to work
                 out your route. We do not save them or write them to a log. If you choose to save
-                your route, this browser keeps your answers for up to 24 hours while you sign in.
-                When you save, the steps go into your account and the answers are erased.
+                your route, this browser keeps your answers while you sign in. They are erased when you
+                save or sign out. If you do neither, they stop working after 24 hours and are
+                erased the next time this browser opens Pathfinder. When you save, the steps go
+                into your account.
               </p>
             </section>
           )}

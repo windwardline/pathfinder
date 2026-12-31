@@ -7,7 +7,7 @@ import {
   facts as factsTable,
   provenance as provenanceTable,
 } from '@pathfinder/core';
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { auth } from '@/auth';
 import { factsRequestSchema } from '@/lib/validation';
 import {
@@ -24,7 +24,7 @@ import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
 import { recordAuditEvent } from '@/lib/audit';
 import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { provenanceIntegrityHash } from '@/lib/provenance';
-import { followCorrections } from '@/lib/fact-references';
+import { followCorrections, referencedIds } from '@/lib/fact-references';
 import { affectedActionIds, canLinkResolution } from '@/lib/fact-presentation';
 import type { FactPayload } from '@/lib/client-api';
 import { emitOperationalEvent } from '@/lib/telemetry';
@@ -288,6 +288,34 @@ export async function POST(request: Request) {
               .where(currentFactPredicate(existing, userId, FactStatus.Confirmed))
               .returning();
             if (!updated) throw concurrentMutation('expiration');
+            // A guide writes hidden links between its steps. Taking off a step takes
+            // off its links; a link the person made themselves still refuses below.
+            const links = factsBefore.filter(
+              fact =>
+                fact.payload.guide &&
+                fact.payload.key !== 'ACTION' &&
+                referencedIds(fact.payload).includes(existing.id)
+            );
+            if (links.length > 0) {
+              await tx
+                .update(factsTable)
+                .set({
+                  status: FactStatus.Expired,
+                  expiresAt: expiredAt,
+                  version: sql`${factsTable.version} + 1`,
+                  updatedAt: expiredAt,
+                })
+                .where(
+                  and(
+                    eq(factsTable.userId, userId),
+                    eq(factsTable.status, FactStatus.Confirmed),
+                    inArray(factsTable.id, links.map(fact => fact.id))
+                  )
+                );
+              for (const link of links) {
+                await recordFactEvent(tx, link.id, userId, 'EXPIRE', userId, 'GUIDE_STEP_REMOVED');
+              }
+            }
             await recordFactEvent(
               tx,
               existing.id,

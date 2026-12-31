@@ -1,5 +1,5 @@
 import { VIRGINIA_ID, type Purpose } from '@pathfinder/core';
-import { SSN_PAPERS, paperNames } from '@/lib/guide/copy';
+import { SSN_PAPERS, kindNames, paperNames } from '@/lib/guide/copy';
 
 const YIELDED = new Set(VIRGINIA_ID.steps.flatMap(step => step.yields));
 
@@ -9,7 +9,11 @@ function named(purpose: Purpose): string[] {
       use =>
         use.purpose === purpose && (use.paper === 'birth-certificate' || !YIELDED.has(use.paper))
     )
-    .map(use => `${paperNames[use.paper].name}${use.validDays ? `, under ${use.validDays} days old` : ''}`);
+    .map(
+      use =>
+        `${use.kind ? kindNames[use.kind] : paperNames[use.paper].name}${use.validDays ? `, under ${use.validDays} days old` : ''}`
+    )
+    .filter((name, index, all) => all.indexOf(name) === index);
 }
 
 /** The lists behind the guide, as plain page text. */

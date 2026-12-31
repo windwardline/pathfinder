@@ -5,6 +5,7 @@ import { ChevronDown, Lock } from 'lucide-react';
 import { RouteStep } from '@/lib/client-api';
 import { formatLocalDateTime } from '@/lib/local-time';
 import { GuideDetails } from './guide/GuideDetails';
+import { SavedGuideNote } from './guide/SavedGuideNote';
 import { StatusBadge } from './StatusBadge';
 import { UnresolvedHint } from './UnresolvedHint';
 import { cn } from '@/lib/utils';
@@ -19,7 +20,11 @@ interface ReopenProps {
  * The Route, drawn as a trail: a vertical route line with a marker per step.
  * Order comes from the Route Engine and is never rearranged client-side.
  */
-export function RouteStepList({ steps, ...reopen }: { steps: RouteStep[] } & ReopenProps) {
+export function RouteStepList({
+  steps,
+  guideOpen = false,
+  ...reopen
+}: { steps: RouteStep[]; guideOpen?: boolean } & ReopenProps) {
   const incomplete = steps.filter(s => s.status !== 'COMPLETED');
   const completed = steps.filter(s => s.status === 'COMPLETED');
 
@@ -32,7 +37,7 @@ export function RouteStepList({ steps, ...reopen }: { steps: RouteStep[] } & Reo
           className="route-line absolute bottom-4 left-0 top-4 w-0.5 rounded-full"
         />
         {incomplete.map(step => (
-          <RouteStepItem key={step.actionId} step={step} />
+          <RouteStepItem key={step.actionId} step={step} guideOpen={guideOpen} />
         ))}
       </ol>
 
@@ -41,7 +46,8 @@ export function RouteStepList({ steps, ...reopen }: { steps: RouteStep[] } & Reo
   );
 }
 
-function RouteStepItem({ step }: { step: RouteStep }) {
+function RouteStepItem({ step, guideOpen }: { step: RouteStep; guideOpen: boolean }) {
+  const [now] = useState(() => Date.now());
   const [open, setOpen] = useState(step.status === 'FOCUS');
   const isFocus = step.status === 'FOCUS';
   const isBlocked = step.status === 'BLOCKED';
@@ -103,6 +109,13 @@ function RouteStepItem({ step }: { step: RouteStep }) {
               {step.guide?.why ?? step.explanation}
             </p>
             {step.guide && <GuideDetails guide={step.guide} why={false} />}
+            {step.guide && guideOpen && (
+              <SavedGuideNote
+                checkedOn={step.guide.source.checkedOn}
+                deadline={step.deadline}
+                now={now}
+              />
+            )}
             {step.deadline && (
               <p className="mt-2 text-sm text-ink-soft">
                 Confirmed Deadline:{' '}

@@ -48,7 +48,7 @@ Every log entry should include:
 Never log raw sensitive document content, secrets, or unnecessary personal data.
 
 A caught error is logged through `apps/web/src/lib/log-failure.ts`, which keeps
-its name, its code, and where it happened. A database error's own message carries
+its name, code, status, causes, and where it happened. A database error's own message carries
 the query's values, so the message is never logged. `log-failure.test.ts` fails if
 server code logs a caught error any other way.
 

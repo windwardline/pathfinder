@@ -279,14 +279,15 @@ Represents a concrete step that may appear in the Route.
 
 ### Guide record
 
-An Action, Requirement or Deadline that came from a guide also carries a `guide`
-record: the guide's name, the rule-set version, a hash of the plan, and the step
-key. An Action's record adds why the step comes now, where to go, what to bring,
+An Action, Dependency or Deadline that came from a guide also carries a `guide`
+record: the guide's name, the rule's id, and a hash of the plan. An Action's record
+adds the step key, the rulebook version, why the step comes now, where to go, what to bring,
 the cost, and the official source with the date it was checked. The server writes
 the record and keeps it through a correction. A client cannot supply one.
 
 An account holds one current guide Route. Its completed steps stay when another
-replaces it.
+replaces it. Every step of the new Route is saved as shown, including one finished
+before, because the answers say what the person holds now.
 
 ## 5.6 Requirement
 

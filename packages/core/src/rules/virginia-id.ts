@@ -68,7 +68,7 @@ function use(
   paper: PaperId,
   purpose: Purpose,
   source: RuleSource,
-  limits: { fills?: number; validDays?: number } = {}
+  limits: Partial<Pick<PaperUse, 'fills' | 'validDays' | 'kind'>> = {}
 ): PaperUse {
   return {
     id: `va-id.use.${paper}.${purpose}`,
@@ -80,6 +80,7 @@ function use(
     purpose,
     fills: limits.fills ?? 1,
     ...(limits.validDays === undefined ? {} : { validDays: limits.validDays }),
+    ...(limits.kind ? { kind: limits.kind } : {}),
   };
 }
 
@@ -141,7 +142,12 @@ export const VIRGINIA_ID: Rulebook = {
     use('us-passport', 'birth-primary', DMV_RECORDS_LIST),
     use('work-school-id', 'birth-primary', DMV_RECORDS_LIST),
     use('state-id-1yr', 'birth-primary', DMV_RECORDS_LIST),
-    ...secondaryBirth.map(paper => use(paper, 'birth-secondary', DMV_RECORDS_LIST)),
+    // The records list names a utility bill once, so two bills are not two papers.
+    ...secondaryBirth.map(paper =>
+      use(paper, 'birth-secondary', DMV_RECORDS_LIST, {
+        kind: paper.startsWith('utility-bill') ? 'utility-bill' : undefined,
+      })
+    ),
     use('relative-with-id', 'relative-request', VDH_FAQ),
   ],
   steps: [

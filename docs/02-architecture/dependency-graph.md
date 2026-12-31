@@ -676,8 +676,8 @@ A new GraphVersion is required when any route-relevant input changes:
 -   derivation logic changed
 
 A guide Route enters the graph as Confirmed Facts: one Action per step, and one
-satisfied-by Requirement for each step another waits on. It needs no node or edge
-type of its own.
+Dependency for each step another waits on. It needs no node or edge type of its
+own. Taking a step off the Route takes off the Dependencies the guide wrote for it.
 
 ## 33. Graph Diff
 

@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2 } from 'lucide-react';
 import { RouteStep } from '@/lib/client-api';
 import { formatLocalDateTime } from '@/lib/local-time';
 import { GuideDetails } from './guide/GuideDetails';
+import { SavedGuideNote } from './guide/SavedGuideNote';
 import { StatusBadge } from './StatusBadge';
 
 /**
@@ -16,11 +17,15 @@ export function FocusActionCard({
   step,
   completing,
   onComplete,
+  guideOpen = false,
 }: {
   step: RouteStep;
   completing: boolean;
   onComplete: (actionId: string) => void;
+  /** Whether the ID guide can be opened from a saved guide step. */
+  guideOpen?: boolean;
 }) {
+  const [now] = useState(() => Date.now());
   const [showReasons, setShowReasons] = useState(false);
   const provenanceSources = [
     ...new Set(step.provenance.map(item => provenanceLabel(item.source))),
@@ -54,6 +59,13 @@ export function FocusActionCard({
           <h3 className="font-serif text-sm italic text-ink-soft">Why it comes next.</h3>
           <p className="mt-1.5 text-sm leading-relaxed">{step.guide?.why ?? step.explanation}</p>
           {step.guide && <GuideDetails guide={step.guide} why={false} />}
+          {step.guide && guideOpen && (
+            <SavedGuideNote
+              checkedOn={step.guide.source.checkedOn}
+              deadline={step.deadline}
+              now={now}
+            />
+          )}
           {step.unlocks.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <span className="text-[13px] font-medium text-ink-soft">Unlocks:</span>

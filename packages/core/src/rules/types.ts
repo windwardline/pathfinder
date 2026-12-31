@@ -80,6 +80,8 @@ export interface PaperUse extends RuleMeta {
   purpose: Purpose;
   /** How many proofs this one paper counts as. */
   fills: number;
+  /** Papers of one kind count once for a purpose, however many are held. */
+  kind?: 'utility-bill';
   /** Limits this use only. The same paper may have no limit for another use. */
   validDays?: number;
 }

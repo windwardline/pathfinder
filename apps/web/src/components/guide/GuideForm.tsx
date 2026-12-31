@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef } from 'react';
+import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import type { PaperId } from '@pathfinder/core';
 import { buildGuide } from '@/app/virginia-id/actions';
 import type { AnswerField } from '@/lib/guide/answers';
@@ -45,9 +45,31 @@ const quietButton =
   'min-h-11 rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm font-medium hover:bg-raised disabled:opacity-60';
 
 export function GuideForm() {
-  const [state, submit, pending] = useActionState<GuideState, FormData>(buildGuide, {
-    status: 'idle',
-  });
+  // `submit` carries the form when scripts are off. With scripts on, `send` does,
+  // because an error inside a form action would replace the page and every answer.
+  const [posted, submit] = useActionState<GuideState, FormData>(buildGuide, { status: 'idle' });
+  const [sent, setSent] = useState<GuideState | null>(null);
+  const [unreachable, setUnreachable] = useState(false);
+  const [pending, startSending] = useTransition();
+  const state = sent ?? posted;
+  const send = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setUnreachable(false);
+    startSending(async () => {
+      try {
+        setSent(await buildGuide(state, form));
+      } catch {
+        setUnreachable(true);
+      }
+    });
+  };
+  const problemSending = unreachable && (
+    <p role="alert" className="mt-3 text-sm font-medium text-brick">
+      Pathfinder could not be reached. Your answers are still here. Check your connection and try
+      again.
+    </p>
+  );
   const values: GuideValues = state.status === 'idle' ? {} : state.values;
   const errors = state.status === 'invalid' ? state.errors : {};
   const resultRef = useRef<HTMLHeadingElement>(null);
@@ -115,6 +137,7 @@ export function GuideForm() {
         key={JSON.stringify(values)}
         ref={formRef}
         action={submit}
+        onSubmit={send}
         noValidate
         className="guide-form space-y-6"
       >
@@ -176,6 +199,7 @@ export function GuideForm() {
         <button type="submit" disabled={pending} className={`${primaryButton} w-full sm:w-auto`}>
           {pending ? 'Working…' : 'Show my route'}
         </button>
+        {problemSending}
       </form>
 
       {state.status === 'answered' && (
@@ -209,6 +233,7 @@ export function GuideForm() {
                     papers={state.result.refusable}
                     values={values}
                     submit={submit}
+                    send={send}
                     pending={pending}
                   />
                 )}
@@ -226,11 +251,13 @@ function Refused({
   papers,
   values,
   submit,
+  send,
   pending,
 }: {
   papers: PaperId[];
   values: GuideValues;
   submit: (form: FormData) => void;
+  send: (event: FormEvent<HTMLFormElement>) => void;
   pending: boolean;
 }) {
   return (
@@ -238,7 +265,7 @@ function Refused({
       <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-medium">
         They turned me away
       </summary>
-      <form action={submit} className="px-4 pb-4">
+      <form action={submit} onSubmit={send} className="px-4 pb-4">
         {Object.entries(values).flatMap(([name, list]) =>
           list.map(value => <input key={`${name}:${value}`} type="hidden" name={name} value={value} />)
         )}

@@ -46,8 +46,10 @@ const isDone = (fact: Fact) => isAction(fact) && fact.payload.value.status === '
 
 /**
  * Makes the route for these answers the account's one current guide route.
- * The steps are always worked out here, never taken from the request. Finished
- * steps stay, and Facts the person added are never changed.
+ * The steps are always worked out here, never taken from the request. Every step
+ * the person was shown is saved, even one they finished before: their answers say
+ * what they hold now. Finished steps stay finished beside it, and Facts the
+ * person added are never changed.
  */
 export async function saveGuideRoute(
   tx: DatabaseExecutor,
@@ -67,10 +69,17 @@ export async function saveGuideRoute(
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
   const before = await loadConfirmedFacts(userId, tx);
   const saved = before.filter(fact => markerOf(fact)?.guide === 'va-id');
-  const done = saved.filter(isDone);
   const current = saved.filter(fact => !isDone(fact));
-  const isSamePlan = (fact: Fact) => markerOf(fact)?.planHash === planned.planHash;
-  if (current.length > 0 ? current.every(isSamePlan) : done.some(isSamePlan)) {
+  const same = saved.filter(fact => markerOf(fact)?.planHash === planned.planHash);
+  // A plan someone took a step off is no longer the same plan.
+  const whole = planned.facts.every(wanted =>
+    same.some(
+      fact =>
+        fact.payload.key === wanted.payload.key &&
+        fact.payload.guide.ruleId === wanted.payload.guide.ruleId
+    )
+  );
+  if (whole && current.every(fact => same.includes(fact))) {
     return { outcome: 'unchanged', reroute: null };
   }
 
@@ -83,17 +92,7 @@ export async function saveGuideRoute(
     );
   }
 
-  // Once the ID itself is done, an earlier trip has nothing to add to a new one.
-  const finished = done.some(fact => fact.payload.guide.stepKey === 'state-id') ? [] : done;
-  const finishedKeys = new Set(finished.map(fact => fact.payload.guide.stepKey));
-  const skipped = new Set(
-    planned.facts
-      .filter(fact => isAction(fact) && finishedKeys.has(fact.payload.guide.stepKey))
-      .map(fact => fact.id)
-  );
-  const added = planned.facts.filter(
-    fact => !skipped.has(fact.id) && !referencedIds(fact.payload).some(id => skipped.has(id))
-  );
+  const added = planned.facts;
   const replacementFor = (old: Fact) =>
     added.find(
       fact => isAction(fact) && fact.payload.guide.stepKey === old.payload.guide.stepKey

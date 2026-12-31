@@ -63,9 +63,10 @@ Stored inside a Fact's `value_json` envelope as `guide`. Only the server writes 
 | Field | Definition |
 |---|---|
 | guide | Which guide produced the Fact, such as `va-id`. |
-| ruleSetVersion | The rulebook version the step came from. |
+| ruleId | The rule the step or link came from. |
+| rulebookVersion | The rulebook version the step came from. Actions only. |
 | planHash | Hash that tells whether two saves are the same plan. |
-| stepKey | The step's stable name within the guide. |
+| stepKey | The step's stable name within the guide. Actions only. |
 
 ## Routing Fields
 

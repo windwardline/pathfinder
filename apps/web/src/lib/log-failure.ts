@@ -4,14 +4,17 @@
  * so only the error's name, its code, and where it happened are kept.
  */
 export function logFailure(what: string, error: unknown) {
-  const known = error instanceof Error ? error : null;
+  const chain = chainOf(error);
+  const first = <T,>(read: (value: object) => T | undefined) =>
+    chain.map(read).find(value => value !== undefined);
   console.error(
     JSON.stringify({
       failed: what,
-      error: known?.name ?? typeof error,
-      code: codeOf(known) ?? codeOf(causeOf(known)),
-      cause: nameOf(causeOf(known)),
-      at: known?.stack
+      error: error instanceof Error ? error.name : typeof error,
+      code: first(codeOf),
+      status: first(statusOf),
+      causes: chain.slice(1).flatMap(cause => (cause instanceof Error ? cause.name : [])),
+      at: (error instanceof Error ? error.stack : undefined)
         ?.split('\n')
         .filter(line => /^\s+at .+:\d+:\d+\)?$/.test(line))
         .slice(0, 6)
@@ -20,19 +23,25 @@ export function logFailure(what: string, error: unknown) {
   );
 }
 
-/** Auth.js wraps the original error one level deeper, as `cause.err`. */
-function causeOf(error: Error | null): unknown {
-  const cause = error?.cause as { err?: unknown } | undefined;
-  return cause?.err ?? cause;
+/** The error and what caused it. Auth.js keeps the original as `cause.err`. */
+function chainOf(error: unknown): object[] {
+  const chain: object[] = [];
+  let next = error;
+  while (next && typeof next === 'object' && chain.length < 6) {
+    chain.push(next);
+    const { cause } = next as { cause?: { err?: unknown } };
+    next = cause?.err ?? cause;
+  }
+  return chain;
 }
 
-function nameOf(value: unknown): string | undefined {
-  return value instanceof Error ? value.name : undefined;
+/** Only a short plain word counts as a code, so a sentence never gets through. */
+function codeOf(value: object): string | undefined {
+  const { code } = value as { code?: unknown };
+  return typeof code === 'string' && /^\w{1,40}$/.test(code) ? code : undefined;
 }
 
-function codeOf(value: unknown): string | number | undefined {
-  if (!value || typeof value !== 'object') return undefined;
-  const { code, status } = value as { code?: unknown; status?: unknown };
-  if (typeof code === 'string' && /^\w{1,40}$/.test(code)) return code;
+function statusOf(value: object): number | undefined {
+  const { status } = value as { status?: unknown };
   return typeof status === 'number' ? status : undefined;
 }

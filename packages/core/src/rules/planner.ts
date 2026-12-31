@@ -98,8 +98,11 @@ function usableOn(use: PaperUse, day: string, lastDay: string | undefined): bool
 function meets(requires: AnyOf[], papers: Iterable<PaperId>, uses: PaperUse[]): boolean {
   const available = new Set(papers);
   const counts = new Map<Purpose, number>();
+  const counted = new Set<string>();
   for (const use of uses) {
-    if (available.has(use.paper)) {
+    const once = use.kind && `${use.purpose}:${use.kind}`;
+    if (available.has(use.paper) && !(once && counted.has(once))) {
+      if (once) counted.add(once);
       counts.set(use.purpose, (counts.get(use.purpose) ?? 0) + use.fills);
     }
   }
@@ -184,7 +187,14 @@ function describePlan(
 ): GuideRoutePlan {
   const steps = reached.map(({ step, day, papers }): PlannedStep => {
     const usable = uses.filter(use => usableOn(use, day, lastDay));
-    const bring = smallestSet(step.requires, papers, usable);
+    // The form has a last day, and offices differ on it. Leave it out where the
+    // other papers are enough.
+    const lasting = papers.filter(paper => paper !== 'prison-form');
+    const bring = smallestSet(
+      step.requires,
+      step === goal && meets(step.requires, lasting, usable) ? lasting : papers,
+      usable
+    );
     const relied = usable.filter(
       use => bring.includes(use.paper) && asksFor(step.requires, use.purpose)
     );
@@ -229,7 +239,7 @@ function smallestSet(requires: AnyOf[], papers: PaperId[], uses: PaperUse[]): Pa
     if (!papers.includes(paper)) return false;
     const proves = uses
       .filter(use => use.paper === paper && asksFor(requires, use.purpose))
-      .map(use => `${use.purpose}:${use.fills}`)
+      .map(use => `${use.purpose}:${use.fills}:${use.kind ?? ''}`)
       .sort()
       .join();
     if (!proves) return false;

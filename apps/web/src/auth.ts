@@ -76,7 +76,11 @@ export const resendProvider = Resend({
         body: JSON.stringify({ from: provider.from, to: identifier, subject, html, text }),
       })
       if (!res.ok) {
-        throw new Error(`Resend send failed: ${res.status} ${await res.text()}`)
+        const problem = await res.json().catch(() => null)
+        throw Object.assign(new Error(`Resend refused the message: ${res.status}`), {
+          status: res.status,
+          code: problem?.name,
+        })
       }
       emitOperationalEvent({
         correlationId,

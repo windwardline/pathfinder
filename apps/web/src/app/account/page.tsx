@@ -1,4 +1,5 @@
 import { auth, signOut } from '@/auth';
+import { SignOutSubmit } from '@/components/SignOutSubmit';
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
 import { ExportDataButton } from '@/components/ExportDataButton';
@@ -35,12 +36,7 @@ export default async function AccountPage() {
             }}
             className="mt-4"
           >
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-hairline px-4 py-2.5 text-sm text-ink transition-colors hover:bg-raised"
-            >
-              Sign out
-            </button>
+            <SignOutSubmit className="min-h-11 rounded-lg border border-hairline px-4 py-2.5 text-sm text-ink transition-colors hover:bg-raised" />
           </form>
         </section>
 

@@ -26,7 +26,7 @@ async function answerCaseOne(page: Page) {
   await page.getByLabel('Virginia', { exact: true }).check();
   await page.getByLabel('Yes, all nine digits').check();
   await page
-    .getByRole('group', { name: /5\. What can show/ })
+    .getByRole('group', { name: /What can show where you live/ })
     .getByLabel('None of these')
     .check();
   await page.getByRole('button', { name: 'Show my route' }).click();
@@ -98,6 +98,20 @@ test('a refused paper leads to another way or to a phone number', async ({ page 
     'href',
     /^tel:/
   );
+});
+
+test('a lost connection keeps every answer and says what happened', async ({ page }) => {
+  await page.goto('/virginia-id');
+  await page.route('**/virginia-id', route =>
+    route.request().method() === 'POST' ? route.abort() : route.continue()
+  );
+  await answerCaseOne(page);
+  await expect(page.getByText('Your answers are still here.')).toBeVisible();
+  await expect(page.getByLabel('Prison release form').first()).toBeChecked();
+
+  await page.unroute('**/virginia-id');
+  await page.getByRole('button', { name: 'Show my route' }).click();
+  await expect(stepNames(page)).toHaveCount(2);
 });
 
 test('the guide works with the keyboard alone', async ({ page, browserName }) => {

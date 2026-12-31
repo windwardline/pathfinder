@@ -26,6 +26,9 @@ export const DMV_LIST_URL =
   'https://www.dmv.virginia.gov/sites/default/files/documents/DMV-141_draft_07012026.pdf';
 
 /** `name` is the paper on a list. `hint` helps a person recognize it. */
+/** Papers that count once, whichever of them someone holds. */
+export const kindNames = { 'utility-bill': 'Utility bill, six months old or less' };
+
 export const paperNames: Record<PaperId, { name: string; hint?: string }> = {
   'prison-form': {
     name: 'Prison release form',

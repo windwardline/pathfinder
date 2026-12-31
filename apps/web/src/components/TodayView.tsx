@@ -129,6 +129,7 @@ export function TodayView({ guide = false }: { guide?: boolean }) {
             step={focus}
             completing={completing === focus.actionId}
             onComplete={complete}
+            guideOpen={guide}
           />
 
           {upNext.length > 0 && (

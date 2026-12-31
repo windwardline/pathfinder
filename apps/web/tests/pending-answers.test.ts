@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GuideAnswers } from '@pathfinder/core';
 import { clearPending, readPending, storePending } from '../src/lib/guide/pending-answers';
+import { dropOldPending } from '../src/lib/guide/pending-age';
 import { afterSignIn, signInPath } from '../src/lib/after-sign-in';
 
 const HOUR = 3_600_000;
@@ -22,6 +23,15 @@ describe('answers kept through sign-in', () => {
     storePending(storage, answers, 0);
     expect(readPending(storage, 23 * HOUR)).toEqual(answers);
     expect(readPending(storage, 25 * HOUR)).toBeNull();
+    expect(storage.items.size).toBe(0);
+  });
+
+  it('are erased by any page once a day has passed', () => {
+    const storage = memory();
+    storePending(storage, answers, 0);
+    dropOldPending(storage, 23 * HOUR);
+    expect(storage.items.size).toBe(1);
+    dropOldPending(storage, 25 * HOUR);
     expect(storage.items.size).toBe(0);
   });
 

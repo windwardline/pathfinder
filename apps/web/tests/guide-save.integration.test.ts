@@ -168,6 +168,45 @@ integration('saving a guide route', () => {
     expect(after).toHaveLength(4);
   });
 
+  it('saves every step the person was shown, even one they once finished', async () => {
+    const lease: GuideAnswers = { papers: ['birth-certificate', 'lease', 'ssn-known'], born: 'virginia' };
+    await save(lease);
+    await completeAction(
+      post('/api/actions/complete', {
+        actionId: await idOf('gather-address'),
+        idempotencyKey: crypto.randomUUID(),
+      })
+    );
+    // DMV refuses the lease, so the address proofs have to be gathered again.
+    await save(hasCertificate, { replaceExisting: true });
+    expect((await steps())[0]).toMatchObject({
+      status: 'FOCUS',
+      guide: { stepKey: 'gather-address' },
+    });
+  });
+
+  it('lets a person take off a step that others wait on, and add it back', async () => {
+    await save(prisonForm);
+    const expire = async (key: string) =>
+      mutateFact(
+        post('/api/facts', {
+          action: 'expire',
+          factId: await idOf(key),
+          reasonCode: 'USER_MARKED_EXPIRED',
+          idempotencyKey: crypto.randomUUID(),
+        })
+      );
+    expect((await expire('birth-certificate-dmv')).status).toBe(200);
+    expect(await keys()).toEqual(['state-id']);
+    expect(await (await save(prisonForm, { replaceExisting: true })).json()).toMatchObject({
+      outcome: 'replaced',
+    });
+    expect(await keys()).toEqual(['birth-certificate-dmv', 'state-id']);
+
+    expect((await expire('state-id')).status).toBe(200);
+    expect(await keys()).toEqual(['birth-certificate-dmv']);
+  });
+
   it('is not fooled by a finished step from an earlier plan', async () => {
     await save(prisonForm);
     await completeAction(
@@ -180,7 +219,11 @@ integration('saving a guide route', () => {
     expect(
       await (await save(prisonForm, { replaceExisting: true })).json()
     ).toMatchObject({ outcome: 'replaced' });
-    expect(await keys()).toEqual(['state-id', 'birth-certificate-dmv']);
+    expect(await keys()).toEqual([
+      'birth-certificate-dmv',
+      'state-id',
+      'birth-certificate-dmv',
+    ]);
   });
 
   it('keeps a link the person made to a step that is in both plans', async () => {

@@ -11,7 +11,7 @@ import {
 } from '@pathfinder/core';
 import { sha256 } from '../integrity';
 import type { AnswerErrors } from './answers';
-import { paperNames, stepCopy } from './copy';
+import { kindNames, paperNames, stepCopy } from './copy';
 
 export type GuideStep = Pick<RouteStep, 'actionId' | 'title' | 'unlocks' | 'deadline'> & {
   guide: GuideRecord;
@@ -89,6 +89,10 @@ function openings(held: PaperId[]): { one: string[]; two: string[] } {
   const named = (purpose: 'birth-primary' | 'birth-secondary') =>
     VIRGINIA_ID.uses
       .filter(use => use.purpose === purpose && !held.includes(use.paper))
-      .map(use => paperNames[use.paper].name);
+      .filter(use => !use.kind || !VIRGINIA_ID.uses.some(
+        other => other.kind === use.kind && held.includes(other.paper)
+      ))
+      .map(use => (use.kind ? kindNames[use.kind] : paperNames[use.paper].name))
+      .filter((name, index, all) => all.indexOf(name) === index);
   return { one: named('birth-primary'), two: named('birth-secondary') };
 }

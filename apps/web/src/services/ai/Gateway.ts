@@ -76,7 +76,10 @@ export class AIGateway {
       .object({ facts: extractedFactCandidatesSchema })
       .safeParse(resolveDocumentTimes(parsed, timeZone));
     if (!facts.success) {
-      console.error('Extraction output failed validation:', facts.error.message);
+      console.error(
+        'Extraction output failed validation:',
+        facts.error.issues.map(issue => issue.code).join()
+      );
       throw new ExtractionUnavailableError('The extraction service returned an unexpected shape.');
     }
 

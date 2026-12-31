@@ -265,3 +265,32 @@ describe('planning rules', () => {
     expect(deadEnds).toBeGreaterThan(0);
   }, 30_000);
 });
+
+describe('papers that are safer to rely on', () => {
+  it('does not lean on the prison form, or its last day, when other papers are enough', () => {
+    const plan = route(
+      planGuide(
+        VIRGINIA_ID,
+        {
+          papers: ['prison-form', 'birth-certificate', 'lease', 'pay-stub', 'ssn-known'],
+          born: 'virginia',
+          ...validForm,
+        },
+        TODAY
+      )
+    );
+    expect(plan.formLastDay).toBeUndefined();
+    expect(plan.steps[0].bring).toEqual(['birth-certificate', 'lease', 'pay-stub', 'ssn-known']);
+  });
+
+  it('counts utility bills once toward a birth certificate, however many there are', () => {
+    const bills: PaperId[] = ['utility-bill-2mo', 'utility-bill-6mo', 'ssn-known'];
+    expect(planGuide(VIRGINIA_ID, { papers: bills, born: 'virginia' }, TODAY).kind).toBe(
+      'no-confirmed-way'
+    );
+    const more = route(
+      planGuide(VIRGINIA_ID, { papers: [...bills, 'school-records'], born: 'virginia' }, TODAY)
+    );
+    expect(more.steps.find(step => step.key === 'birth-certificate-dmv')?.bring).toHaveLength(2);
+  });
+});
