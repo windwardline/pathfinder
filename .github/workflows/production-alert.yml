@@ -6,6 +6,7 @@ on:
       - Production health
       - Recovery drill
       - Extraction model
+      - Rules review
     types:
       - completed
 

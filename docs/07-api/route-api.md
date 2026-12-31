@@ -83,6 +83,7 @@ Each Route Step includes:
 - explanation
 - reason_codes
 - blockers (if applicable)
+- guide (if the step came from a guide)
 
 ## Explanation Contract
 
@@ -142,6 +143,19 @@ The current Route endpoint may return a newer Route Version after a successful R
 - Explanation reason codes are preserved.
 - Dependency Graph details are not exposed.
 - Responses use canonical terminology.
+
+## Saving a Guide Route
+
+`POST /api/guide/virginia-id/save` takes the guide's answers and `replaceExisting`.
+The server works out the steps; it never accepts them from the request. It needs a
+session and an `Idempotency-Key`, and answers 404 while the guide is hidden.
+
+| Status | Code | Meaning |
+|---|---|---|
+| 409 | `GUIDE_EXISTS` | A different guide Route is saved. Ask, then send `replaceExisting`. |
+| 409 | `GUIDE_STEP_IN_USE` | The person linked their own Fact to a step this would remove. |
+| 409 | `CONCURRENT_MUTATION` | The Route changed at the same time. Try again. |
+| 422 | `NO_ROUTE` | The answers do not lead to a Route. |
 
 ## Traceability
 

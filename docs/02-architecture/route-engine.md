@@ -544,6 +544,13 @@ Changes to routing logic require:
 -   ADR when architectural behavior changes
 -   Product Decision when user-visible prioritization behavior changes
 
+### Verified rules and the planner
+
+Verified Rules describe what an office requires. A planner reads them, chooses
+the steps, and writes them as Confirmed Facts. The Route Engine then orders those
+Facts as it orders any others. The planner never sets an order, and the Route
+Engine never reads a rulebook. ADR-007 records the decision.
+
 ## 23. Reproducibility
 
 For identical:

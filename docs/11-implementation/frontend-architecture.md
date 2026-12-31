@@ -277,6 +277,14 @@ Recommended component groups:
 
 Component names should remain implementation-specific while user-facing labels use canonical terminology.
 
+### Public pages and the guide
+
+- `/` shows PublicHome when signed out and Today when signed in
+- `/virginia-id` is a server-rendered form that works without JavaScript, keeps
+  answers out of the address bar, and prints
+- `/virginia-id/save` confirms the Route before it is stored
+- GuideDetails shows one step's why, place, papers, cost, and source
+
 ## API Integration
 
 The frontend consumes:
@@ -386,6 +394,10 @@ The experience must function across:
 
 Mobile is a primary Release 1 consideration due to likely usage context.
 
+At phone width, a control's tap area is at least 44 pixels high, reading text is
+at least 13 pixels, form fields are 16 pixels so the browser does not zoom, and no
+page scrolls sideways.
+
 Responsive behavior must not remove essential Route, explanation, confirmation, or Reroute information.
 
 ## Privacy
@@ -398,6 +410,10 @@ The frontend must:
 - clear sensitive transient state after use
 - use secure, time-limited document access
 - respect account deletion and logout behavior
+
+A guest who chooses to save a guide Route leaves their answers in this browser's
+storage while they sign in. They are erased on saving, on request, or when read
+after 24 hours.
 
 ## Security
 

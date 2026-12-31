@@ -27,6 +27,7 @@ This document identifies, evaluates, and tracks Release 1 risks across product, 
 | R-008 | Validation | Product hypotheses remain unproven | M | H | Weak evaluation results | Execute validation strategy | Product | validation.md |
 | R-009 | Operations | Rule updates introduce regressions | M | H | Routing changes | Version rules, regression testing | Engineering | route-engine.md |
 | R-010 | Scope | Release 1 scope creep | H | H | Growing backlog | Enforce Release 1 Specification | Product | release-1.md |
+| R-011 | Accuracy | An official ID rule changes and the guide sends someone on a wasted trip | M | H | Rules review alert; a reader's report | Date and source on every step, 90-day recheck, call-first notice when overdue, launch gate on six agency answers | Product | operational-runbook.md |
 
 ## Governance
 

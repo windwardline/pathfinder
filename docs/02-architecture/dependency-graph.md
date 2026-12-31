@@ -675,6 +675,10 @@ A new GraphVersion is required when any route-relevant input changes:
 -   graph schema changed
 -   derivation logic changed
 
+A guide Route enters the graph as Confirmed Facts: one Action per step, and one
+satisfied-by Requirement for each step another waits on. It needs no node or edge
+type of its own.
+
 ## 33. Graph Diff
 
 Graph diffing supports Reroute explanation and diagnostics.

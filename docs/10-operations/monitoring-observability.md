@@ -47,6 +47,11 @@ Every log entry should include:
 
 Never log raw sensitive document content, secrets, or unnecessary personal data.
 
+A caught error is logged through `apps/web/src/lib/log-failure.ts`, which keeps
+its name, its code, and where it happened. A database error's own message carries
+the query's values, so the message is never logged. `log-failure.test.ts` fails if
+server code logs a caught error any other way.
+
 ### Tracing
 
 Distributed tracing should cover:
@@ -188,7 +193,7 @@ cannot be reached. It is separate from `/api/health` because extraction is
 optional: a provider fault must not report Pathfinder as down.
 
 `.github/workflows/production-alert.yml` converts a failed Production health,
-Recovery drill or Extraction model run into a labeled GitHub issue, updating the existing open
+Recovery drill, Extraction model or Rules review run into a labeled GitHub issue, updating the existing open
 alert instead of creating notification noise. The issue contains only the
 run title, commit, run link, and detection time; quick and full health failures
 keep separate issues. Zapier may subscribe to

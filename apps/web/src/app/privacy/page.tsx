@@ -1,25 +1,26 @@
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
+import { guideVisible } from '@/lib/guide/visibility';
 
 export const metadata = { title: 'Privacy and trust' };
 
 export default function PrivacyPage() {
   return (
-    <main id="main-content" className="min-h-dvh bg-paper px-6 py-12 md:py-20">
+    <main id="main-content" className="min-h-dvh bg-paper px-4 py-5 sm:px-6 md:py-20">
       <article className="mx-auto max-w-2xl">
-        <Link href="/signin" className="inline-flex items-center gap-2 text-spruce">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-spruce">
           <Compass className="h-5 w-5" aria-hidden="true" />
           <span className="font-serif text-xl text-ink">Pathfinder</span>
         </Link>
-        <p className="mt-12 text-xs font-medium uppercase tracking-widest text-ink-faint">Privacy and trust</p>
-        <h1 className="mt-2 font-serif text-4xl tracking-tight">Your Route begins with your control.</h1>
-        <p className="mt-5 text-base leading-relaxed text-ink-soft">
+        <p className="mt-6 text-xs font-medium md:mt-12 uppercase tracking-widest text-ink-faint">Privacy and trust</p>
+        <h1 className="mt-2 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">Your Route begins with your control.</h1>
+        <p className="mt-4 text-[15px] leading-relaxed md:text-base text-ink-soft">
           Pathfinder is built for people navigating reentry after incarceration. It helps organize
           confirmed circumstances into an explainable Route; it does not make legal determinations,
           score personal risk, or give hidden access to authorities or organizations.
         </p>
 
-        <div className="mt-12 space-y-10 text-sm leading-relaxed text-ink-soft">
+        <div className="mt-8 space-y-7 text-sm md:mt-12 md:space-y-10 leading-relaxed text-ink-soft">
           <section>
             <h2 className="font-serif text-2xl text-ink">What Pathfinder keeps</h2>
             <p className="mt-3">
@@ -28,6 +29,17 @@ export default function PrivacyPage() {
               only information used to build, explain, update, export, or protect your Route.
             </p>
           </section>
+          {guideVisible() && (
+            <section>
+              <h2 className="font-serif text-2xl text-ink">The Virginia ID guide</h2>
+              <p className="mt-3">
+                You can use the guide without an account. Your answers are sent to our server to work
+                out your route. We do not save them or write them to a log. If you choose to save
+                your route, this browser keeps your answers for up to 24 hours while you sign in.
+                When you save, the steps go into your account and the answers are erased.
+              </p>
+            </section>
+          )}
           <section>
             <h2 className="font-serif text-2xl text-ink">How AI is bounded</h2>
             <p className="mt-3">
@@ -56,8 +68,8 @@ export default function PrivacyPage() {
           </section>
         </div>
 
-        <Link href="/signin" className="mt-12 inline-block rounded-xl bg-spruce px-5 py-3 text-sm font-medium text-paper">
-          Return to sign in
+        <Link href="/" className="mt-8 inline-flex min-h-11 items-center rounded-xl bg-spruce px-5 py-3 text-sm font-medium text-paper">
+          Back to Pathfinder
         </Link>
       </article>
     </main>

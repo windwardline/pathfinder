@@ -1,0 +1,41 @@
+name: Rules review
+
+# The Virginia ID guide repeats what agencies require. Each rule carries the date
+# it was last checked; this fails when one is more than 90 days old, and
+# production-alert.yml opens an issue. How to recheck: operational-runbook.md.
+on:
+  schedule:
+    - cron: "41 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rules-review
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Check when each rule was last reviewed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Name any rule past its review date
+        run: pnpm --filter @pathfinder/core rules:review
