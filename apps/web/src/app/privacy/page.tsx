@@ -59,6 +59,19 @@ export default function PrivacyPage() {
               employers, service organizations, or public agencies.
             </p>
           </section>
+          <section>
+            <h2 className="font-serif text-2xl text-ink">Found a security problem?</h2>
+            <p className="mt-3">
+              Report it privately. Only the people who run Pathfinder can see it. You need a free
+              GitHub account. Leave out passwords and anyone’s personal details.
+            </p>
+            <a
+              href="https://github.com/windwardline/pathfinder/security/advisories/new"
+              className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2"
+            >
+              Report a security problem
+            </a>
+          </section>
         </div>
 
         <Link href="/" className="mt-8 inline-flex min-h-11 items-center rounded-xl bg-spruce px-5 py-3 text-sm font-medium text-paper">
