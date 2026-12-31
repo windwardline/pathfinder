@@ -226,6 +226,7 @@ export const VIRGINIA_ID: Rulebook = {
       planDays: 0,
     }),
   ],
+  mustSettle: [1, 2, 3, 4, 5, 6],
   confirmations: [
     {
       id: 1,

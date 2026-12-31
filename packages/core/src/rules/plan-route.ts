@@ -5,6 +5,7 @@ import type { RouteVersion } from '../routing/RouteVersion';
 import { RoutingSnapshot } from '../routing/RoutingSnapshot';
 import type { GuideMarker, GuideRecord } from './guide-record';
 import type { GuideRoutePlan, PlannedStep } from './planner';
+import type { GuideId, RuleSource } from './types';
 
 export interface StepText {
   title: string;
@@ -13,6 +14,8 @@ export interface StepText {
   goTo?: string;
   cost?: string;
   notes: string[];
+  notice?: string;
+  alsoUnlocks?: string;
 }
 
 /** The planner knows which steps apply. The app supplies the words. */
@@ -26,17 +29,34 @@ export interface PlanFactOptions {
   newId: (ref: string) => string;
 }
 
-/** Writes a plan as ordinary Confirmed Facts. Actions come first, so links always resolve. */
-export function planToFacts(
-  plan: GuideRoutePlan,
-  copy: StepCopy,
-  options: PlanFactOptions
+/** A step any guide has chosen, with its words. */
+export interface StepDraft {
+  key: string;
+  ruleId: string;
+  source: RuleSource;
+  text: StepText;
+  dependsOn: string[];
+  /** An office must act before the rest can. The engine puts that ahead of other ready steps. */
+  officeFirst: boolean;
+}
+
+export interface DeadlineDraft {
+  stepKey: string;
+  title: string;
+  dueAt: string;
+}
+
+/** Writes a guide's steps as ordinary Confirmed Facts. Actions come first, so links always resolve. */
+export function stepsToFacts(
+  guide: GuideId,
+  drafts: StepDraft[],
+  options: PlanFactOptions & { deadline?: DeadlineDraft }
 ): Fact[] {
-  const ids = new Map(plan.steps.map(step => [step.key, options.newId(step.key)]));
-  const marker = (step: PlannedStep): GuideMarker => ({
-    guide: 'va-id',
+  const ids = new Map(drafts.map(step => [step.key, options.newId(step.key)]));
+  const marker = (step: StepDraft): GuideMarker => ({
+    guide,
     planHash: options.planHash,
-    ruleId: step.rule.id,
+    ruleId: step.ruleId,
   });
   const fact = (id: string, payload: FactPayload): Fact => ({
     id,
@@ -47,14 +67,14 @@ export function planToFacts(
     updatedAt: options.now,
   });
 
-  const actions = plan.steps.map(step => {
-    const { title, ...text } = copy(step, plan);
-    const guide: GuideRecord = {
+  const actions = drafts.map(step => {
+    const { title, ...text } = step.text;
+    const record: GuideRecord = {
       ...marker(step),
       stepKey: step.key,
       rulebookVersion: options.rulebookVersion,
       ...text,
-      source: step.rule.source,
+      source: step.source,
     };
     return fact(ids.get(step.key)!, {
       key: 'ACTION',
@@ -62,15 +82,12 @@ export function planToFacts(
         title,
         description: '',
         status: 'OPEN',
-        // An office must act before the ID. The engine puts that ahead of gathering papers.
-        ...(step.rule.kind !== 'gather' && step.key !== 'state-id'
-          ? { routing: { blockerReduction: 1 } }
-          : {}),
+        ...(step.officeFirst ? { routing: { blockerReduction: 1 } } : {}),
       },
-      guide,
+      guide: record,
     });
   });
-  const dependencies = plan.steps.flatMap(step =>
+  const dependencies = drafts.flatMap(step =>
     step.dependsOn.map(from =>
       fact(options.newId(`wait:${from}:${step.key}`), {
         key: 'DEPENDENCY',
@@ -79,23 +96,52 @@ export function planToFacts(
       })
     )
   );
-  const goal = plan.steps.find(step => step.key === 'state-id');
+  const due = options.deadline;
+  const dueStep = due && drafts.find(step => step.key === due.stepKey);
   const deadline =
-    plan.formLastDay && goal
+    due && dueStep
       ? [
           fact(options.newId('deadline'), {
             key: 'DEADLINE',
             value: {
-              title: 'Last day your prison form counts for an ID',
-              dueAt: endOfDayInVirginia(plan.formLastDay),
+              title: due.title,
+              dueAt: due.dueAt,
               severity: 'HIGH',
-              targetActionId: ids.get('state-id')!,
+              targetActionId: ids.get(due.stepKey)!,
             },
-            guide: marker(goal),
+            guide: marker(dueStep),
           }),
         ]
       : [];
   return [...actions, ...dependencies, ...deadline];
+}
+
+/** The ID guide's plan as Facts. Its goal is the ID, and the prison form can put a last day on it. */
+export function planToFacts(
+  plan: GuideRoutePlan,
+  copy: StepCopy,
+  options: PlanFactOptions
+): Fact[] {
+  const drafts = plan.steps.map(step => ({
+    key: step.key,
+    ruleId: step.rule.id,
+    source: step.rule.source,
+    text: copy(step, plan),
+    dependsOn: step.dependsOn,
+    officeFirst: step.rule.kind !== 'gather' && step.key !== 'state-id',
+  }));
+  return stepsToFacts('va-id', drafts, {
+    ...options,
+    ...(plan.formLastDay
+      ? {
+          deadline: {
+            stepKey: 'state-id',
+            title: 'Last day your prison form counts for an ID',
+            dueAt: endOfDayInVirginia(plan.formLastDay),
+          },
+        }
+      : {}),
+  });
 }
 
 /** The Route Engine alone orders the steps, exactly as it does for a saved Route. */

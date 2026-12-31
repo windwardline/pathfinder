@@ -1,5 +1,5 @@
 import { addDays } from './dates';
-import type { RuleMeta, Rulebook } from './types';
+import type { RuleMeta, RuleSet } from './types';
 
 export const REVIEW_AFTER_DAYS = 90;
 
@@ -7,15 +7,16 @@ export function isOverdue(rule: { source: Pick<RuleMeta['source'], 'checkedOn'> 
   return today > addDays(rule.source.checkedOn, REVIEW_AFTER_DAYS);
 }
 
-export function overdueRules(book: Rulebook, today: string): RuleMeta[] {
+export function overdueRules(book: RuleSet, today: string): RuleMeta[] {
   return [...book.uses, ...book.steps].filter(rule => isOverdue(rule, today));
 }
 
-/** True only when all six questions have an answer, the official sources read for it, and a date. */
-export function launchReady(book: Rulebook): boolean {
+/** True only when every question has an answer, the official sources read for it, and a date. */
+export function launchReady(book: RuleSet): boolean {
   const ids = new Set(book.confirmations.map(item => item.id));
   return (
-    ids.size === 6 &&
+    book.mustSettle.length > 0 &&
+    book.mustSettle.every(id => ids.has(id)) &&
     book.confirmations.every(
       item =>
         Boolean(item.answer?.trim()) &&
@@ -32,10 +33,17 @@ export interface ReviewReport {
 }
 
 /** A report that read no rules fails: it proved nothing. */
-export function reviewReport(book: Rulebook, today: string): ReviewReport {
+export function reviewReport(book: RuleSet, today: string): ReviewReport {
   const checked = book.uses.length + book.steps.length;
   const overdue = overdueRules(book, today).map(
     rule => `${rule.id} (checked ${rule.source.checkedOn})`
   );
   return { checked, overdue, exitCode: checked === 0 || overdue.length > 0 ? 1 : 0 };
+}
+
+/** Reviews every rulebook. One that is empty or overdue fails them all, and so does reading none. */
+export function reviewAll(books: RuleSet[], today: string) {
+  const reports = books.map(book => ({ version: book.version, ...reviewReport(book, today) }));
+  const failed = reports.length === 0 || reports.some(report => report.exitCode === 1);
+  return { reports, exitCode: failed ? (1 as const) : (0 as const) };
 }

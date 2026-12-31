@@ -1,8 +1,8 @@
-import type { RuleSource, StepKey } from './types';
+import type { GuideId, RuleSource } from './types';
 
 /** Marks a Fact written by a guide, so a later save can find and replace it. */
 export interface GuideMarker {
-  guide: 'va-id';
+  guide: GuideId;
   /** Identifies the plan, so saving the same answers twice changes nothing. */
   planHash: string;
   ruleId: string;
@@ -14,12 +14,16 @@ export interface GuideMarker {
  * reads it.
  */
 export interface GuideRecord extends GuideMarker {
-  stepKey: StepKey;
+  stepKey: string;
   rulebookVersion: string;
   why: string;
   bring: string[];
   goTo?: string;
   cost?: string;
   notes: string[];
+  /** Read before acting on the step, so it is shown first. */
+  notice?: string;
+  /** What the step opens beyond this route. */
+  alsoUnlocks?: string;
   source: RuleSource;
 }
