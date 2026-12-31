@@ -34,6 +34,9 @@ certificate needs identification.
   other three: whether the prison form proves legal presence, whether one visit
   is enough, and whether the form can order a birth certificate after 120 days.
   The guide relies on none of them, and tells the reader to ask or call.
+- The prison form's last day is the earlier of 120 days from release, which the
+  statute sets, and 120 days from issue, which only DMV's draft form states. The
+  issue date is a caution. It can send a person early, never late.
 - Every route says that it comes from published rules, that no office has
   confirmed it, and which number to call first.
 

@@ -115,7 +115,10 @@ describe('the guide action', () => {
   it('tells the reader the day the form stops counting', async () => {
     const { result } = await answer(cases[0].entries);
     if (result.kind !== 'route') throw new Error('Expected a route.');
-    expect(result.steps[1].guide.why).toContain('April 2, 2027');
+    // The law counts from release, only a DMV draft from issue: the day is the safe one.
+    expect(result.steps[1].guide.why).toBe(
+      'Go by April 2, 2027. After that day DMV may not take your prison form as proof of where you live.'
+    );
     expect(result.refusable).toEqual(['prison-form', 'shelter-agreement', 'ssn-known']);
   });
 

@@ -172,7 +172,7 @@ const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepTe
   'state-id': (step, plan) => ({
     title: 'Apply for your state ID',
     why: plan.formLastDay
-      ? `Go by ${longDate(plan.formLastDay)}. After that day DMV will not take your prison form as proof of where you live.`
+      ? `Go by ${longDate(plan.formLastDay)}. After that day DMV may not take your prison form as proof of where you live.`
       : 'With these papers you have everything on DMV’s list.',
     goTo: 'Any DMV customer service center',
     bring: step.bring.map(paper => paperNames[paper].name),

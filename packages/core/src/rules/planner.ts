@@ -50,7 +50,11 @@ export type GuidePlan =
 const GOAL: StepKey = 'state-id';
 const FORM_DAYS = 120;
 
-/** The earlier of 120 days from issue (DMV) and from release (statute). Unknown without an issue date. */
+/**
+ * The earlier of 120 days from issue and from release. The statute counts from
+ * release. Only DMV's draft form counts from issue, so that date is a caution:
+ * it can send a person early, never late. Unknown without an issue date.
+ */
 export function formLastDay(issuedOn?: string, releasedOn?: string): string | undefined {
   if (!issuedOn) return undefined;
   const from = releasedOn && releasedOn < issuedOn ? releasedOn : issuedOn;
