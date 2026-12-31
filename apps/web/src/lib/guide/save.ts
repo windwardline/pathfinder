@@ -6,6 +6,7 @@ import {
   facts as factsTable,
   type Fact,
   type GuideAnswers,
+  type GuideId,
   type GuideMarker,
 } from '@pathfinder/core';
 import { and, eq, sql } from 'drizzle-orm';
@@ -23,6 +24,7 @@ import {
   type RerouteRecord,
 } from '../route-service';
 import { virginiaToday } from './answers';
+import { GUIDES } from './guides';
 import { planFor } from './result';
 
 export class GuideSaveError extends Error {
@@ -44,31 +46,58 @@ const markerOf = (fact: Fact): GuideMarker | undefined => fact.payload.guide;
 const isAction = (fact: Fact) => fact.payload.key === 'ACTION';
 const isDone = (fact: Fact) => isAction(fact) && fact.payload.value.status === 'COMPLETED';
 
-/**
- * Makes the route for these answers the account's one current guide route.
- * The steps are always worked out here, never taken from the request. Every step
- * the person was shown is saved, even one they finished before: their answers say
- * what they hold now. Finished steps stay finished beside it, and Facts the
- * person added are never changed.
- */
+export interface SaveInput<Answers> {
+  userId: string;
+  answers: Answers;
+  replaceExisting: boolean;
+  correlationId: string;
+}
+
+/** Works the ID route out again from the answers and saves it. */
 export async function saveGuideRoute(
   tx: DatabaseExecutor,
-  input: { userId: string; answers: GuideAnswers; replaceExisting: boolean; correlationId: string }
+  input: SaveInput<GuideAnswers>
 ): Promise<GuideSave> {
-  const { userId } = input;
   const now = new Date();
   const planned = planFor(input.answers, virginiaToday(now), {
     now,
     newId: () => crypto.randomUUID(),
   });
-  if ('kind' in planned) {
+  return savePlannedRoute(tx, {
+    ...input,
+    guide: 'va-id',
+    rulebookVersion: VIRGINIA_ID.version,
+    planned: 'kind' in planned ? null : planned,
+    now,
+  });
+}
+
+/**
+ * Makes this the account's one current route from its guide. Routes from other
+ * guides are left alone. The steps are always worked out on the server, never
+ * taken from the request. Every step the person was shown is saved, even one they
+ * finished before: their answers say what they hold now. Finished steps stay
+ * finished beside it, and Facts the person added are never changed.
+ */
+export async function savePlannedRoute(
+  tx: DatabaseExecutor,
+  input: Omit<SaveInput<unknown>, 'answers'> & {
+    guide: GuideId;
+    rulebookVersion: string;
+    /** Null when the answers lead to no route. */
+    planned: { facts: Fact[]; planHash: string } | null;
+    now: Date;
+  }
+): Promise<GuideSave> {
+  const { userId, guide, planned, now } = input;
+  if (!planned) {
     throw new GuideSaveError(422, 'NO_ROUTE', 'These answers do not lead to a route we can save.');
   }
 
   // Two tabs saving at once take turns.
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
   const before = await loadConfirmedFacts(userId, tx);
-  const saved = before.filter(fact => markerOf(fact)?.guide === 'va-id');
+  const saved = before.filter(fact => markerOf(fact)?.guide === guide);
   const current = saved.filter(fact => !isDone(fact));
   const same = saved.filter(fact => markerOf(fact)?.planHash === planned.planHash);
   // A plan someone took a step off is no longer the same plan.
@@ -88,7 +117,7 @@ export async function saveGuideRoute(
     throw new GuideSaveError(
       409,
       'GUIDE_EXISTS',
-      'You already have a saved ID route. Replace it with this one?'
+      `You already have a saved ${GUIDES[guide].noun} route. Replace it with this one?`
     );
   }
 
@@ -124,7 +153,7 @@ export async function saveGuideRoute(
       undefined,
       replaces?.id,
       tx,
-      `${VIRGINIA_ID.version}#${fact.payload.guide.ruleId}`
+      `${input.rulebookVersion}#${fact.payload.guide.ruleId}`
     );
   }
   for (const old of current) {
@@ -184,9 +213,9 @@ export async function saveGuideRoute(
       actorId: userId,
       eventType: outcome === 'replaced' ? 'GUIDE_REPLACED' : 'GUIDE_SAVED',
       resourceType: 'GUIDE',
-      resourceId: 'va-id',
+      resourceId: guide,
       correlationId: input.correlationId,
-      metadata: { rulebookVersion: VIRGINIA_ID.version },
+      metadata: { rulebookVersion: input.rulebookVersion },
     },
     tx
   );

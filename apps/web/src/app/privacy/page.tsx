@@ -1,10 +1,14 @@
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
-import { guideVisible } from '@/lib/guide/visibility';
+import { openGuides } from '@/lib/guide/visibility';
 
 export const metadata = { title: 'Privacy and trust' };
 
+const GUIDE_HEADINGS = { 'va-food': 'The Virginia food guide', 'va-id': 'The Virginia ID guide' };
+
 export default function PrivacyPage() {
+  const guides = openGuides();
+  const food = guides.includes('va-food');
   return (
     <main id="main-content" className="min-h-dvh bg-paper px-4 py-5 sm:px-6 md:py-20">
       <article className="mx-auto max-w-2xl">
@@ -28,17 +32,29 @@ export default function PrivacyPage() {
               your Route, so you can see what changed. We use it only to run Pathfinder for you.
             </p>
           </section>
-          {guideVisible() && (
+          {guides.length > 0 && (
             <section>
-              <h2 className="font-serif text-2xl text-ink">The Virginia ID guide</h2>
+              <h2 className="font-serif text-2xl text-ink">
+                {guides.length === 1
+                  ? GUIDE_HEADINGS[guides[0]]
+                  : 'The Virginia food guide and the Virginia ID guide'}
+              </h2>
               <p className="mt-3">
-                You can use the guide without an account. Your answers are sent to our server to work
-                out your route. We do not save them or write them to a log. If you choose to save
+                You can use {guides.length === 1 ? 'the guide' : 'both guides'} without an account.
+                Your answers are sent to our server to work out your route. We do not save them or write them to a log. If you choose to save
                 your route, this browser keeps your answers while you sign in. They are erased when you
                 save or sign out. If you do neither, they stop working after 24 hours and are
                 erased the next time this browser opens Pathfinder. When you save, the steps go
                 into your account.
               </p>
+              {food && (
+                <p className="mt-3">
+                  The food guide asks whether you are a U.S. citizen, where you are staying, how tight
+                  money is this month, which papers you have, and whether you know your Social
+                  Security number. It never asks for the number. If you save that route, the words in
+                  its steps can show that you are in a program, or in prison or jail.
+                </p>
+              )}
             </section>
           )}
           <section>

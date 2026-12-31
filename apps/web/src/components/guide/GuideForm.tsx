@@ -1,11 +1,13 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import type { PaperId } from '@pathfinder/core';
 import { buildGuide } from '@/app/virginia-id/actions';
 import type { AnswerField } from '@/lib/guide/answers';
 import { paperNames, refusalLabel } from '@/lib/guide/copy';
+import { storePending } from '@/lib/guide/pending-answers';
 import type { GuideState, GuideValues } from '@/lib/guide/result';
+import { Choice, Problem, Question, primaryButton, quietButton, useGuideForm } from './form-parts';
 import { GuideRoute, resultHeading } from './GuideRoute';
 import { SaveGuide } from './SaveGuide';
 
@@ -39,79 +41,26 @@ const ORDER: AnswerField[] = ['papers', 'formIssuedOn', 'releasedOn', 'born', 's
 
 const field =
   'min-h-11 w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-base sm:max-w-56 sm:text-sm';
-const primaryButton =
-  'min-h-11 rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-60';
-const quietButton =
-  'min-h-11 rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm font-medium hover:bg-raised disabled:opacity-60';
-
 export function GuideForm() {
-  // `submit` carries the form when scripts are off. With scripts on, `send` does,
-  // because an error inside a form action would replace the page and every answer.
-  const [posted, submit] = useActionState<GuideState, FormData>(buildGuide, { status: 'idle' });
-  const [sent, setSent] = useState<GuideState | null>(null);
-  const [unreachable, setUnreachable] = useState(false);
-  const [pending, startSending] = useTransition();
-  const state = sent ?? posted;
-  const send = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setUnreachable(false);
-    startSending(async () => {
-      try {
-        setSent(await buildGuide(state, form));
-      } catch {
-        setUnreachable(true);
-      }
-    });
-  };
-  const problemSending = unreachable && (
-    <p role="alert" className="mt-3 text-sm font-medium text-brick">
-      Pathfinder could not be reached. Your answers are still here. Check your connection and try
-      again.
-    </p>
-  );
-  const values: GuideValues = state.status === 'idle' ? {} : state.values;
-  const errors = state.status === 'invalid' ? state.errors : {};
-  const resultRef = useRef<HTMLHeadingElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-
-  // Take the reader to the answer, or to the first question that needs one.
-  useEffect(() => {
-    if (state.status === 'answered') resultRef.current?.focus();
-    if (state.status === 'invalid') {
-      const first = ORDER.find(name => state.errors[name]);
-      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-    }
-  }, [state]);
-
-  const has = (name: string, value: string) => values[name]?.includes(value) ?? false;
-  const choice = (name: string, value: string, label: string, hint?: string, type = 'checkbox') => (
-    <label
+  const { state, submit, send, pending, values, errors, resultRef, formRef, problemSending } =
+    useGuideForm<GuideState>(buildGuide, { status: 'idle' }, ORDER);
+  const choice = (
+    name: string,
+    value: string,
+    label: string,
+    hint?: string,
+    type: 'checkbox' | 'radio' = 'checkbox'
+  ) => (
+    <Choice
       key={value}
-      className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg px-2 py-2.5 hover:bg-raised"
-    >
-      <input
-        type={type}
-        name={name}
-        value={value}
-        defaultChecked={has(name, value)}
-        aria-describedby={errors[name as AnswerField] ? `${name}-error` : undefined}
-        className="mt-0.5 h-4.5 w-4.5 shrink-0 accent-spruce"
-      />
-      <span className="text-sm leading-snug">
-        {label}
-        {hint && <span className="mt-0.5 block text-[13px] text-ink-soft">{hint}</span>}
-      </span>
-    </label>
+      {...{ type, name, value, label, hint }}
+      checked={values[name]?.includes(value) ?? false}
+      invalid={Boolean(errors[name])}
+    />
   );
   const paperChoice = (name: string) => (paper: PaperId) =>
     choice(name, paper, paperNames[paper].name, paperNames[paper].hint);
-  const problem = (name: AnswerField) =>
-    errors[name] && (
-      <p id={`${name}-error`} role="alert" className="mt-1.5 text-sm font-medium text-brick">
-        {errors[name]}
-      </p>
-    );
+  const problem = (name: AnswerField) => <Problem name={name} text={errors[name]} />;
   const dayInput = (name: 'formIssuedOn' | 'releasedOn', label: string) => (
     <div>
       <label htmlFor={name} className="block text-sm">
@@ -220,7 +169,12 @@ export function GuideForm() {
           <div className="mt-5">
             <GuideRoute result={state.result}>
               <div className="guide-actions mt-5 space-y-4">
-                {state.result.kind === 'route' && <SaveGuide answers={state.answers} />}
+                {state.result.kind === 'route' && (
+                  <SaveGuide
+                    guide="va-id"
+                    keep={() => storePending(window.localStorage, state.answers, Date.now())}
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -290,22 +244,5 @@ function Refused({
         </button>
       </form>
     </details>
-  );
-}
-
-function Question({
-  legend,
-  className,
-  children,
-}: {
-  legend: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <fieldset className={className}>
-      <legend className="guide-question mb-1.5 font-serif text-lg leading-snug">{legend}</legend>
-      {children}
-    </fieldset>
   );
 }

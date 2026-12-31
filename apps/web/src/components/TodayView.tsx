@@ -1,5 +1,6 @@
 'use client';
 
+import type { GuideId } from '@pathfinder/core';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Loader2, ArrowRight } from 'lucide-react';
@@ -18,7 +19,7 @@ import { PendingGuide } from './guide/PendingGuide';
  * explanation, and a short look at what's coming, without implying the Route
  * is limited to what's shown.
  */
-export function TodayView({ guide = false }: { guide?: boolean }) {
+export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
   const { data, loading, error, refresh } = useRouteData();
   const [completing, setCompleting] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -90,7 +91,7 @@ export function TodayView({ guide = false }: { guide?: boolean }) {
         </p>
       )}
 
-      {guide && <PendingGuide />}
+      <PendingGuide guides={guides} />
 
       {proposedCount > 0 && (
         <Link
@@ -112,7 +113,7 @@ export function TodayView({ guide = false }: { guide?: boolean }) {
         <EmptyState
           kind={proposedCount > 0 ? 'no-confirmed-facts' : 'no-facts'}
           onSeeded={refresh}
-          guide={guide}
+          guides={guides}
         />
       )}
       {route.status === 'COMPLETED' && <EmptyState kind="route-completed" />}
@@ -129,7 +130,7 @@ export function TodayView({ guide = false }: { guide?: boolean }) {
             step={focus}
             completing={completing === focus.actionId}
             onComplete={complete}
-            guideOpen={guide}
+            guides={guides}
           />
 
           {upNext.length > 0 && (

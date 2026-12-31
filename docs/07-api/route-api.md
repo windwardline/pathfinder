@@ -146,10 +146,11 @@ The current Route endpoint may return a newer Route Version after a successful R
 
 ## Saving a Guide Route
 
-`POST /api/guide/virginia-id/save` takes the guide's answers, `replaceExisting`, and a
-unique `idempotencyKey` in the body.
+`POST /api/guide/virginia-id/save` and `POST /api/guide/virginia-food/save` each take
+that guide's answers, `replaceExisting`, and a unique `idempotencyKey` in the body.
+An account holds one Route from each guide, and replacing one leaves the other alone.
 The server works out the steps; it never accepts them from the request. It needs a
-session, and answers 404 while the guide is hidden.
+session, and answers 404 while that guide is hidden.
 
 | Status | Code | Meaning |
 |---|---|---|

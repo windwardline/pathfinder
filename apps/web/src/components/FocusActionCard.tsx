@@ -1,5 +1,6 @@
 'use client';
 
+import type { GuideId } from '@pathfinder/core';
 import { useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { RouteStep } from '@/lib/client-api';
@@ -17,13 +18,13 @@ export function FocusActionCard({
   step,
   completing,
   onComplete,
-  guideOpen = false,
+  guides = [],
 }: {
   step: RouteStep;
   completing: boolean;
   onComplete: (actionId: string) => void;
-  /** Whether the ID guide can be opened from a saved guide step. */
-  guideOpen?: boolean;
+  /** Guides that can be opened from a step they wrote. */
+  guides?: GuideId[];
 }) {
   const [now] = useState(() => Date.now());
   const [showReasons, setShowReasons] = useState(false);
@@ -59,8 +60,9 @@ export function FocusActionCard({
           <h3 className="font-serif text-sm italic text-ink-soft">Why it comes next.</h3>
           <p className="mt-1.5 text-sm leading-relaxed">{step.guide?.why ?? step.explanation}</p>
           {step.guide && <GuideDetails guide={step.guide} why={false} />}
-          {step.guide && guideOpen && (
+          {step.guide && guides.includes(step.guide.guide) && (
             <SavedGuideNote
+                guide={step.guide.guide}
               checkedOn={step.guide.source.checkedOn}
               deadline={step.deadline}
               now={now}

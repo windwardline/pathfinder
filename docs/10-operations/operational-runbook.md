@@ -74,12 +74,30 @@ After deployment:
 
 To hide the guide, remove `ID_GUIDE` and redeploy. Saved Routes keep working.
 
-### Recheck every 90 days
+## Virginia Food Guide
+
+### Launch
+
+1. Read the notice in `apps/web/src/lib/food/copy.ts` once more against the form's
+   questions 4 and 5. It is in every route.
+2. Check that both questions in `confirmations` in
+   `packages/core/src/rules/virginia-food.ts` still stand.
+3. Set `FOOD_GUIDE` to `on` in Vercel production and redeploy. This is the owner's
+   step.
+4. Check the signed-out page and one save on the live site.
+
+To hide the guide, remove `FOOD_GUIDE` and redeploy. Saved Routes keep working.
+
+Benefit rules change more often than ID rules. Recheck early when the state posts a
+new manual transmittal, each October, and before March 1, 2027, when Medicaid's work
+rule starts.
+
+## Recheck Guide Rules Every 90 Days
 
 `rules-review.yml` runs each Monday and opens a `production-alert` issue when a
 rule is past its review date. Open the source each named rule links to, compare
-it with the rule, correct what changed, and set `checkedOn` to today. Raise the
-rulebook version when a rule changes. Never move a date without reading the source.
+it with the rule, correct what changed, and set `checkedOn` to today. Both rulebooks
+are read. Raise the rulebook version when a rule changes. Never move a date without reading the source.
 Run the check by hand with `pnpm --filter @pathfinder/core rules:review`.
 
 ## Incident Triage

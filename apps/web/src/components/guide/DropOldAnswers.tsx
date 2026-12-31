@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { dropOldPending } from '@/lib/guide/pending-age';
 
-/** Erases ID guide answers left on this device for more than a day. */
+/** Erases guide answers left on this device for more than a day. */
 export function DropOldAnswers() {
   useEffect(() => {
     try {

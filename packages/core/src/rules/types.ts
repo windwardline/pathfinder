@@ -49,6 +49,9 @@ export type StepKey =
   | 'gather-ssn'
   | 'state-id';
 
+/** Steps written by any guide are found and replaced by this name. */
+export type GuideId = 'va-id' | 'va-food';
+
 export interface Need {
   purpose: Purpose;
   count: number;
@@ -99,9 +102,9 @@ export interface StepRule extends RuleMeta {
   mailOption?: string;
 }
 
-/** A question the rules left open. The guide stays hidden until all are answered. */
+/** A question the rules left open. A guide stays hidden until all of its own are answered. */
 export interface Confirmation {
-  id: 1 | 2 | 3 | 4 | 5 | 6;
+  id: number;
   question: string;
   /** `source`: an official source answers it. `guide`: none does, so the guide does not rely on it. */
   settledBy: 'source' | 'guide';
@@ -110,9 +113,17 @@ export interface Confirmation {
   answeredOn: string | null;
 }
 
-export interface Rulebook {
+/** What every rulebook has, whatever its planner needs beyond this. */
+export interface RuleSet {
   version: string;
+  uses: RuleMeta[];
+  steps: RuleMeta[];
+  /** The ids of the questions that must be settled before launch. */
+  mustSettle: readonly number[];
+  confirmations: Confirmation[];
+}
+
+export interface Rulebook extends RuleSet {
   uses: PaperUse[];
   steps: StepRule[];
-  confirmations: Confirmation[];
 }

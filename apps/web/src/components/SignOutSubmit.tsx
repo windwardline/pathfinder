@@ -1,12 +1,12 @@
 'use client';
 
-import { PENDING_KEY } from '@/lib/guide/pending-age';
+import { clearAllPending } from '@/lib/guide/pending-age';
 
-/** Signing out also erases ID guide answers, for the next person on a shared computer. */
+/** Signing out also erases guide answers, for the next person on a shared computer. */
 export function SignOutSubmit({ className }: { className: string }) {
   const forget = () => {
     try {
-      window.localStorage.removeItem(PENDING_KEY);
+      clearAllPending(window.localStorage);
     } catch {
       // Storage is blocked, so nothing was kept.
     }

@@ -1,4 +1,6 @@
-export const PENDING_KEY = 'pf-va-id-answers';
+import { GUIDES } from './guides';
+
+const KEYS = Object.values(GUIDES).map(guide => guide.pendingKey);
 const KEEP_FOR = 24 * 60 * 60_000;
 
 export function isFresh(savedAt: unknown, now: number): boolean {
@@ -11,12 +13,19 @@ export function isFresh(savedAt: unknown, now: number): boolean {
  * apart from the code that reads the answers.
  */
 export function dropOldPending(storage: Pick<Storage, 'getItem' | 'removeItem'>, now: number) {
-  const stored = storage.getItem(PENDING_KEY);
-  if (stored === null) return;
-  try {
-    if (isFresh(JSON.parse(stored).savedAt, now)) return;
-  } catch {
-    // Unreadable, so it is erased below.
+  for (const key of KEYS) {
+    const stored = storage.getItem(key);
+    if (stored === null) continue;
+    try {
+      if (isFresh(JSON.parse(stored).savedAt, now)) continue;
+    } catch {
+      // Unreadable, so it is erased below.
+    }
+    storage.removeItem(key);
   }
-  storage.removeItem(PENDING_KEY);
+}
+
+/** Erases the answers to every guide, for the next person on a shared computer. */
+export function clearAllPending(storage: Pick<Storage, 'removeItem'>) {
+  for (const key of KEYS) storage.removeItem(key);
 }

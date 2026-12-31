@@ -47,6 +47,8 @@ Each acceptance test includes:
 | AT-012 | Saving a guide Route | Steps become Confirmed Facts with official-rule Provenance; completed steps and the person's own Facts survive a replacement |
 | AT-013 | Guide hidden | Page, home link, save page and save API are all absent until the guide is on and all six questions have an answer and its sources |
 | AT-014 | Home page, signed out, guide hidden | Says what Pathfinder does, shows a Route the engine ordered, offers a way to start, and never mentions the guide |
+| AT-015 | Virginia food guide, signed out | The expected steps, in full order, for each documented case, with the notice in every Route; someone who is not a citizen or not sure is sent to legal aid |
+| AT-016 | Saving both guides | Each keeps its own steps when the other is saved or replaced; an ID application with a last day comes before food, and food before one without |
 
 ## Cross-Cutting Acceptance Criteria
 

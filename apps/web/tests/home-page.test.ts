@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 let session: { user: { id: string; email: string } } | null = null;
@@ -12,6 +13,7 @@ vi.mock('next/navigation', async original => ({
 vi.mock('../src/components/AppShell', () => ({ AppShell: () => 'app shell' }));
 
 import HomePage from '../src/app/page';
+import { EmptyState } from '../src/components/EmptyState';
 import { PublicFrame } from '../src/components/guide/PublicFrame';
 import { hasSessionCookie } from '../src/lib/session-cookie';
 
@@ -40,6 +42,31 @@ describe('the home page', () => {
     expect(html).toContain('Apply for your state ID');
   });
 
+  it('offers food first, then the ID, when both guides are open', async () => {
+    vi.stubEnv('ID_GUIDE', 'on');
+    vi.stubEnv('FOOD_GUIDE', 'on');
+    const html = await render();
+    const links = [...html.matchAll(/href="(\/virginia-[a-z]+)"/g)].map(match => match[1]);
+    expect(links).toEqual(['/virginia-food', '/virginia-id']);
+    expect(html).toMatch(/>Get food</);
+    expect(html).toContain('Apply for your state ID');
+  });
+
+  it('works with the food guide alone', async () => {
+    vi.stubEnv('ID_GUIDE', '');
+    vi.stubEnv('FOOD_GUIDE', 'on');
+    const html = await render();
+    expect(html).toContain('href="/virginia-food"');
+    expect(html).not.toContain('/virginia-id');
+    expect(html).not.toContain('Apply for your state ID');
+  });
+
+  it('never mentions food while that guide is hidden', async () => {
+    vi.stubEnv('ID_GUIDE', 'on');
+    vi.stubEnv('FOOD_GUIDE', '');
+    expect(await render()).not.toMatch(/food|SNAP/i);
+  });
+
   it('explains itself to a signed-out visitor while the guide is hidden, and never mentions the guide', async () => {
     vi.stubEnv('ID_GUIDE', '');
     const html = await render();
@@ -66,6 +93,22 @@ describe('the home page', () => {
     vi.stubEnv('ID_GUIDE', setting);
     session = { user: { id: 'u', email: 'u@example.invalid' } };
     expect(await render()).toBe('app shell');
+  });
+});
+
+describe('the blank signed-in screen', () => {
+  const blank = (guides: ('va-food' | 'va-id')[]) =>
+    renderToStaticMarkup(createElement(EmptyState, { kind: 'no-facts', guides }));
+
+  it('offers each open guide, food first, and always a way to add facts', () => {
+    const both = blank(['va-food', 'va-id']);
+    expect([...both.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual([
+      '/virginia-food',
+      '/virginia-id',
+      '/facts',
+    ]);
+    expect(blank(['va-id'])).not.toMatch(/food/i);
+    expect(blank([])).toContain('Your Route starts with a fact');
   });
 });
 

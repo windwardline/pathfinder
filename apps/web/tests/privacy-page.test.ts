@@ -30,5 +30,10 @@ describe('the privacy page', () => {
     expect(text()).not.toContain('Virginia ID guide');
     vi.stubEnv('ID_GUIDE', 'on');
     expect(text()).toContain('Virginia ID guide');
+    expect(text()).not.toMatch(/food/i);
+    vi.stubEnv('FOOD_GUIDE', 'on');
+    expect(text()).toContain('Virginia food guide');
+    expect(text()).toContain('whether you are a U.S. citizen');
+    expect(text()).toContain('can show that you are in a program, or in prison or jail');
   });
 });
