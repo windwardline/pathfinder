@@ -1,5 +1,6 @@
 'use client';
 
+import type { GuideId } from '@pathfinder/core';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { api, RerouteRecord } from '@/lib/client-api';
@@ -17,7 +18,7 @@ import { StatusBadge } from './StatusBadge';
  * progressive disclosure per step. Blocked is distinct from inactive; the
  * dependency graph itself is never exposed.
  */
-export function RoutePageView({ guide = false }: { guide?: boolean }) {
+export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
   const { data, loading, error, refresh } = useRouteData();
   const [reopening, setReopening] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -88,12 +89,12 @@ export function RoutePageView({ guide = false }: { guide?: boolean }) {
         <EmptyState
           kind={proposedCount > 0 ? 'no-confirmed-facts' : 'no-facts'}
           onSeeded={refresh}
-          guide={guide}
+          guides={guides}
         />
       ) : (
         <RouteStepList
           steps={route.steps}
-          guideOpen={guide}
+          guides={guides}
           reopening={reopening}
           onReopen={reopen}
         />

@@ -10,6 +10,7 @@ import {
   DemonstrationScenarioId,
 } from '@/lib/demo-scenario-catalog';
 import type { RouteStep } from '@/lib/client-api';
+import type { GuideId } from '@pathfinder/core';
 
 /**
  * Differentiated empty states. An empty screen is an invitation to act, and
@@ -19,14 +20,15 @@ export function EmptyState({
   kind,
   onSeeded,
   blockedSteps = [],
-  guide = false,
+  guides = [],
 }: {
   kind: 'no-facts' | 'no-confirmed-facts' | 'route-completed' | 'route-blocked';
   onSeeded?: () => void;
   blockedSteps?: RouteStep[];
-  /** Whether the Virginia ID guide is open. */
-  guide?: boolean;
+  /** The guides that are open. */
+  guides?: GuideId[];
 }) {
+  const guide = guides.includes('va-id');
   const [seeding, setSeeding] = useState(false);
   const [seedError, setSeedError] = useState<string | null>(null);
   const [scenarioId, setScenarioId] = useState<DemonstrationScenarioId>('SD-001');

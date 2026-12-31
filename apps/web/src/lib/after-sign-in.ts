@@ -1,8 +1,8 @@
-export const SAVE_GUIDE_PATH = '/virginia-id/save';
+import { GUIDES } from './guide/guides';
 
-/** Where sign-in may lead. Only the save page is accepted; anything else goes to the Route. */
+/** Where sign-in may lead. Only a guide's save page is accepted; anything else goes to the Route. */
 export function afterSignIn(next: unknown): string {
-  return next === SAVE_GUIDE_PATH ? SAVE_GUIDE_PATH : '/';
+  return Object.values(GUIDES).find(guide => guide.savePath === next)?.savePath ?? '/';
 }
 
 /** The sign-in page, keeping the destination when it reports a problem. */

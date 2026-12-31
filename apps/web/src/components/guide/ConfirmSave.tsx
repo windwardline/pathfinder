@@ -3,25 +3,42 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { GuideAnswers } from '@pathfinder/core';
-import { previewGuide } from '@/app/virginia-id/actions';
-import { ApiError, api } from '@/lib/client-api';
-import { clearPending, readPending } from '@/lib/guide/pending-answers';
-import type { GuideResult } from '@/lib/guide/result';
-import { GuideRoute, resultHeading } from './GuideRoute';
+import type { GuideId } from '@pathfinder/core';
+import { ApiError } from '@/lib/client-api';
+import { GUIDES } from '@/lib/guide/guides';
 
-type View =
+/** What differs between guides. Define it outside a component, so it never changes. */
+export interface SaveFlow<Answers, Result extends { kind: string }> {
+  guide: GuideId;
+  read: (storage: Storage, now: number) => Answers | null;
+  clear: (storage: Storage) => void;
+  preview: (answers: Answers) => Promise<Result | null>;
+  save: (answers: Answers, replaceExisting: boolean) => Promise<unknown>;
+  heading: (result: Result) => string;
+  /** Something to know before the route is saved, when it applies. */
+  caution?: (result: Result) => string | null;
+  show: (result: Result) => React.ReactNode;
+}
+
+type View<Answers, Result> =
   | { status: 'loading' | 'nothing' | 'deleted' | 'failed' }
-  | { status: 'ready'; answers: GuideAnswers; result: GuideResult };
+  | { status: 'ready'; answers: Answers; result: Result };
 
 const button = 'min-h-11 rounded-lg px-5 py-2.5 text-sm font-medium disabled:opacity-60';
 const primary = `${button} bg-spruce text-paper hover:opacity-90`;
 const quiet = `${button} border border-hairline bg-surface hover:bg-raised`;
 
 /** Shows the route kept on this device and saves it only when the person says so. */
-export function ConfirmSave({ email }: { email: string }) {
+export function ConfirmSave<Answers, Result extends { kind: string }>({
+  email,
+  flow,
+}: {
+  email: string;
+  flow: SaveFlow<Answers, Result>;
+}) {
+  const { path, noun } = GUIDES[flow.guide];
   const router = useRouter();
-  const [view, setView] = useState<View>({ status: 'loading' });
+  const [view, setView] = useState<View<Answers, Result>>({ status: 'loading' });
   const [saving, setSaving] = useState(false);
   const [replacing, setReplacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,30 +46,30 @@ export function ConfirmSave({ email }: { email: string }) {
 
   useEffect(() => {
     let current = true;
-    const load = async (): Promise<View> => {
-      const answers = readPending(window.localStorage, Date.now());
+    const load = async (): Promise<View<Answers, Result>> => {
+      const answers = flow.read(window.localStorage, Date.now());
       if (!answers) return { status: 'nothing' };
-      const result = await previewGuide(answers);
+      const result = await flow.preview(answers);
       return result ? { status: 'ready', answers, result } : { status: 'nothing' };
     };
     load()
-      .catch((): View => ({ status: 'failed' }))
+      .catch((): View<Answers, Result> => ({ status: 'failed' }))
       .then(next => current && setView(next));
     return () => {
       current = false;
     };
-  }, []);
+  }, [flow]);
 
   useEffect(() => {
     if (replacing) replaceRef.current?.focus();
   }, [replacing]);
 
-  const save = async (answers: GuideAnswers, replaceExisting: boolean) => {
+  const save = async (answers: Answers, replaceExisting: boolean) => {
     setSaving(true);
     setError(null);
     try {
-      await api.saveGuide(answers, replaceExisting);
-      clearPending(window.localStorage);
+      await flow.save(answers, replaceExisting);
+      flow.clear(window.localStorage);
       router.push('/');
     } catch (e) {
       setSaving(false);
@@ -61,11 +78,11 @@ export function ConfirmSave({ email }: { email: string }) {
     }
   };
   const keepOld = () => {
-    clearPending(window.localStorage);
+    flow.clear(window.localStorage);
     router.push('/');
   };
   const discard = () => {
-    clearPending(window.localStorage);
+    flow.clear(window.localStorage);
     setView({ status: 'deleted' });
   };
 
@@ -88,29 +105,33 @@ export function ConfirmSave({ email }: { email: string }) {
             the questions again here.
           </p>
         )}
-        <Link href="/virginia-id" className={`${primary} mt-4 inline-flex items-center`}>
-          Go to the ID guide
+        <Link href={path} className={`${primary} mt-4 inline-flex items-center`}>
+          Go to the {noun} guide
         </Link>
       </Message>
     );
   }
 
   const canSave = view.result.kind === 'route';
+  const caution = canSave && flow.caution?.(view.result);
   return (
     <>
       <h1 className="font-serif text-3xl leading-tight">
-        {canSave ? 'Save this route?' : resultHeading(view.result)}
+        {canSave ? 'Save this route?' : flow.heading(view.result)}
       </h1>
       {canSave && (
         <p className="mt-2 text-sm leading-relaxed text-ink-soft [overflow-wrap:anywhere]">
           It will be saved to {email}. On a shared computer, sign out when you finish.
         </p>
       )}
+      {caution && (
+        <p className="mt-3 rounded-lg bg-amber-soft px-4 py-3 text-sm leading-relaxed">{caution}</p>
+      )}
       <div className="mt-5">
         {replacing ? (
           <section aria-labelledby="replace" className="rounded-xl bg-amber-soft px-4 py-4 sm:px-6">
             <h2 id="replace" ref={replaceRef} tabIndex={-1} className="font-serif text-xl">
-              Replace your saved ID route?
+              Replace your saved {noun} route?
             </h2>
             <p className="mt-1 text-sm leading-relaxed">
               You already have one. Steps you finished stay marked done, and everything you added
@@ -154,7 +175,7 @@ export function ConfirmSave({ email }: { email: string }) {
         )}
       </div>
       <div className="mt-6">
-        <GuideRoute result={view.result} />
+        {flow.show(view.result)}
       </div>
     </>
   );

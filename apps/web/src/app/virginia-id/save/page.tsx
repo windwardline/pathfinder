@@ -2,9 +2,12 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { AppShell } from '@/components/AppShell';
-import { ConfirmSave } from '@/components/guide/ConfirmSave';
-import { SAVE_GUIDE_PATH, signInPath } from '@/lib/after-sign-in';
+import { ConfirmIdSave } from '@/components/guide/ConfirmIdSave';
+import { signInPath } from '@/lib/after-sign-in';
+import { GUIDES } from '@/lib/guide/guides';
 import { guideVisible } from '@/lib/guide/visibility';
+
+const SAVE_PATH = GUIDES['va-id'].savePath;
 
 export const metadata: Metadata = {
   title: 'Save your ID route',
@@ -14,10 +17,10 @@ export const metadata: Metadata = {
 export default async function SaveGuidePage() {
   const session = await auth();
   if (!guideVisible()) notFound();
-  if (!session?.user?.email) redirect(signInPath(SAVE_GUIDE_PATH));
+  if (!session?.user?.email) redirect(signInPath(SAVE_PATH));
   return (
-    <AppShell active={SAVE_GUIDE_PATH} email={session.user.email}>
-      <ConfirmSave email={session.user.email} />
+    <AppShell active={SAVE_PATH} email={session.user.email}>
+      <ConfirmIdSave email={session.user.email} />
     </AppShell>
   );
 }

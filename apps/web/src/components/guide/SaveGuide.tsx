@@ -2,23 +2,23 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { GuideAnswers } from '@pathfinder/core';
-import { SAVE_GUIDE_PATH, signInPath } from '@/lib/after-sign-in';
-import { storePending } from '@/lib/guide/pending-answers';
+import type { GuideId } from '@pathfinder/core';
+import { signInPath } from '@/lib/after-sign-in';
+import { GUIDES } from '@/lib/guide/guides';
 
 /** Keeps the answers on this device and moves on to sign-in, which skips itself if signed in. */
-export function SaveGuide({ answers }: { answers: GuideAnswers }) {
+export function SaveGuide({ guide, keep }: { guide: GuideId; keep: () => void }) {
   const router = useRouter();
   const [failed, setFailed] = useState(false);
 
   const save = () => {
     try {
-      storePending(window.localStorage, answers, Date.now());
+      keep();
     } catch {
       setFailed(true);
       return;
     }
-    router.push(signInPath(SAVE_GUIDE_PATH));
+    router.push(signInPath(GUIDES[guide].savePath));
   };
 
   return (

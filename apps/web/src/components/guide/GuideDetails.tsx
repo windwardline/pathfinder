@@ -12,7 +12,14 @@ export function GuideDetails({
 }) {
   const gathers = guide.stepKey.startsWith('gather-');
   return (
-    <dl className="mt-3 grid gap-x-5 gap-y-2.5 text-sm leading-relaxed sm:grid-cols-[6.5rem_1fr]">
+    <>
+      {guide.notice && (
+        <div className="mt-3 rounded-lg bg-amber-soft px-3.5 py-3 text-sm leading-relaxed">
+          <p className="font-medium">Before you do this</p>
+          <p className="mt-0.5">{guide.notice}</p>
+        </div>
+      )}
+      <dl className="mt-3 grid gap-x-5 gap-y-2.5 text-sm leading-relaxed sm:grid-cols-[6.5rem_1fr]">
       {why && <Row term="Why">{guide.why}</Row>}
       {guide.goTo && <Row term="Go to">{guide.goTo}</Row>}
       {guide.bring.length > 0 && (
@@ -43,7 +50,8 @@ export function GuideDetails({
         </a>
         , checked {longDate(guide.source.checkedOn)}
       </Row>
-    </dl>
+      </dl>
+    </>
   );
 }
 

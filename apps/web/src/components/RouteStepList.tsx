@@ -1,5 +1,6 @@
 'use client';
 
+import type { GuideId } from '@pathfinder/core';
 import { useState } from 'react';
 import { ChevronDown, Lock } from 'lucide-react';
 import { RouteStep } from '@/lib/client-api';
@@ -22,9 +23,9 @@ interface ReopenProps {
  */
 export function RouteStepList({
   steps,
-  guideOpen = false,
+  guides = [],
   ...reopen
-}: { steps: RouteStep[]; guideOpen?: boolean } & ReopenProps) {
+}: { steps: RouteStep[]; guides?: GuideId[] } & ReopenProps) {
   const incomplete = steps.filter(s => s.status !== 'COMPLETED');
   const completed = steps.filter(s => s.status === 'COMPLETED');
 
@@ -37,7 +38,7 @@ export function RouteStepList({
           className="route-line absolute bottom-4 left-0 top-4 w-0.5 rounded-full"
         />
         {incomplete.map(step => (
-          <RouteStepItem key={step.actionId} step={step} guideOpen={guideOpen} />
+          <RouteStepItem key={step.actionId} step={step} guides={guides} />
         ))}
       </ol>
 
@@ -46,7 +47,7 @@ export function RouteStepList({
   );
 }
 
-function RouteStepItem({ step, guideOpen }: { step: RouteStep; guideOpen: boolean }) {
+function RouteStepItem({ step, guides }: { step: RouteStep; guides: GuideId[] }) {
   const [now] = useState(() => Date.now());
   const [open, setOpen] = useState(step.status === 'FOCUS');
   const isFocus = step.status === 'FOCUS';
@@ -109,8 +110,9 @@ function RouteStepItem({ step, guideOpen }: { step: RouteStep; guideOpen: boolea
               {step.guide?.why ?? step.explanation}
             </p>
             {step.guide && <GuideDetails guide={step.guide} why={false} />}
-            {step.guide && guideOpen && (
+            {step.guide && guides.includes(step.guide.guide) && (
               <SavedGuideNote
+                guide={step.guide.guide}
                 checkedOn={step.guide.source.checkedOn}
                 deadline={step.deadline}
                 now={now}

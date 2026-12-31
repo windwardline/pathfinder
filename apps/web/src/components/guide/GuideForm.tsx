@@ -5,6 +5,7 @@ import type { PaperId } from '@pathfinder/core';
 import { buildGuide } from '@/app/virginia-id/actions';
 import type { AnswerField } from '@/lib/guide/answers';
 import { paperNames, refusalLabel } from '@/lib/guide/copy';
+import { storePending } from '@/lib/guide/pending-answers';
 import type { GuideState, GuideValues } from '@/lib/guide/result';
 import { GuideRoute, resultHeading } from './GuideRoute';
 import { SaveGuide } from './SaveGuide';
@@ -220,7 +221,12 @@ export function GuideForm() {
           <div className="mt-5">
             <GuideRoute result={state.result}>
               <div className="guide-actions mt-5 space-y-4">
-                {state.result.kind === 'route' && <SaveGuide answers={state.answers} />}
+                {state.result.kind === 'route' && (
+                  <SaveGuide
+                    guide="va-id"
+                    keep={() => storePending(window.localStorage, state.answers, Date.now())}
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => window.print()}
