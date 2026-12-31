@@ -99,12 +99,14 @@ export interface StepRule extends RuleMeta {
   mailOption?: string;
 }
 
-/** A question only the agency can answer. The guide stays hidden until all are answered. */
+/** A question the rules left open. The guide stays hidden until all are answered. */
 export interface Confirmation {
   id: 1 | 2 | 3 | 4 | 5 | 6;
   question: string;
+  /** `source`: an official source answers it. `guide`: none does, so the guide does not rely on it. */
+  settledBy: 'source' | 'guide';
   answer: string | null;
-  office: string | null;
+  sources: RuleSource[];
   answeredOn: string | null;
 }
 

@@ -27,6 +27,15 @@ const cases: Array<{
   {
     name: '1: valid prison form',
     answers: { papers: ['prison-form', 'ssn-known'], born: 'virginia', ...validForm },
+    before: { 'birth-certificate-dmv': [], 'gather-address': [] },
+  },
+  {
+    name: '1b: valid prison form and one address paper',
+    answers: {
+      papers: ['prison-form', 'shelter-agreement', 'ssn-known'],
+      born: 'virginia',
+      ...validForm,
+    },
     before: { 'birth-certificate-dmv': [] },
     lastDay: '2027-04-02',
   },
@@ -47,8 +56,7 @@ const cases: Array<{
       born: 'other-state',
       ...validForm,
     },
-    before: {},
-    lastDay: '2027-04-02',
+    before: { 'gather-address': [] },
   },
   {
     name: '4: two secondary papers',
@@ -73,8 +81,7 @@ const cases: Array<{
   {
     name: '10: does not know the Social Security number',
     answers: { papers: ['prison-form'], born: 'virginia', ...validForm },
-    before: { 'birth-certificate-dmv': [], 'gather-ssn': [] },
-    lastDay: '2027-04-02',
+    before: { 'birth-certificate-dmv': [], 'gather-address': [], 'gather-ssn': [] },
   },
   {
     name: '11: probation form only',
@@ -91,6 +98,8 @@ const cases: Array<{
     before: { 'birth-certificate-dmv': [], 'gather-address': [] },
   },
 ];
+
+const caseNamed = (name: string) => cases.find(item => item.name.startsWith(`${name}:`))!;
 
 describe('expected Virginia ID routes', () => {
   it.each(cases)('case $name', ({ answers, before, lastDay }) => {
@@ -125,9 +134,15 @@ describe('the prison form', () => {
     expect(formLastDay(undefined, '2026-12-03')).toBeUndefined();
   });
 
+  it('is one proof of address, not two', () => {
+    const answers = { papers: ['birth-certificate', 'prison-form', 'ssn-known'] as PaperId[], ...validForm };
+    const plan = route(planGuide(VIRGINIA_ID, { ...answers, born: 'virginia' }, TODAY));
+    expect(plan.steps.find(step => step.key === 'gather-address')!.have).toEqual(['prison-form']);
+  });
+
   it('counts on its last day and not the day after', () => {
     const answers: GuideAnswers = {
-      papers: ['birth-certificate', 'prison-form', 'ssn-known'],
+      papers: ['birth-certificate', 'prison-form', 'postmarked-mail', 'ssn-known'],
       born: 'virginia',
       ...validForm,
     };
@@ -156,12 +171,12 @@ describe('the prison form', () => {
   });
 
   it('is flagged only once it is over 120 days old', () => {
-    const flags = (index: number) =>
-      route(planGuide(VIRGINIA_ID, cases[index].answers, TODAY)).steps.find(
+    const flags = (name: string) =>
+      route(planGuide(VIRGINIA_ID, caseNamed(name).answers, TODAY)).steps.find(
         step => step.key === 'birth-certificate-dmv'
       )!.flags;
-    expect(flags(1)).toEqual(['form-over-120-days']);
-    expect(flags(0)).toEqual([]);
+    expect(flags('2')).toEqual(['form-over-120-days']);
+    expect(flags('1')).toEqual([]);
   });
 });
 
@@ -180,12 +195,12 @@ describe('planning rules', () => {
   });
 
   it('marks a step whose rule is due for review', () => {
-    const plan = route(planGuide(VIRGINIA_ID, cases[8].answers, '2027-06-01'));
+    const plan = route(planGuide(VIRGINIA_ID, caseNamed('11').answers, '2027-06-01'));
     for (const step of plan.steps) expect(step.flags).toContain('rule-overdue');
   });
 
   it('counts the address proofs a person already has', () => {
-    const plan = route(planGuide(VIRGINIA_ID, cases[3].answers, TODAY));
+    const plan = route(planGuide(VIRGINIA_ID, caseNamed('4').answers, TODAY));
     expect(plan.steps.find(step => step.key === 'gather-address')!.have).toEqual([
       'utility-bill-2mo',
     ]);

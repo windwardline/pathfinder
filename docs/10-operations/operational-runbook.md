@@ -60,10 +60,11 @@ After deployment:
 
 ### Launch
 
-1. Ask DMV, (804) 497-7100, and the state vital records office, (804) 662-6200,
-   the six questions in `confirmations` in
-   `packages/core/src/rules/virginia-id.ts`. Record each answer, the office, and
-   the date.
+1. Check that each of the six questions in `confirmations` in
+   `packages/core/src/rules/virginia-id.ts` has an answer, its official sources,
+   and a date. Mark a question `guide` when no source settles it, and make sure
+   no rule relies on it. An answer from DMV, (804) 497-7100, or the state vital
+   records office, (804) 662-6200, is better than either.
 2. Where an answer changes a rule, change its expected cases first, then the rule.
 3. Have someone who has been through Virginia reentry use the preview. If no one
    could be found, say so in the launch note.

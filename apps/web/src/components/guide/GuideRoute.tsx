@@ -53,6 +53,7 @@ export function GuideRoute({ result, children }: { result: GuideResult; children
           Or a close relative with ID can order it for you: your mother, father, grandparent,
           husband, wife, or an adult brother or sister.
         </p>
+        <p>{guideText.probationOfficer}</p>
         <p>Call and ask what else they accept.</p>
         <Contact phone={PHONE.vdh} />
       </div>
@@ -60,6 +61,10 @@ export function GuideRoute({ result, children }: { result: GuideResult; children
   }
   return (
     <>
+      <div className="mb-4 text-sm leading-relaxed">
+        <p>{guideText.callFirst}</p>
+        <Contact phone={PHONE.dmv} />
+      </div>
       <ol className="space-y-3">
         {result.steps.map((step, index) => {
           const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : guideText.stateIdUnlocks;

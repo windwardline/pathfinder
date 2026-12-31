@@ -33,7 +33,7 @@ function factsFor(answers: GuideAnswers) {
 }
 
 const caseOne: GuideAnswers = {
-  papers: ['prison-form', 'ssn-known'],
+  papers: ['prison-form', 'shelter-agreement', 'ssn-known'],
   born: 'virginia',
   formIssuedOn: '2026-12-03',
   releasedOn: '2026-12-03',
@@ -74,7 +74,7 @@ describe('plan to Route', () => {
       expect(fact.payload.guide.ruleId).toMatch(/^va-id\.step\./);
     }
     expect(facts[0].payload.guide).toMatchObject({
-      rulebookVersion: 'va-id/2027.1',
+      rulebookVersion: 'va-id/2027.2',
       cost: '$17, charged even if they find no record',
       source: { checkedOn: '2026-12-31' },
     });

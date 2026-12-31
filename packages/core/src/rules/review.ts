@@ -11,7 +11,7 @@ export function overdueRules(book: Rulebook, today: string): RuleMeta[] {
   return [...book.uses, ...book.steps].filter(rule => isOverdue(rule, today));
 }
 
-/** True only when all six questions have an answer, the office that gave it, and a date. */
+/** True only when all six questions have an answer, the official sources read for it, and a date. */
 export function launchReady(book: Rulebook): boolean {
   const ids = new Set(book.confirmations.map(item => item.id));
   return (
@@ -19,7 +19,7 @@ export function launchReady(book: Rulebook): boolean {
     book.confirmations.every(
       item =>
         Boolean(item.answer?.trim()) &&
-        Boolean(item.office?.trim()) &&
+        item.sources.length > 0 &&
         /^\d{4}-\d{2}-\d{2}$/.test(item.answeredOn ?? '')
     )
   );

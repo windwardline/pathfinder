@@ -72,6 +72,11 @@ says they are the same document.
 
 ### Before launch
 
+> Superseded 2026-12-31. The owner chose to launch on published sources instead of
+> calls. PD-003 records the decision, and `confirmations` in the rulebook records
+> each answer. DMV links the 06/28/2024 form, which counts the prison form as one
+> proof of address, so case 1 below now also gathers one more.
+
 These six questions need a phone call to DMV, (804) 497-7100, and VDH Vital
 Records, (804) 662-6200. **The guide does not go live until each has an answer,
 the name of the office, and a date.**

@@ -27,7 +27,7 @@ type Case = { name: string; entries: Array<[string, string]>; steps: string[] | 
 const cases: Case[] = [
   {
     name: '1',
-    entries: [['papers', 'prison-form'], ['formIssuedOn', '2026-12-03'], ['releasedOn', '2026-12-03'], ['born', 'virginia'], ['ssn', 'yes'], ['address', 'none']],
+    entries: [['papers', 'prison-form'], ['formIssuedOn', '2026-12-03'], ['releasedOn', '2026-12-03'], ['born', 'virginia'], ['ssn', 'yes'], ['address', 'shelter-agreement']],
     steps: ['birth-certificate-dmv', 'state-id'],
   },
   {
@@ -38,7 +38,7 @@ const cases: Case[] = [
   {
     name: '3',
     entries: [['papers', 'birth-certificate'], ['papers', 'prison-form'], ['formIssuedOn', '2026-12-03'], ['born', 'other-state'], ['ssn', 'yes'], ['address', 'none']],
-    steps: ['state-id'],
+    steps: ['gather-address', 'state-id'],
   },
   {
     name: '4',
@@ -73,7 +73,7 @@ const cases: Case[] = [
   {
     name: '10',
     entries: [['papers', 'prison-form'], ['formIssuedOn', '2026-12-03'], ['born', 'virginia'], ['ssn', 'no'], ['address', 'none']],
-    steps: ['birth-certificate-dmv', 'gather-ssn', 'state-id'],
+    steps: ['birth-certificate-dmv', 'gather-ssn', 'gather-address', 'state-id'],
   },
   {
     name: '11',
@@ -115,13 +115,35 @@ describe('the guide action', () => {
     const { result } = await answer(cases[0].entries);
     if (result.kind !== 'route') throw new Error('Expected a route.');
     expect(result.steps[1].guide.why).toContain('April 2, 2027');
-    expect(result.refusable).toEqual(['prison-form', 'ssn-known']);
+    expect(result.refusable).toEqual(['prison-form', 'shelter-agreement', 'ssn-known']);
   });
 
   it('asks for one more address proof when the person has one', async () => {
     const { result } = await answer(cases[3].entries);
     if (result.kind !== 'route') throw new Error('Expected a route.');
     expect(result.steps[1].guide.why).toContain('one more');
+  });
+
+  it('counts a current prison form as one address proof and asks for one more', async () => {
+    const { result } = await answer(cases[2].entries);
+    if (result.kind !== 'route') throw new Error('Expected a route.');
+    expect(result.steps[0].guide.why).toBe(
+      'DMV asks for two proofs. Your prison form counts as one until it is 120 days old, so you need one more. After that you need two.'
+    );
+  });
+
+  it('never offers the prison form as proof of a Social Security number', async () => {
+    const { result } = await answer(cases[9].entries);
+    if (result.kind !== 'route') throw new Error('Expected a route.');
+    const step = result.steps.find(item => item.guide.stepKey === 'gather-ssn')!;
+    expect(step.guide.bring.join()).not.toMatch(/prison/i);
+  });
+
+  it('does not suggest the paper an office just refused', async () => {
+    const state = await answer([...cases[0].entries, ['refused', 'prison-form']]);
+    if (state.result.kind !== 'no-confirmed-way') throw new Error('Expected no way.');
+    expect(state.result.one).not.toContain('Prison release form');
+    expect(state.result.one.length).toBeGreaterThan(0);
   });
 
   it('removes a refused paper and shows what is left', async () => {

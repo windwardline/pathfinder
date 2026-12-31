@@ -20,8 +20,8 @@ function answered(count: number): Rulebook {
     ...VIRGINIA_ID,
     confirmations: VIRGINIA_ID.confirmations.map((item, index) =>
       index < count
-        ? { ...item, answer: 'Yes', office: 'DMV', answeredOn: '2027-01-04' }
-        : { ...item, answer: null, office: null, answeredOn: null }
+        ? item
+        : { ...item, answer: null }
     ),
   };
 }
@@ -56,19 +56,33 @@ describe('Virginia ID rulebook', () => {
     expect(overdueRules(book, '2027-04-02')).toHaveLength(rules.length);
   });
 
-  it('is ready to launch only when all six answers have an office and a date', () => {
+  it('is ready to launch only when all six answers have a source and a date', () => {
     expect(VIRGINIA_ID.confirmations).toHaveLength(6);
     expect(launchReady(answered(6))).toBe(true);
     expect(launchReady(answered(5))).toBe(false);
     expect(launchReady({ ...VIRGINIA_ID, confirmations: [] })).toBe(false);
-    const noOffice = answered(6);
-    noOffice.confirmations[2] = { ...noOffice.confirmations[2], office: ' ' };
-    expect(launchReady(noOffice)).toBe(false);
+    const without = (change: Partial<Rulebook['confirmations'][number]>) => {
+      const book = answered(6);
+      book.confirmations[2] = { ...book.confirmations[2], ...change };
+      return launchReady(book);
+    };
+    expect(without({ sources: [] })).toBe(false);
+    expect(without({ answeredOn: null })).toBe(false);
   });
 
-  it('has no recorded answers yet', () => {
-    // Delete this test when the calls are made. It keeps the gate honest until then.
-    expect(launchReady(VIRGINIA_ID)).toBe(false);
+  it('answers every question from an official source, and says which ones no source settles', () => {
+    expect(launchReady(VIRGINIA_ID)).toBe(true);
+    for (const item of VIRGINIA_ID.confirmations) {
+      for (const source of item.sources) {
+        expect(source.url, String(item.id)).toMatch(/^https:\/\/([a-z]+\.)*virginia\.gov\//);
+      }
+    }
+    const open = VIRGINIA_ID.confirmations.filter(item => item.settledBy === 'guide');
+    expect(open.map(item => item.id)).toEqual([3, 4, 6]);
+  });
+
+  it('cites the form DMV links to, not a draft', () => {
+    expect(JSON.stringify(rules)).not.toMatch(/draft/i);
   });
 });
 
