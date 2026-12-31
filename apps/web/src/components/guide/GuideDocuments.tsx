@@ -33,7 +33,7 @@ export function GuideDocuments() {
         <List
           title="Where you live: two, at least one from this list"
           items={named('residency-primary')}
-          note="The prison release form counts as both."
+          note="The prison release form counts as one of the two."
         />
         <List title="Where you live: these count for one of the two" items={named('residency-secondary')} />
         <List
