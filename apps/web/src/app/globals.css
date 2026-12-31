@@ -195,6 +195,15 @@ body {
   }
 }
 
+/* Numbered here, so a hidden follow-up never leaves a gap in the count. */
+.guide-form {
+  counter-reset: guide-question;
+}
+.guide-question::before {
+  counter-increment: guide-question;
+  content: counter(guide-question) '. ';
+}
+
 @media (scripting: none) {
   .needs-js {
     display: none;

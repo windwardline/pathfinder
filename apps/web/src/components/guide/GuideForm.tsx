@@ -118,7 +118,7 @@ export function GuideForm() {
         noValidate
         className="guide-form space-y-6"
       >
-        <Question legend="1. Which of these do you have?">
+        <Question legend="Which of these do you have?">
           <div className="grid sm:grid-cols-2">
             {PAPERS.map(paperChoice('papers'))}
             {choice('papers', 'none', 'None of these')}
@@ -126,7 +126,7 @@ export function GuideForm() {
           {problem('papers')}
         </Question>
 
-        <Question legend="2. About your prison release form" className="guide-form-dates">
+        <Question legend="About your prison release form" className="guide-form-dates">
           <p className="mb-3 text-sm text-ink-soft">Skip this if you do not have the form.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -137,21 +137,21 @@ export function GuideForm() {
           </div>
         </Question>
 
-        <Question legend="3. Where were you born?">
+        <Question legend="Where were you born?">
           {choice('born', 'virginia', 'Virginia', undefined, 'radio')}
           {choice('born', 'other-state', 'Another U.S. state or territory', undefined, 'radio')}
           {choice('born', 'outside-us', 'Outside the United States', undefined, 'radio')}
           {problem('born')}
         </Question>
 
-        <Question legend="4. Do you know your Social Security number?">
+        <Question legend="Do you know your Social Security number?">
           <p className="mb-1 text-sm text-ink-soft">Do not tell us the number.</p>
           {choice('ssn', 'yes', 'Yes, all nine digits', undefined, 'radio')}
           {choice('ssn', 'no', 'No', undefined, 'radio')}
           {problem('ssn')}
         </Question>
 
-        <Question legend="5. What can show where you live now in Virginia?">
+        <Question legend="What can show where you live now in Virginia?">
           <p className="mb-1 text-sm text-ink-soft">
             Each must have your name and your current address.
           </p>
@@ -163,7 +163,7 @@ export function GuideForm() {
         </Question>
 
         <Question
-          legend="6. Can a close relative with ID help you?"
+          legend="Can a close relative with ID help you?"
           className="guide-form-relative"
         >
           <p className="mb-1 text-sm text-ink-soft">
@@ -277,7 +277,7 @@ function Question({
 }) {
   return (
     <fieldset className={className}>
-      <legend className="mb-1.5 font-serif text-lg leading-snug">{legend}</legend>
+      <legend className="guide-question mb-1.5 font-serif text-lg leading-snug">{legend}</legend>
       {children}
     </fieldset>
   );

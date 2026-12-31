@@ -55,7 +55,7 @@ export default async function AccountPage() {
             </li>
             <li>Every route-affecting fact keeps a traceable record of where it came from.</li>
           </ul>
-          <Link href="/privacy" className="mt-4 inline-block text-sm text-spruce underline-offset-2 hover:underline">
+          <Link href="/privacy" className="mt-2 inline-flex min-h-11 items-center text-sm text-spruce underline-offset-2 hover:underline">
             Read the full privacy and trust notice
           </Link>
         </section>

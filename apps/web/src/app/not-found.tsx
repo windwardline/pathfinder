@@ -13,7 +13,7 @@ export default function NotFound() {
         href="/"
         className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper hover:opacity-90"
       >
-        Go to the first page
+        Go to Pathfinder
       </Link>
     </main>
   );

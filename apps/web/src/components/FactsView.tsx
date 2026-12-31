@@ -542,7 +542,7 @@ function ProvenanceDetails({ fact }: { fact: FactRecord }) {
   }
   return (
     <details className="mt-2 text-[13px] text-ink-soft">
-      <summary className="cursor-pointer text-spruce underline-offset-2 hover:underline">
+      <summary className="min-h-11 py-3 cursor-pointer text-spruce underline-offset-2 hover:underline">
         View supporting evidence ({records.length})
       </summary>
       <ol className="mt-2 space-y-2 rounded-lg bg-raised p-3">
@@ -1041,7 +1041,7 @@ function TabButton({
       tabIndex={active ? 0 : -1}
       onClick={onClick}
       className={cn(
-        'flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-md px-3 py-2 text-sm transition-colors',
+        'flex flex-1 items-center justify-center gap-1.5 min-h-11 whitespace-nowrap rounded-md px-1.5 py-2 text-sm sm:px-3 transition-colors',
         active ? 'bg-surface font-medium text-ink shadow-sm' : 'text-ink-soft hover:text-ink'
       )}
     >

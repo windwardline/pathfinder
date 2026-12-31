@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { GuideDocuments } from '@/components/guide/GuideDocuments';
@@ -6,6 +7,7 @@ import { GuideForm } from '@/components/guide/GuideForm';
 import { PublicFrame } from '@/components/guide/PublicFrame';
 import { guideText } from '@/lib/guide/copy';
 import { guideVisible } from '@/lib/guide/visibility';
+import { hasSessionCookie } from '@/lib/session-cookie';
 
 export const metadata: Metadata = {
   title: 'Get a Virginia ID after prison or jail',
@@ -18,7 +20,7 @@ export default async function VirginiaIdPage() {
   await connection();
   if (!guideVisible()) notFound();
   return (
-    <PublicFrame>
+    <PublicFrame signedIn={hasSessionCookie((await cookies()).getAll())}>
       <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{guideText.title}</h1>
       <p className="mt-3 max-w-xl text-[15px] leading-relaxed">{guideText.intro}</p>
       <p className="mb-8 mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">{guideText.privacy}</p>

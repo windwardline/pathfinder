@@ -199,8 +199,7 @@ export class RouteEngine {
         } else if (initiallyAvailable.size === 1) {
           explanation = 'This comes next because it is the only Action currently available.';
         } else {
-          explanation =
-            'This comes next based on the deterministic order of your available Actions.';
+          explanation = 'You can do this now. Nothing else has to come first.';
         }
       } else {
         status = RouteStepStatus.BLOCKED;

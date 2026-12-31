@@ -28,8 +28,8 @@ export default async function VerifyPage({
         {callback ? (
           <>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-              Select continue to finish signing in. This keeps your link single-use while preventing
-              automated email previews from consuming it before you arrive.
+              Select continue to finish signing in. This extra step keeps email scanners from using
+              your link before you do.
             </p>
             {/* A plain GET form, deliberately: the browser itself must make this
                 request. A server action would have Next.js resolve the redirect
@@ -54,7 +54,7 @@ export default async function VerifyPage({
             </p>
             <Link
               href="/signin"
-              className="mt-7 inline-block rounded-xl bg-spruce px-5 py-3 text-sm font-medium text-paper"
+              className="mt-7 inline-flex min-h-11 items-center rounded-xl bg-spruce px-5 py-3 text-sm font-medium text-paper"
             >
               Request a new link
             </Link>

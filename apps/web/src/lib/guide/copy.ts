@@ -98,7 +98,7 @@ export const SSN_PAPERS = [
 export const guideText = {
   title: 'Get your Virginia ID',
   intro:
-    'For adults who were born in the United States and are home from prison or jail without an ID. Answer six questions. You get the steps in order, what to bring, and what each one costs.',
+    'For adults who were born in the United States and are home from prison or jail without an ID. Answer up to six questions. You get the steps in order, what to bring, and what each one costs.',
   privacy:
     'We do not ask for your name, your number, or your record. Your answers are used to work out your route and are not kept.',
   disclaimer: 'This is not legal advice. Pathfinder is not run by the state.',

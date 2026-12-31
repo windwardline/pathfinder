@@ -28,7 +28,7 @@ export function PublicHome() {
           Start with your ID
         </h2>
         <p className="mt-2 max-w-lg text-sm leading-relaxed text-paper/85">
-          Jobs, bank accounts, and housing ask for one. Answer six questions and get the steps in
+          Jobs, bank accounts, and housing ask for one. Answer up to six questions and get the steps in
           order, with what to bring and what each one costs. It is free, and you do not need an
           account.
         </p>

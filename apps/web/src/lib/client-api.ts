@@ -161,8 +161,19 @@ export class ApiError extends Error {
   }
 }
 
+/** fetch rejects only when there was no answer at all, with a message in browser jargon. */
+async function send(url: string, init: RequestInit): Promise<Response> {
+  const res = await fetch(url, init).catch(() => {
+    throw new ApiError('Pathfinder could not be reached. Check your connection and try again.', 0);
+  });
+  if (res.status === 401) {
+    throw new ApiError('You were signed out. Reload the page to sign in again.', 401);
+  }
+  return res;
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+  const res = await send(url, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   });
@@ -286,7 +297,7 @@ export const api = {
       }),
     }),
   exportData: async () => {
-    const res = await fetch('/api/account/export', {
+    const res = await send('/api/account/export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ confirmation: true }),

@@ -3,7 +3,14 @@ import { Compass } from 'lucide-react';
 import { guideText } from '@/lib/guide/copy';
 
 /** The frame for pages anyone can open. It reads no session. */
-export function PublicFrame({ children }: { children: React.ReactNode }) {
+export function PublicFrame({
+  children,
+  signedIn = false,
+}: {
+  children: React.ReactNode;
+  /** From `hasSessionCookie`: changes the link's wording only. */
+  signedIn?: boolean;
+}) {
   return (
     <div className="min-h-dvh bg-paper px-4 sm:px-6">
       <div className="mx-auto max-w-3xl">
@@ -13,10 +20,10 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
             <span className="font-serif text-xl">Pathfinder</span>
           </Link>
           <Link
-            href="/signin"
+            href={signedIn ? '/' : '/signin'}
             className="flex min-h-11 items-center px-2 text-sm text-spruce underline-offset-2 hover:underline"
           >
-            Sign in
+            {signedIn ? 'Your Route' : 'Sign in'}
           </Link>
         </header>
         <main id="main-content" className="pb-10 pt-4 sm:pt-8">

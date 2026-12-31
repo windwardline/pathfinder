@@ -12,6 +12,8 @@ vi.mock('next/navigation', async original => ({
 vi.mock('../src/components/AppShell', () => ({ AppShell: () => 'app shell' }));
 
 import HomePage from '../src/app/page';
+import { PublicFrame } from '../src/components/guide/PublicFrame';
+import { hasSessionCookie } from '../src/lib/session-cookie';
 
 const render = async () => renderToStaticMarkup(await HomePage());
 
@@ -47,5 +49,22 @@ describe('the home page', () => {
     vi.stubEnv('ID_GUIDE', setting);
     session = { user: { id: 'u', email: 'u@example.invalid' } };
     expect(await render()).toBe('app shell');
+  });
+});
+
+describe('the public header', () => {
+  it('offers sign-in to a visitor and the Route to someone signed in', () => {
+    expect(renderToStaticMarkup(PublicFrame({ children: null }))).toContain('>Sign in<');
+    const signedIn = renderToStaticMarkup(PublicFrame({ children: null, signedIn: true }));
+    expect(signedIn).toContain('>Your Route<');
+    expect(signedIn).not.toContain('>Sign in<');
+  });
+
+  it.each([
+    ['authjs.session-token', true],
+    ['__Secure-authjs.session-token', true],
+    ['pf-theme', false],
+  ])('reads %s without a database call', (name, expected) => {
+    expect(hasSessionCookie([{ name }])).toBe(expected);
   });
 });
