@@ -28,6 +28,19 @@ requirement.
   `<rulebook version>#<rule id>`. The unused `ruleId` column expects a UUID and
   stays empty.
 
+### Amendment, 2026-12-31: more than one rulebook
+
+- Each guide has its own rulebook and its own planner. A guide is named `va-id` or
+  `va-food`, and every Fact it writes carries that name, so one guide never
+  replaces another's steps.
+- Every planner hands its steps to one shared function that writes the Facts.
+- `RULEBOOKS` lists every rulebook. The weekly review reads them all, and fails
+  when any one is empty.
+- A step may carry a notice, which is shown before anything else in the step, and
+  survives saving.
+- When a person saves both guides, the Route Engine orders both sets of steps
+  together, by the rules it already had.
+
 ## Alternatives Considered
 
 ### Teach the graph "any one of"

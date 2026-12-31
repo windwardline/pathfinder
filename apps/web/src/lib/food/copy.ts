@@ -33,8 +33,17 @@ export const foodText = {
     'We do not ask for your name, your number, how much money you have, or your record. Your answers are used to work out your route and are not kept.',
   callFirst:
     'These steps come from published state rules. No office has confirmed them to us, and a worker may ask for something else.',
-  unlocks: 'Food each month, and time to work on the rest',
 };
+
+const UNLOCKS: Partial<Record<string, string>> = {
+  'ask-medicaid': 'Health coverage',
+  'medicaid-inside': 'Health coverage',
+  'ask-program': 'An answer about SNAP while you live there',
+  'three-months': 'A plan to keep food after three months',
+};
+
+/** What a step leads to when no other step waits on it. */
+export const foodUnlocks = (stepKey: string) => UNLOCKS[stepKey] ?? 'Food each month';
 
 export const foodPaperNames: Record<FoodPaper, string> = {
   'prison-form': 'Prison release form',
@@ -174,10 +183,22 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         why: 'The office cannot decide without it. If you miss it, call and ask for another. If you do not, they turn you down on the 30th day.',
         goTo: 'By phone, or at the office',
         todo: [
-          'Tell them if any of these is true: a health problem keeps you from working, you are pregnant, a child under 14 lives with you, you care for someone who is sick, you are in school at least half-time, you are in drug or alcohol treatment, you get or asked for unemployment, you are Native American, or you have had no home for six months or more. The three-month limit may not apply to you.',
+          'Tell them if anything on this list is true. Many adults get only three months of SNAP, and these can lift that limit.',
           ...(noAddress
             ? ['Ask for a “vault card” you can pick up. Cards come by mail, and the post office will not forward them.']
             : []),
+        ],
+        tell: [
+          'A health problem keeps you from working',
+          'You are pregnant',
+          'A child under 14 lives with you',
+          'You care for someone who is sick or disabled',
+          'You work 20 hours a week or more',
+          'You are in school at least half-time',
+          'You are in drug or alcohol treatment',
+          'You get unemployment, or asked for it',
+          'You are Native American',
+          'You have had no home for six months or more',
         ],
         bring: [
           ...(applicant?.identity ?? []).map(paper => foodPaperNames[paper]),

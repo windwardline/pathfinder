@@ -1,22 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { db, users, verificationTokens } from '@pathfinder/core';
-import { eq } from 'drizzle-orm';
 import { addDays } from '@pathfinder/core';
-import { toScannerSafeVerificationUrl } from '../../src/lib/magic-link';
 import { virginiaToday } from '../../src/lib/guide/answers';
-
-const ORIGIN = 'http://localhost:3000';
-const SECRET = process.env.AUTH_SECRET ?? 'pathfinder-local-e2e-auth-secret-32-characters';
-const emails = new Set<string>();
-
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(
-    violations.filter(violation => ['serious', 'critical'].includes(violation.impact ?? '')),
-    violations.map(violation => `${violation.id}: ${violation.help}`).join('\n')
-  ).toEqual([]);
-}
+import { ORIGIN, emailedLink, expectAccessible, removeEmailed, stepNames } from './guide-helpers';
 
 /** Born in Virginia, with a four-week-old prison form and a shelter agreement. */
 async function answerCaseOne(page: Page) {
@@ -32,39 +17,13 @@ async function answerCaseOne(page: Page) {
   await page.getByRole('button', { name: 'Show my route' }).click();
 }
 
-const stepNames = (page: Page) => page.locator('.guide-step h3');
-
-/** The link that Auth.js would mail, rewritten as production rewrites it. */
-async function emailedLink(email: string, destination: string) {
-  emails.add(email);
-  const token = crypto.randomUUID().replaceAll('-', '');
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token + SECRET));
-  await db.insert(verificationTokens).values({
-    identifier: email,
-    token: Buffer.from(digest).toString('hex'),
-    expires: new Date(Date.now() + 15 * 60_000),
-  });
-  return toScannerSafeVerificationUrl(
-    `${ORIGIN}/api/auth/callback/resend?${new URLSearchParams({
-      callbackUrl: ORIGIN + destination,
-      token,
-      email,
-    })}`
-  );
-}
-
-test.afterAll(async () => {
-  for (const email of emails) {
-    await db.delete(verificationTokens).where(eq(verificationTokens.identifier, email));
-    await db.delete(users).where(eq(users.email, email));
-  }
-});
+test.afterAll(removeEmailed);
 
 test('a signed-out visitor goes from the home page to an ordered route', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('See what to do first');
   await expectAccessible(page);
-  await page.getByRole('link', { name: 'Get your Virginia ID' }).click();
+  await page.getByRole('link', { name: 'Get your ID' }).click();
   await expect(page).toHaveURL(`${ORIGIN}/virginia-id`);
 
   await answerCaseOne(page);

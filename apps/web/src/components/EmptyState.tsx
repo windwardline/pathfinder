@@ -28,7 +28,8 @@ export function EmptyState({
   /** The guides that are open. */
   guides?: GuideId[];
 }) {
-  const guide = guides.includes('va-id');
+  const food = guides.includes('va-food');
+  const id = guides.includes('va-id');
   const [seeding, setSeeding] = useState(false);
   const [seedError, setSeedError] = useState<string | null>(null);
   const [scenarioId, setScenarioId] = useState<DemonstrationScenarioId>('SD-001');
@@ -55,17 +56,32 @@ export function EmptyState({
         {kind === 'no-facts' && (
           <>
             <h2 className="font-serif text-2xl">
-              {guide ? 'Start with your ID, or with what you know' : 'Your Route starts with a fact'}
+              {food
+                ? 'Start with food, or with what you know'
+                : id
+                  ? 'Start with your ID, or with what you know'
+                  : 'Your Route starts with a fact'}
             </h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
               Add what you know, such as a court date, a job offer, or a supervision schedule, and
               confirm it. Pathfinder shows what comes next, why it comes next, and what it unlocks.
             </p>
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              {guide && (
+              {food && (
+                <a
+                  href="/virginia-food"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+                >
+                  Get food in Virginia
+                </a>
+              )}
+              {id && (
                 <a
                   href="/virginia-id"
-                  className="inline-flex min-h-11 items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+                  className={cn(
+                    'inline-flex min-h-11 items-center rounded-lg px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90',
+                    food ? 'border border-hairline bg-surface' : 'bg-spruce text-paper'
+                  )}
                 >
                   Get your Virginia ID
                 </a>
@@ -74,7 +90,7 @@ export function EmptyState({
                 href="/facts"
                 className={cn(
                   'inline-flex min-h-11 items-center rounded-lg px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90',
-                  guide ? 'border border-hairline bg-surface' : 'bg-spruce text-paper'
+                  food || id ? 'border border-hairline bg-surface' : 'bg-spruce text-paper'
                 )}
               >
                 Add your first facts

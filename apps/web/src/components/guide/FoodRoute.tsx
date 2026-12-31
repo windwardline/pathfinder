@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { LEGAL_AID, SNAP_URL, foodText } from '@/lib/food/copy';
+import { LEGAL_AID, SNAP_URL, foodText, foodUnlocks } from '@/lib/food/copy';
 import type { FoodResult } from '@/lib/food/result';
 import { Contact, GuideSteps } from './GuideRoute';
 
@@ -29,7 +29,7 @@ export function FoodRoute({ result, children }: { result: FoodResult; children?:
   return (
     <>
       <p className="mb-4 text-sm leading-relaxed">{foodText.callFirst}</p>
-      <GuideSteps steps={result.steps} finish={foodText.unlocks} />
+      <GuideSteps steps={result.steps} finish={foodUnlocks} />
       {children}
     </>
   );

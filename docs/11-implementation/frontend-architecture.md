@@ -284,11 +284,11 @@ Component names should remain implementation-specific while user-facing labels u
   scenario ordered by the Route Engine, and never mentions the guide
 - `robots.txt`, `sitemap.xml` and the link preview picture come from
   `src/app/robots.ts`, `sitemap.ts` and `opengraph-image.tsx`; the sitemap lists
-  the guide only while it is open
-- `/virginia-id` is a server-rendered form that works without JavaScript, keeps
-  answers out of the address bar, and prints
-- `/virginia-id/save` confirms the Route before it is stored
-- GuideDetails shows one step's why, place, papers, cost, and source
+  a guide only while it is open
+- `/virginia-id` and `/virginia-food` are server-rendered forms that work without
+  JavaScript, keep answers out of the address bar, and print
+- `/virginia-id/save` and `/virginia-food/save` confirm the Route before it is stored
+- GuideDetails shows one step's notice, why, place, papers, cost, and source
 
 ## API Integration
 

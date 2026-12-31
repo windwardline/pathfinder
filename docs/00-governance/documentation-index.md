@@ -86,6 +86,7 @@ When documents conflict, the higher-authority source governs.
 | PD-001-release-1-2-conformance.md | Release 1.2 closes conformance and pilot-readiness gaps |
 | PD-002-route-dead-end-corrections.md | Corrects blocked steps, hidden Obligations, deadline dates, and permanent completion |
 | PD-003-virginia-id-guide.md | Opens the Virginia ID guide to anyone, with optional saving |
+| PD-004-virginia-food-guide.md | Adds a Virginia SNAP guide, its notice, and a second saved guide Route |
 
 ## 06 — Development
 

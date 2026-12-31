@@ -60,7 +60,7 @@ test('AT-001, AT-002, and AT-008: seeded Route completes and explains a meaningf
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Start with your ID, or with what you know' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start with food, or with what you know' })).toBeVisible();
 
   await loadDemonstration(page);
 

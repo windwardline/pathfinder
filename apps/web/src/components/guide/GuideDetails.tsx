@@ -40,30 +40,26 @@ export function GuideDetails({
       )}
       {guide.todo && guide.todo.length > 0 && (
         <Row term="Do">
-          {guide.todo.map(item => (
-            <p key={item}>{item}</p>
-          ))}
+          <Lines items={guide.todo} />
+        </Row>
+      )}
+      {guide.tell && guide.tell.length > 0 && (
+        <Row term="Say if true">
+          <Bullets items={guide.tell} />
         </Row>
       )}
       {guide.bring.length > 0 && (
         <Row term={gathers ? 'What counts' : 'Bring'}>
-          <ul className="list-disc space-y-0.5 pl-4">
-            {guide.bring.map(item => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          <Bullets items={guide.bring} />
         </Row>
       )}
       {guide.cost && <Row term="Cost">{guide.cost}</Row>}
       {guide.notes.length > 0 && (
         <Row term="Know this">
-          {guide.notes.map(note => (
-            <p key={note}>
-              <WithPhones text={note} />
-            </p>
-          ))}
+          <Lines items={guide.notes} />
         </Row>
       )}
+      {guide.alsoUnlocks && <Row term="Helps later">{guide.alsoUnlocks}</Row>}
       <Row term="Source">
         <a
           href={guide.source.url}
@@ -77,6 +73,28 @@ export function GuideDetails({
       </Row>
       </dl>
     </>
+  );
+}
+
+function Lines({ items }: { items: string[] }) {
+  return (
+    <div className="space-y-1.5">
+      {items.map(item => (
+        <p key={item}>
+          <WithPhones text={item} />
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="list-disc space-y-0.5 pl-4">
+      {items.map(item => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
   );
 }
 

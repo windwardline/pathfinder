@@ -41,5 +41,8 @@ describe('what other sites and apps see', () => {
     expect(sitemap().map(page => page.url)).toEqual([`${ORIGIN}/`, `${ORIGIN}/privacy`]);
     vi.stubEnv('ID_GUIDE', 'on');
     expect(sitemap().map(page => page.url)).toContain(`${ORIGIN}/virginia-id`);
+    expect(sitemap().map(page => page.url)).not.toContain(`${ORIGIN}/virginia-food`);
+    vi.stubEnv('FOOD_GUIDE', 'on');
+    expect(sitemap().map(page => page.url)).toContain(`${ORIGIN}/virginia-food`);
   });
 });

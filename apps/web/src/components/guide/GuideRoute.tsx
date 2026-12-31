@@ -65,7 +65,7 @@ export function GuideRoute({ result, children }: { result: GuideResult; children
         <p>{guideText.callFirst}</p>
         <Contact phone={PHONE.dmv} />
       </div>
-      <GuideSteps steps={result.steps} finish={guideText.stateIdUnlocks} />
+      <GuideSteps steps={result.steps} finish={() => guideText.stateIdUnlocks} />
       {children}
     </>
   );
@@ -77,13 +77,13 @@ export function GuideSteps({
   finish,
 }: {
   steps: GuideStep[];
-  /** What a step that nothing waits on leads to. */
-  finish: string;
+  /** What a step leads to when nothing else in the route waits on it. */
+  finish: (stepKey: string) => string;
 }) {
   return (
     <ol className="space-y-3">
       {steps.map((step, index) => {
-        const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : finish;
+        const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : finish(step.guide.stepKey);
         return (
           <li
             key={step.guide.stepKey}
@@ -115,11 +115,6 @@ export function GuideSteps({
               <span className="font-medium text-ink-soft">Unlocks: </span>
               {unlocks}
             </p>
-            {step.guide.alsoUnlocks && (
-              <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                {step.guide.alsoUnlocks}
-              </p>
-            )}
           </li>
         );
       })}

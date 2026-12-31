@@ -115,6 +115,32 @@ describe('what the food guide tells people', () => {
     expect(step(caseOne, 'interview').todo?.join()).not.toContain('vault card');
   });
 
+  it('says what each step unlocks, and never that Medicaid unlocks food', () => {
+    const html = renderToStaticMarkup(
+      createElement(FoodRoute, { result: foodResultFor(caseOne, TODAY) })
+    );
+    const unlocks = Object.fromEntries(
+      html
+        .split('<h3')
+        .slice(1)
+        .map(part => part.replace(/^[^>]*>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '))
+        .map(words => [words.split(' Why ')[0], words.split('Unlocks: ')[1]])
+    );
+    const of = (title: string) =>
+      Object.entries(unlocks).find(([step]) => step.endsWith(title) || step.includes(`. ${title}`))![1].trim();
+    expect(of('Apply for SNAP today')).toBe('Do your interview');
+    expect(of('Ask for Medicaid')).toBe('Health coverage');
+    expect(of('Plan for the three-month limit')).toBe('A plan to keep food after three months');
+    expect(html).toContain('Helps later');
+  });
+
+  it('lists what to tell the interviewer one item at a time', () => {
+    const { tell } = step(caseOne, 'interview');
+    expect(tell).toContain('You are pregnant');
+    expect(tell!.length).toBeGreaterThan(8);
+    for (const item of tell!) expect(item.split(' ').length, item).toBeLessThan(14);
+  });
+
   it('sends someone still inside back here on the day they get out', () => {
     const [only, ...rest] = steps({ citizen: 'yes', staying: 'inside' });
     expect(rest).toEqual([]);

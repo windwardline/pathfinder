@@ -18,7 +18,7 @@ EXPECTED_COUNTS = {
     "docs/02-architecture": 6,
     "docs/03-research": 6,
     "docs/04-risk": 3,
-    "docs/05-decisions": 10,
+    "docs/05-decisions": 11,
     "docs/06-development": 6,
     "docs/07-api": 5,
     "docs/08-data": 4,

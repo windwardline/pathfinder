@@ -23,6 +23,8 @@ export interface GuideRecord extends GuideMarker {
   notes: string[];
   /** What to do or say there, in order. */
   todo?: string[];
+  /** What is worth telling the worker, if it is true. */
+  tell?: string[];
   /** Where to find the office. */
   link?: { label: string; url: string };
   /** Read before acting on the step, so it is shown first. */

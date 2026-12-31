@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { GuideAnswers } from '@pathfinder/core';
+import type { GuideAnswers, GuideId } from '@pathfinder/core';
 import { exampleRoute } from '@/lib/example-route';
 import { virginiaToday } from '@/lib/guide/answers';
 import { resultFor } from '@/lib/guide/result';
@@ -11,8 +11,11 @@ const EXAMPLE: GuideAnswers = { papers: ['probation-form', 'ssn-known'], born: '
 const LIGHT_BUTTON =
   'mt-5 inline-flex min-h-11 items-center rounded-lg bg-paper px-5 py-2.5 text-sm font-medium text-spruce hover:opacity-90';
 
-/** What a signed-out visitor sees first. While the ID guide is hidden, nothing here mentions it. */
-export function PublicHome({ guide }: { guide: boolean }) {
+const DARK_BUTTON =
+  'inline-flex min-h-11 items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper hover:opacity-90';
+
+/** What a signed-out visitor sees first. Nothing here mentions a guide that is hidden. */
+export function PublicHome({ guides }: { guides: GuideId[] }) {
   return (
     <PublicFrame>
       <h1 className="max-w-2xl font-serif text-[1.75rem] leading-tight sm:text-[2.6rem]">
@@ -22,29 +25,63 @@ export function PublicHome({ guide }: { guide: boolean }) {
         Pathfinder builds your reentry route by showing what comes next, why it comes next, and what
         it unlocks.
       </p>
-      {guide ? <GuideFirst /> : <RouteFirst />}
+      {guides.length > 0 ? <GuideFirst guides={guides} /> : <RouteFirst />}
     </PublicFrame>
   );
 }
 
-function GuideFirst() {
-  const example = resultFor(EXAMPLE, virginiaToday());
+function GuideFirst({ guides }: { guides: GuideId[] }) {
+  const food = guides.includes('va-food');
+  const id = guides.includes('va-id');
+  const example = id ? resultFor(EXAMPLE, virginiaToday()) : null;
   return (
     <>
-      <Panel id="id-guide" title="Start with your ID">
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-paper/85">
-          Jobs, bank accounts, and housing ask for one. Answer up to six questions and get the steps in
-          order, with what to bring and what each one costs. It is free, and you do not need an
-          account.
-        </p>
-        <Link href="/virginia-id" className={LIGHT_BUTTON}>
-          Get your Virginia ID
-        </Link>
-      </Panel>
+      {food && (
+        <Panel id="food-guide" title="Get food">
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-paper/85">
+            You can apply for SNAP, or food stamps, the day you get home, with no ID. Answer up to six
+            questions and get the steps in order. It is free, and you do not need an account.
+          </p>
+          <Link href="/virginia-food" className={LIGHT_BUTTON}>
+            Get food in Virginia
+          </Link>
+        </Panel>
+      )}
 
-      {example.kind === 'route' && (
+      {food && id && (
+        <section
+          aria-labelledby="id-guide"
+          className="mt-3 rounded-2xl border border-hairline bg-surface px-5 py-6 sm:px-8"
+        >
+          <h2 id="id-guide" className="font-serif text-2xl">
+            Get your Virginia ID
+          </h2>
+          <p className="mb-5 mt-2 max-w-lg text-sm leading-relaxed text-ink-soft">
+            Jobs, bank accounts, and housing ask for one. See which papers to get first, what to
+            bring, and what each step costs.
+          </p>
+          <Link href="/virginia-id" className={DARK_BUTTON}>
+            Get your ID
+          </Link>
+        </section>
+      )}
+
+      {id && !food && (
+        <Panel id="id-guide" title="Start with your ID">
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-paper/85">
+            Jobs, bank accounts, and housing ask for one. Answer up to six questions and get the steps in
+            order, with what to bring and what each one costs. It is free, and you do not need an
+            account.
+          </p>
+          <Link href="/virginia-id" className={LIGHT_BUTTON}>
+            Get your Virginia ID
+          </Link>
+        </Panel>
+      )}
+
+      {example?.kind === 'route' && (
         <Example
-          title="One person’s route"
+          title={food ? 'One person’s route to an ID' : 'One person’s route'}
           about="They were born in Virginia, know their Social Security number, and have a form from their probation officer."
           steps={example.steps.map(step => ({
             id: step.guide.stepKey,
