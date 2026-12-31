@@ -21,6 +21,10 @@ export interface GuideRecord extends GuideMarker {
   goTo?: string;
   cost?: string;
   notes: string[];
+  /** What to do or say there, in order. */
+  todo?: string[];
+  /** Where to find the office. */
+  link?: { label: string; url: string };
   /** Read before acting on the step, so it is shown first. */
   notice?: string;
   /** What the step opens beyond this route. */

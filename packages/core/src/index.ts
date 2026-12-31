@@ -16,6 +16,8 @@ export * from './routing/RouteDiff';
 export * from './rules/types';
 export * from './rules/dates';
 export * from './rules/virginia-id';
+export * from './rules/virginia-food';
+export * from './rules/food-planner';
 export * from './rules/rulebooks';
 export * from './rules/review';
 export * from './rules/planner';

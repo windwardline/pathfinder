@@ -14,6 +14,8 @@ export interface StepText {
   goTo?: string;
   cost?: string;
   notes: string[];
+  todo?: string[];
+  link?: { label: string; url: string };
   notice?: string;
   alsoUnlocks?: string;
 }
