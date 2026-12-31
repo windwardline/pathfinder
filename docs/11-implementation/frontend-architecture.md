@@ -73,6 +73,12 @@ Today is the focused presentation of the current Route.
 - Today does not imply the Route contains a fixed number of Actions.
 - Today must not reorder the Route locally.
 - Today reflects the latest published Route Version.
+- Confirmed active Obligations appear through the next seven local days. They
+  come from current Facts, because an Obligation that changes no step publishes
+  no Route Version. The Route surface lists every one that has not passed.
+- Completing an Action offers Undo. A completed Action can also be reopened from
+  the Route through `POST /api/actions/reopen`.
+- Deadlines and Obligations are shown in the reader's time zone.
 - The Focus Action shown must match the Route API.
 
 ## Route View

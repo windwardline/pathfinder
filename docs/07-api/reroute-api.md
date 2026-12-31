@@ -38,6 +38,7 @@ Supported trigger types:
 - `FACT_SUPERSEDED`
 - `FACT_EXPIRED`
 - `ACTION_COMPLETED`
+- `ACTION_REOPENED`
 - `ACTION_FAILED`
 - `DEADLINE_CHANGED`
 - `CONSTRAINT_CHANGED`
@@ -137,10 +138,12 @@ A Route Difference includes:
 - `newly_blocked_actions`
 - `newly_available_actions`
 - `completed_actions`
+- `reopened_actions`
 - `removed_actions`
 - `deadline_changes`
 - `obligation_changes`
 - `constraint_changes`
+- `blocker_changes`
 - `is_meaningful`
 
 Action references use `action_id`, `title`, and deterministic `reason_codes`.
@@ -160,6 +163,12 @@ Includes:
 Includes `action_id`, `title`, and `reason_codes`. Blocker and Requirement
 identifiers remain inside the governed routing model; the user-facing Route
 provides their plain-language effect without exposing graph topology.
+
+### Blocker Change
+
+An Action that stays blocked but now waits on something else. Includes
+`action_id`, `title`, `reason_codes`, `previous_blockers`, and `new_blockers` as
+plain-language titles.
 
 ### Newly Available Action
 

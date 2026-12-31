@@ -15,10 +15,12 @@ describe('Reroute v1 contract', () => {
       newlyAvailable: [{ actionId: 'b', title: 'Second', reasonCodes: ['HARD_PREREQUISITE'] }],
       newlyBlocked: [],
       completed: [{ actionId: 'a', title: 'First', reasonCodes: ['ALREADY_COMPLETED'] }],
+      reopened: [{ actionId: 'c', title: 'Third', reasonCodes: ['STABLE_TIE_BREAK'] }],
       moved: [{ actionId: 'b', title: 'Second', reasonCodes: ['HARD_PREREQUISITE'], fromRank: 2, toRank: 1 }],
       deadlineChanges: [{ actionId: 'b', title: 'Second', reasonCodes: ['CRITICAL_DEADLINE'], previousDeadline: '2026-07-20T12:00:00.000Z', newDeadline: '2026-07-18T12:00:00.000Z' }],
       obligationChanges: [{ actionId: 'b', title: 'Second', reasonCodes: ['MANDATORY_OBLIGATION'], wasMandatory: false, isMandatory: true }],
       constraintChanges: [{ actionId: 'b', title: 'Second', reasonCodes: ['BLOCKED_BY_CONSTRAINT'], addedConstraintIds: ['c-1'], removedConstraintIds: [] }],
+      blockerChanges: [{ actionId: 'd', title: 'Fourth', reasonCodes: ['BLOCKED_BY_DEPENDENCY'], previousBlockedBy: ['A state ID'], newBlockedBy: ['Get your state ID'] }],
       isMeaningful: true,
     };
 
@@ -29,6 +31,18 @@ describe('Reroute v1 contract', () => {
       title: 'Second',
       reason_codes: ['HARD_PREREQUISITE'],
     });
+    expect(serialized?.reopened_actions).toEqual([
+      { action_id: 'c', title: 'Third', reason_codes: ['STABLE_TIE_BREAK'] },
+    ]);
+    expect(serialized?.blocker_changes).toEqual([
+      {
+        action_id: 'd',
+        title: 'Fourth',
+        reason_codes: ['BLOCKED_BY_DEPENDENCY'],
+        previous_blockers: ['A state ID'],
+        new_blockers: ['Get your state ID'],
+      },
+    ]);
     expect(serialized?.moved_actions[0]).toEqual({
       action_id: 'b',
       title: 'Second',

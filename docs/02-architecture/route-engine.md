@@ -410,8 +410,10 @@ Examples:
 
 ### Deadline
 
-> This comes next because the confirmed deadline is \[date\], and
-> delaying it could block \[Goal or Action\].
+> This comes next because it protects a confirmed deadline.
+
+The engine does not know the reader's time zone, so the sentence names no date.
+The Route Step carries the exact deadline and the view shows it in local time.
 
 ### Unlock value
 
@@ -435,6 +437,7 @@ A Reroute occurs when a routing-relevant confirmed state changes.
 -   Confirmed Fact added
 -   Confirmed Fact superseded
 -   Action completed
+-   Action reopened
 -   Action failed
 -   Deadline changed
 -   Constraint changed
@@ -475,7 +478,9 @@ The engine compares two immutable Route Versions.
 -   `newly_available_actions`
 -   `removed_actions`
 -   `completed_actions`
+-   `reopened_actions`
 -   `deadline_changes`
+-   `blocker_changes`
 -   `trigger_reference`
 
 ### Reroute explanation

@@ -572,4 +572,65 @@ describe('computeRouteDifference', () => {
       }),
     ]);
   });
+
+  it('reports a reopened Action even when no rank or Focus Action changed', () => {
+    const before = buildRoute([
+      actionFact('f-a', 'Attend orientation'),
+      actionFact('f-b', 'Bring the letter', 'COMPLETED'),
+    ]);
+    const after = buildRoute([
+      actionFact('f-a', 'Attend orientation'),
+      actionFact('f-b', 'Bring the letter'),
+    ]);
+
+    const diff = computeRouteDifference(before, after);
+    expect(diff.focusActionChanged).toBe(false);
+    expect(diff.moved).toEqual([]);
+    expect(diff.reopened.map(step => step.actionId)).toEqual(['f-b']);
+    expect(diff.isMeaningful).toBe(true);
+  });
+
+  it('reports a blocked Action that is now waiting on something else', () => {
+    const actions = [actionFact('f-job', 'Start the job'), actionFact('f-id', 'Get your state ID')];
+    const requirement = {
+      description: 'A state ID',
+      status: 'UNSATISFIED',
+      hardness: 'HARD',
+      targetActionId: 'f-job',
+    };
+    const before = buildRoute([...actions, domainFact('f-req', 'REQUIREMENT', requirement)]);
+    const after = buildRoute([
+      ...actions,
+      domainFact('f-req', 'REQUIREMENT', { ...requirement, resolutionActionId: 'f-id' }),
+    ]);
+
+    const diff = computeRouteDifference(before, after);
+    expect(diff.blockerChanges).toEqual([
+      expect.objectContaining({
+        actionId: 'f-job',
+        previousBlockedBy: ['A state ID'],
+        newBlockedBy: ['Get your state ID'],
+      }),
+    ]);
+    expect(diff.isMeaningful).toBe(true);
+    expect(computeRouteDifference(after, after).blockerChanges).toEqual([]);
+  });
+
+  it('never states a deadline date, because the engine does not know the reader\'s time zone', () => {
+    // 11:59 PM on December 30 in New York is already December 31 in UTC.
+    const route = buildRoute([
+      actionFact('f-form', 'Submit the form'),
+      domainFact('f-deadline', 'DEADLINE', {
+        title: 'Form deadline',
+        dueAt: '2026-12-31T04:59:00.000Z',
+        severity: 'CRITICAL',
+        targetActionId: 'f-form',
+      }),
+    ]);
+
+    expect(route.steps[0].explanation).toBe(
+      'This comes next because it protects a confirmed deadline.'
+    );
+    expect(route.steps[0].deadline).toBe('2026-12-31T04:59:00.000Z');
+  });
 });

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   auditEvents,
   accountDeletionReceipts,
@@ -28,8 +28,9 @@ vi.mock('@/auth', () => ({
 }));
 
 import { POST as seedDemo } from '../src/app/api/demo/seed/route';
-import { POST as mutateFact } from '../src/app/api/facts/route';
+import { GET as getFacts, POST as mutateFact } from '../src/app/api/facts/route';
 import { POST as completeAction } from '../src/app/api/actions/complete/route';
+import { POST as reopenAction } from '../src/app/api/actions/reopen/route';
 import { GET as getRoute } from '../src/app/api/route/route';
 import { GET as getHistory } from '../src/app/api/history/route';
 import { consumeVerificationToken } from '../src/lib/verification-token';
@@ -41,6 +42,7 @@ import { POST as createV1Provenance } from '../src/app/v1/provenance/route';
 import { POST as validateV1Provenance } from '../src/app/v1/provenance/[provenanceId]/validate/route';
 import { POST as supersedeV1Fact } from '../src/app/v1/facts/[factId]/supersede/route';
 import { GET as getV1CurrentRoute } from '../src/app/v1/routes/current/route';
+import { POST as confirmV1Fact } from '../src/app/v1/facts/[factId]/confirm/route';
 import { POST as createV1Fact } from '../src/app/v1/facts/route';
 import { POST as extractCandidateFacts } from '../src/app/api/ai/extract/route';
 import { AIGateway } from '../src/services/ai/Gateway';
@@ -724,5 +726,287 @@ integration('API lifecycle and history integration', () => {
     expect(deletionLedger).toHaveLength(1);
     expect(JSON.stringify(deletionLedger)).not.toContain(deletionUserId);
     authenticatedUserId = USER_ID;
+  });
+});
+
+integration('Route dead ends, Obligations, and reopening', () => {
+  const OTHER_USER_ID = 'integration-other-user';
+
+  async function propose(payload: unknown) {
+    const response = await mutateFact(
+      jsonRequest('/api/facts', {
+        action: 'propose',
+        payload,
+        provenance: { source: 'user_input' },
+        idempotencyKey: crypto.randomUUID(),
+      })
+    );
+    expect(response.status).toBe(200);
+    return (await response.json()).fact.id as string;
+  }
+  const confirm = (factId: string, resolutionActionId?: string) =>
+    mutateFact(
+      jsonRequest('/api/facts', {
+        action: 'confirm',
+        factId,
+        ...(resolutionActionId ? { resolutionActionId } : {}),
+        idempotencyKey: crypto.randomUUID(),
+      })
+    );
+  async function confirmed(payload: unknown, resolutionActionId?: string) {
+    const factId = await propose(payload);
+    expect((await confirm(factId, resolutionActionId)).status).toBe(200);
+    return factId;
+  }
+  const action = (title: string) => ({
+    key: 'ACTION',
+    value: { title, description: '', status: 'OPEN' },
+  });
+  const requirement = (targetActionId: string) => ({
+    key: 'REQUIREMENT',
+    value: { description: 'A state ID', status: 'UNSATISFIED', hardness: 'HARD', targetActionId },
+  });
+  const complete = (actionId: string, idempotencyKey: string = crypto.randomUUID()) =>
+    completeAction(jsonRequest('/api/actions/complete', { actionId, idempotencyKey }));
+  const reopen = (actionId: string, idempotencyKey: string = crypto.randomUUID()) =>
+    reopenAction(jsonRequest('/api/actions/reopen', { actionId, idempotencyKey }));
+  const currentRoute = async () => (await (await getRoute()).json());
+  const stepFor = async (actionId: string) =>
+    (await currentRoute()).route.steps.find(
+      (step: { actionId: string }) => step.actionId === actionId
+    );
+
+  beforeEach(async () => {
+    authenticatedUserId = `dead-ends-${crypto.randomUUID()}`;
+    await db.insert(users).values({
+      id: authenticatedUserId,
+      email: `${authenticatedUserId}@example.invalid`,
+    });
+  });
+
+  afterAll(() => {
+    authenticatedUserId = USER_ID;
+  });
+
+  it('unblocks an Action when the Action linked to its extracted Requirement is completed', async () => {
+    const job = await confirmed(action('Start the job'));
+    const stateId = await confirmed(action('Get your state ID'));
+    await confirmed(requirement(job), stateId);
+    expect((await stepFor(job)).status).toBe('BLOCKED');
+
+    const completion = await complete(stateId);
+    expect(
+      (await completion.json()).reroute.difference.newlyAvailable.map(
+        (step: { actionId: string }) => step.actionId
+      )
+    ).toEqual([job]);
+    expect((await stepFor(job)).status).toBe('FOCUS');
+  });
+
+  it('accepts an already completed Action as what resolves a Requirement', async () => {
+    const job = await confirmed(action('Start the job'));
+    const stateId = await confirmed(action('Get your state ID'));
+    expect((await complete(stateId)).status).toBe(200);
+    await confirmed(requirement(job), stateId);
+    expect((await stepFor(job)).status).toBe('FOCUS');
+  });
+
+  it('publishes a correction that links the resolving Action to an already blocked one', async () => {
+    const job = await confirmed(action('Start the job'));
+    const stateId = await confirmed(action('Get your state ID'));
+    const factId = await confirmed(requirement(job));
+    expect((await stepFor(job)).blockedBy).toEqual(['A state ID']);
+
+    const correction = await mutateFact(
+      jsonRequest('/api/facts', {
+        action: 'supersede',
+        factId,
+        replacementPayload: {
+          key: 'REQUIREMENT',
+          value: { ...requirement(job).value, resolutionActionId: stateId },
+        },
+        provenance: { source: 'user_correction' },
+        reasonCode: 'USER_CORRECTION',
+        idempotencyKey: crypto.randomUUID(),
+      })
+    );
+    expect((await confirm((await correction.json()).fact.id)).status).toBe(200);
+    expect((await stepFor(job)).blockedBy).toEqual(['Get your state ID']);
+  });
+
+  const correct = async (factId: string, replacementPayload: unknown) => {
+    const response = await mutateFact(
+      jsonRequest('/api/facts', {
+        action: 'supersede',
+        factId,
+        replacementPayload,
+        provenance: { source: 'user_correction' },
+        reasonCode: 'USER_CORRECTION',
+        idempotencyKey: crypto.randomUUID(),
+      })
+    );
+    expect(response.status).toBe(200);
+    return (await response.json()).fact.id as string;
+  };
+  const listedFact = async (factId: string) =>
+    (await (await getFacts(new Request('http://localhost/api/facts'))).json()).facts.find(
+      (fact: { id: string }) => fact.id === factId
+    );
+
+  it('keeps every link to an Action through repeated corrections', async () => {
+    const job = await confirmed(action('Start the job'));
+    const first = await confirmed(action('Get your state ID'));
+    const factId = await confirmed(requirement(job), first);
+
+    const second = await correct(first, action('Get a state ID'));
+    expect((await confirm(second)).status).toBe(200);
+    const third = await correct(second, action('Get your state ID card'));
+    expect((await confirm(third)).status).toBe(200);
+    expect((await stepFor(job)).blockedBy).toEqual(['Get your state ID card']);
+    expect((await listedFact(factId)).payload.value.resolutionActionId).toBe(third);
+
+    const correctedJob = await correct(job, action('Start the warehouse job'));
+    expect((await confirm(correctedJob)).status).toBe(200);
+    expect((await stepFor(correctedJob)).blockedBy).toEqual(['Get your state ID card']);
+
+    const [stored] = await db.select().from(facts).where(eq(facts.id, factId));
+    expect(JSON.parse(stored.factText).value).toMatchObject({
+      targetActionId: job,
+      resolutionActionId: first,
+    });
+
+    const completion = await completeAction(
+      jsonRequest('/api/actions/complete', {
+        actionId: third,
+        idempotencyKey: crypto.randomUUID(),
+      })
+    );
+    expect(completion.status).toBe(200);
+    expect((await stepFor(correctedJob)).status).toBe('FOCUS');
+  });
+
+  it('confirms a waiting Fact whose Action was corrected in the meantime', async () => {
+    const job = await confirmed(action('Start the job'));
+    const waiting = await propose(requirement(job));
+    const correctedJob = await correct(job, action('Start the warehouse job'));
+    expect((await confirm(correctedJob)).status).toBe(200);
+
+    expect((await confirm(waiting, correctedJob)).status).toBe(422);
+    expect((await confirm(waiting)).status).toBe(200);
+    expect((await stepFor(correctedJob)).blockedBy).toEqual(['A state ID']);
+  });
+
+  it('links a resolving Action through the v1 confirmation contract', async () => {
+    const job = await confirmed(action('Start the job'));
+    const stateId = await confirmed(action('Get your state ID'));
+    const factId = await propose(requirement(job));
+    const response = await confirmV1Fact(
+      jsonRequest(`/v1/facts/${factId}/confirm`, {
+        resolution_action_id: stateId,
+        idempotency_key: crypto.randomUUID(),
+      }),
+      { params: Promise.resolve({ factId }) }
+    );
+    expect(response.status).toBe(200);
+    expect((await response.json()).fact.value.resolutionActionId).toBe(stateId);
+  });
+
+  it('refuses a resolving Action that is missing, Proposed, or owned by someone else', async () => {
+    const job = await confirmed(action('Start the job'));
+    const factId = await propose(requirement(job));
+    const proposedAction = await propose(action('Get your state ID'));
+
+    const owner = authenticatedUserId;
+    await db
+      .insert(users)
+      .values({ id: OTHER_USER_ID, email: 'integration-other@example.invalid' })
+      .onConflictDoNothing();
+    authenticatedUserId = OTHER_USER_ID;
+    const foreignAction = await confirmed(action('Someone else\'s Action'));
+    authenticatedUserId = owner;
+
+    for (const resolver of [crypto.randomUUID(), proposedAction, foreignAction, job]) {
+      const response = await confirm(factId, resolver);
+      expect(response.status).toBe(422);
+      expect((await response.json()).error_code).toBe('INVALID_RESOLUTION_ACTION');
+    }
+    const [row] = await db.select().from(facts).where(eq(facts.id, factId));
+    expect(row.status).toBe('PROPOSED');
+  });
+
+  it('refuses a resolving Action on a Fact that cannot be resolved by one', async () => {
+    const stateId = await confirmed(action('Get your state ID'));
+    const other = await propose(action('Start the job'));
+    const response = await confirm(other, stateId);
+    expect(response.status).toBe(422);
+    expect((await response.json()).error_code).toBe('INVALID_RESOLUTION_ACTION');
+  });
+
+  it('returns Confirmed active Obligations with the Route, soonest first', async () => {
+    const obligation = (title: string, startAt: string, status = 'ACTIVE') => ({
+      key: 'OBLIGATION',
+      value: { title, status, startAt },
+    });
+    await confirmed(obligation('Drug screening', '2027-02-03T15:00:00.000Z'));
+    const checkIn = await confirmed(obligation('Supervision check-in', '2027-02-01T15:00:00.000Z'));
+    await confirmed(obligation('Cancelled class', '2027-02-02T15:00:00.000Z', 'CANCELLED'));
+    await propose(obligation('Unreviewed appointment', '2027-02-01T12:00:00.000Z'));
+
+    const body = await currentRoute();
+    expect(body.obligations.map((item: { title: string }) => item.title)).toEqual([
+      'Supervision check-in',
+      'Drug screening',
+    ]);
+    expect(body.obligations[0]).toEqual({
+      id: checkIn,
+      title: 'Supervision check-in',
+      startAt: '2027-02-01T15:00:00.000Z',
+      endAt: null,
+    });
+  });
+
+  it('reopens a completed Action, blocks what depended on it, and records the Reroute', async () => {
+    const job = await confirmed(action('Start the job'));
+    const stateId = await confirmed(action('Get your state ID'));
+    await confirmed(requirement(job), stateId);
+    expect((await complete(stateId)).status).toBe(200);
+
+    const response = await reopen(stateId);
+    expect(response.status).toBe(200);
+    const { reroute } = await response.json();
+    expect(reroute.reason).toBe('ACTION_REOPENED');
+    expect(reroute.difference.reopened.map((s: { actionId: string }) => s.actionId)).toEqual([stateId]);
+    expect(reroute.difference.newlyBlocked.map((s: { actionId: string }) => s.actionId)).toEqual([job]);
+
+    expect((await stepFor(stateId)).status).toBe('FOCUS');
+    expect((await stepFor(job)).status).toBe('BLOCKED');
+    const { history } = await (await getHistory()).json();
+    expect(history[0].triggerReason).toBe('ACTION_REOPENED');
+    // Completion stays on the record; reopening adds to it.
+    const events = await db.select().from(factEvents).where(eq(factEvents.factId, stateId));
+    expect(events.map(event => event.eventType)).toEqual(
+      expect.arrayContaining(['ACTION_COMPLETE', 'ACTION_REOPEN'])
+    );
+  });
+
+  it('publishes a reopened Action that lands on its old rank', async () => {
+    await confirmed(action('Attend orientation'));
+    const letter = await confirmed(action('Bring the letter'));
+    expect((await complete(letter)).status).toBe(200);
+    expect((await reopen(letter)).status).toBe(200);
+    expect((await stepFor(letter)).status).toBe('UPCOMING');
+  });
+
+  it('replays a repeated reopen and refuses an Action that is not completed', async () => {
+    const letter = await confirmed(action('Bring the letter'));
+    expect((await reopen(letter)).status).toBe(409);
+    expect((await complete(letter)).status).toBe(200);
+    const key = crypto.randomUUID();
+    expect((await reopen(letter, key)).status).toBe(200);
+    expect((await (await reopen(letter, key)).json()).idempotent_replay).toBe(true);
+
+    expect((await complete(letter)).status).toBe(200);
+    authenticatedUserId = USER_ID;
+    expect((await reopen(letter)).status).toBe(404);
   });
 });

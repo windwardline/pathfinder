@@ -1,10 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { api, RerouteRecord } from '@/lib/client-api';
+import { obligationsAhead } from '@/lib/obligations';
 import { useRouteData } from '@/lib/use-route-data';
 import { RouteStepList } from './RouteStepList';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
+import { ObligationList } from './ObligationList';
+import { RerouteSummary } from './RerouteSummary';
 import { StatusBadge } from './StatusBadge';
 
 /**
@@ -14,6 +19,23 @@ import { StatusBadge } from './StatusBadge';
  */
 export function RoutePageView() {
   const { data, loading, error, refresh } = useRouteData();
+  const [reopening, setReopening] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reroute, setReroute] = useState<RerouteRecord | null>(null);
+
+  const reopen = async (actionId: string) => {
+    setReopening(actionId);
+    setActionError(null);
+    try {
+      const result = await api.reopenAction(actionId);
+      await refresh();
+      if (result.reroute) setReroute(result.reroute);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'The Action could not be reopened.');
+    } finally {
+      setReopening(null);
+    }
+  };
 
   if (loading) {
     return (
@@ -54,14 +76,24 @@ export function RoutePageView() {
         </p>
       )}
 
+      {actionError && (
+        <p role="alert" className="mb-6 rounded-lg bg-brick-soft px-4 py-3 text-sm text-brick">
+          {actionError}
+        </p>
+      )}
+
+      <ObligationList obligations={obligationsAhead(data.obligations, new Date())} />
+
       {route.status === 'EMPTY' ? (
         <EmptyState
           kind={proposedCount > 0 ? 'no-confirmed-facts' : 'no-facts'}
           onSeeded={refresh}
         />
       ) : (
-        <RouteStepList steps={route.steps} />
+        <RouteStepList steps={route.steps} reopening={reopening} onReopen={reopen} />
       )}
+
+      {reroute && <RerouteSummary reroute={reroute} onClose={() => setReroute(null)} />}
     </div>
   );
 }

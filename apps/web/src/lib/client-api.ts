@@ -32,8 +32,16 @@ export interface Route {
   steps: RouteStep[];
 }
 
+export interface RouteObligation {
+  id: string;
+  title: string;
+  startAt: string;
+  endAt: string | null;
+}
+
 export interface RouteResponse {
   route: Route;
+  obligations: RouteObligation[];
   proposedCount: number;
   confirmedCount: number;
   versions: {
@@ -59,6 +67,8 @@ export interface RouteDifference {
   newlyAvailable: StepRef[];
   newlyBlocked: StepRef[];
   completed: StepRef[];
+  /** Absent on Reroutes stored before Actions could be reopened. */
+  reopened?: StepRef[];
   moved: Array<StepRef & { fromRank: number; toRank: number }>;
   deadlineChanges: Array<
     StepRef & { previousDeadline?: string; newDeadline?: string }
@@ -68,6 +78,10 @@ export interface RouteDifference {
   >;
   constraintChanges: Array<
     StepRef & { addedConstraintIds: string[]; removedConstraintIds: string[] }
+  >;
+  /** Absent on Reroutes stored before blocker changes were recorded. */
+  blockerChanges?: Array<
+    StepRef & { previousBlockedBy: string[]; newBlockedBy: string[] }
   >;
   isMeaningful: boolean;
 }
@@ -191,13 +205,14 @@ export const api = {
         idempotencyKey: crypto.randomUUID(),
       }),
     }),
-  confirmFact: (factId: string) =>
+  confirmFact: (factId: string, resolutionActionId?: string) =>
     request<{ fact: FactRecord; reroute: RerouteRecord | null }>('/api/facts', {
       method: 'POST',
       body: JSON.stringify({
         action: 'confirm',
         factId,
         confirmationMethod: 'USER_REVIEW',
+        ...(resolutionActionId ? { resolutionActionId } : {}),
         idempotencyKey: crypto.randomUUID(),
       }),
     }),
@@ -213,6 +228,11 @@ export const api = {
     }),
   completeAction: (actionId: string) =>
     request<{ factId: string; reroute: RerouteRecord | null }>('/api/actions/complete', {
+      method: 'POST',
+      body: JSON.stringify({ actionId, idempotencyKey: crypto.randomUUID() }),
+    }),
+  reopenAction: (actionId: string) =>
+    request<{ factId: string; reroute: RerouteRecord | null }>('/api/actions/reopen', {
       method: 'POST',
       body: JSON.stringify({ actionId, idempotencyKey: crypto.randomUUID() }),
     }),

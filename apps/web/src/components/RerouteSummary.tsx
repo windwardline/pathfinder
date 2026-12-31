@@ -9,6 +9,7 @@ const REASON_LABELS: Record<string, string> = {
   FACT_SUPERSEDED: 'A fact was superseded',
   FACT_REJECTED: 'A fact was rejected',
   ACTION_COMPLETED: 'You completed an Action',
+  ACTION_REOPENED: 'You reopened an Action',
   DEADLINE_CHANGED: 'A deadline changed',
   MANUAL_REFRESH: 'Your Route was refreshed',
   FACT_EXPIRED: 'A Fact is no longer current',
@@ -22,9 +23,12 @@ const REASON_LABELS: Record<string, string> = {
 export function RerouteSummary({
   reroute,
   onClose,
+  onUndo,
 }: {
   reroute: RerouteRecord;
   onClose: () => void;
+  /** Offered when the change can be taken back in one tap. */
+  onUndo?: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -88,6 +92,11 @@ export function RerouteSummary({
               {difference.completed.map(s => s.title).join(', ')}
             </DiffSection>
           )}
+          {(difference.reopened?.length ?? 0) > 0 && (
+            <DiffSection label="Reopened">
+              {difference.reopened?.map(s => s.title).join(', ')}
+            </DiffSection>
+          )}
           {difference.newlyAvailable.length > 0 && (
             <DiffSection label="Became available" tone="spruce">
               {difference.newlyAvailable.map(s => s.title).join(', ')}
@@ -96,6 +105,13 @@ export function RerouteSummary({
           {difference.newlyBlocked.length > 0 && (
             <DiffSection label="Became blocked" tone="amber">
               {difference.newlyBlocked.map(s => s.title).join(', ')}
+            </DiffSection>
+          )}
+          {(difference.blockerChanges?.length ?? 0) > 0 && (
+            <DiffSection label="Now waiting on" tone="amber">
+              {difference.blockerChanges
+                ?.map(change => `${change.title}: ${change.newBlockedBy.join(', ')}`)
+                .join('; ')}
             </DiffSection>
           )}
           {difference.added.length > 0 && (
@@ -136,6 +152,14 @@ export function RerouteSummary({
           >
             Back to your Route
           </button>
+          {onUndo && (
+            <button
+              onClick={onUndo}
+              className="mt-2 w-full rounded-lg px-5 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised hover:text-ink"
+            >
+              Undo
+            </button>
+          )}
         </div>
       </div>
     </dialog>

@@ -4,7 +4,9 @@ import type { FactPayload } from './client-api';
 export function buildFactCorrectionPayload(
   payload: FactPayload,
   correction: string,
-  context = ''
+  context = '',
+  /** Omit to keep the current link; pass an empty string to remove it. */
+  resolutionActionId?: string
 ): FactPayload {
   const wording = correction.trim();
   if (!wording) throw new Error('A correction is required.');
@@ -16,6 +18,22 @@ export function buildFactCorrectionPayload(
     value.title = wording;
   }
   if (payload.key === 'ACTION') value.description = context.trim();
+  if (resolutionActionId) value.resolutionActionId = resolutionActionId;
+  else if (resolutionActionId === '') delete value.resolutionActionId;
 
   return { ...payload, value };
+}
+
+/** The Actions a domain Fact holds back. */
+export function affectedActionIds({ key, value }: FactPayload): string[] {
+  if (key === 'CONSTRAINT') return value.targetActionIds ?? [];
+  if (key === 'OBLIGATION') return value.conflictActionIds ?? [];
+  return value.targetActionId ? [value.targetActionId] : [];
+}
+
+/** Whether this Fact blocks an Action, and so needs another Action to resolve it. */
+export function canLinkResolution(payload: FactPayload): boolean {
+  if (!['REQUIREMENT', 'CONSTRAINT', 'BLOCKER', 'OBLIGATION'].includes(payload.key)) return false;
+  if (payload.key === 'REQUIREMENT' && payload.value.hardness !== 'HARD') return false;
+  return affectedActionIds(payload).length > 0;
 }

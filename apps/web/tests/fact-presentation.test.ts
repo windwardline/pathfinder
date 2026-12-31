@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildFactCorrectionPayload } from '../src/lib/fact-presentation';
+import { buildFactCorrectionPayload, canLinkResolution } from '../src/lib/fact-presentation';
 import type { FactPayload } from '../src/lib/client-api';
 
 const actionId = '9f566f0c-4f1c-4cc0-9487-8806ce7e8ca4';
@@ -21,5 +21,30 @@ describe('Fact correction presentation', () => {
     expect(updated.value[field]).toBe(correction);
     expect(updated.value.targetActionId).toBe(payload.value.targetActionId);
     expect(updated.value.targetActionIds).toEqual(payload.value.targetActionIds);
+  });
+
+  const resolver = '1b1e4b7e-6f0a-4f0e-9a53-1f3b8b0d7c11';
+  const requirement: FactPayload = {
+    key: 'REQUIREMENT',
+    value: { description: 'A state ID', status: 'UNSATISFIED', hardness: 'HARD', targetActionId: actionId },
+  };
+
+  it('links, keeps, and clears the Action that resolves a Fact', () => {
+    const linked = buildFactCorrectionPayload(requirement, 'A state ID', '', resolver);
+    expect(linked.value.resolutionActionId).toBe(resolver);
+    expect(buildFactCorrectionPayload(linked, 'A photo ID').value.resolutionActionId).toBe(resolver);
+    expect(buildFactCorrectionPayload(linked, 'A state ID', '', '').value).not.toHaveProperty(
+      'resolutionActionId'
+    );
+  });
+
+  it('asks for a resolving Action only on Facts that would block without one', () => {
+    expect(canLinkResolution(requirement)).toBe(true);
+    expect(canLinkResolution({ ...requirement, value: { ...requirement.value, hardness: 'SOFT' } })).toBe(false);
+    expect(canLinkResolution({ key: 'CONSTRAINT', value: { status: 'ACTIVE', targetActionIds: [actionId] } })).toBe(true);
+    expect(canLinkResolution({ key: 'BLOCKER', value: { active: true, targetActionId: actionId } })).toBe(true);
+    expect(canLinkResolution({ key: 'OBLIGATION', value: { status: 'ACTIVE', conflictActionIds: [actionId] } })).toBe(true);
+    expect(canLinkResolution({ key: 'OBLIGATION', value: { status: 'ACTIVE' } })).toBe(false);
+    expect(canLinkResolution({ key: 'ACTION', value: { status: 'OPEN' } })).toBe(false);
   });
 });

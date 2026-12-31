@@ -7,6 +7,7 @@ export enum RerouteReason {
   FACT_EXPIRED = 'FACT_EXPIRED',
   FACT_REJECTED = 'FACT_REJECTED',
   ACTION_COMPLETED = 'ACTION_COMPLETED',
+  ACTION_REOPENED = 'ACTION_REOPENED',
   DEADLINE_CHANGED = 'DEADLINE_CHANGED',
   MANUAL_REFRESH = 'MANUAL_REFRESH'
 }
@@ -50,10 +51,12 @@ function emptyBaselineDifference(next: RouteVersion): RouteDifference {
     newlyAvailable: [],
     newlyBlocked: [],
     completed: [],
+    reopened: [],
     moved: [],
     deadlineChanges: [],
     obligationChanges: [],
     constraintChanges: [],
+    blockerChanges: [],
     isMeaningful: next.steps.length > 0,
   };
 }

@@ -131,6 +131,8 @@ export const confirmFactSchema = z.object({
   factId: z.string().uuid(),
   confirmationMethod: z.enum(['USER_REVIEW']).default('USER_REVIEW'),
   confirmationNote: z.string().trim().max(500).optional(),
+  /** The Confirmed Action the user says takes care of this Fact. */
+  resolutionActionId: z.string().uuid().optional(),
   idempotencyKey: z.string().trim().min(1).max(200),
 });
 
@@ -166,7 +168,7 @@ export const factsRequestSchema = z.discriminatedUnion('action', [
   expireFactSchema,
 ]);
 
-export const completeActionSchema = z.object({
+export const actionStatusSchema = z.object({
   actionId: z.string().uuid(),
   idempotencyKey: z.string().trim().min(1).max(200),
 });

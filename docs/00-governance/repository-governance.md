@@ -120,7 +120,7 @@ Supports:
 - definition-of-done.md
 - release-management.md
 - ADR-001 through ADR-006
-- PD-001
+- PD-001 and PD-002
 
 ## Definition of Done
 

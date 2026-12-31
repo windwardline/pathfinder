@@ -12,6 +12,7 @@ import { auth } from '@/auth';
 import { factsRequestSchema } from '@/lib/validation';
 import {
   loadConfirmedFacts,
+  loadCorrections,
   buildRoute,
   recordReroute,
   recordProvenance,
@@ -23,6 +24,9 @@ import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
 import { recordAuditEvent } from '@/lib/audit';
 import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { provenanceIntegrityHash } from '@/lib/provenance';
+import { followCorrections } from '@/lib/fact-references';
+import { affectedActionIds, canLinkResolution } from '@/lib/fact-presentation';
+import type { FactPayload } from '@/lib/client-api';
 import { emitOperationalEvent } from '@/lib/telemetry';
 
 class FactMutationError extends Error {
@@ -349,12 +353,21 @@ export async function POST(request: Request) {
           }
 
           const factsBefore = await loadConfirmedFacts(userId, tx);
+          const linkedFactText = req.resolutionActionId
+            ? linkResolution(
+                existing,
+                req.resolutionActionId,
+                factsBefore,
+                await loadCorrections(userId, tx)
+              )
+            : undefined;
           const routeBefore = buildRoute(factsBefore);
           const confirmedAt = new Date();
           const [updated] = await tx
             .update(factsTable)
             .set({
               status: FactStatus.Confirmed,
+              ...(linkedFactText ? { factText: linkedFactText } : {}),
               confirmedAt,
               confirmedBy: userId,
               version: existing.version + 1,
@@ -405,7 +418,12 @@ export async function POST(request: Request) {
             'CONFIRM',
             userId,
             undefined,
-            { confirmationMethod: req.confirmationMethod }
+            {
+              confirmationMethod: req.confirmationMethod,
+              ...(req.resolutionActionId
+                ? { resolutionActionId: req.resolutionActionId }
+                : {}),
+            }
           );
           const factsAfter = await loadConfirmedFacts(userId, tx);
           const reroute = await recordReroute(
@@ -545,6 +563,11 @@ export async function GET(request: Request) {
           )
       : [];
 
+    // The view matches links against current Actions, so it needs current ids.
+    const corrections = new Map(
+      rows.flatMap(row => (row.supersededByFactId ? [[row.id, row.supersededByFactId]] : []))
+    );
+
     const provenanceByFact = new Map<string, typeof provenanceRows>();
     for (const item of provenanceRows) {
       if (!item.factId) continue;
@@ -556,18 +579,22 @@ export async function GET(request: Request) {
 
     return apiSuccess(
       {
-        facts: rows.map(row => ({
-          ...serializeFact(row),
-          provenance: (provenanceByFact.get(row.id) || []).map(item => ({
-            id: item.id,
-            source: item.source,
-            sourceType: item.sourceType,
-            sourceReference: item.sourceReference,
-            confidence: item.confidence,
-            integrityHash: item.integrityHash,
-            createdAt: item.createdAt,
-          })),
-        })),
+        facts: rows.map(row => {
+          const fact = serializeFact(row);
+          return {
+            ...fact,
+            payload: fact.payload && followCorrections(fact.payload, corrections),
+            provenance: (provenanceByFact.get(row.id) || []).map(item => ({
+              id: item.id,
+              source: item.source,
+              sourceType: item.sourceType,
+              sourceReference: item.sourceReference,
+              confidence: item.confidence,
+              integrityHash: item.integrityHash,
+              createdAt: item.createdAt,
+            })),
+          };
+        }),
       },
       request,
       200,
@@ -583,6 +610,41 @@ export async function GET(request: Request) {
       correlationId: id,
     });
   }
+}
+
+/**
+ * Records which Confirmed Action the user says takes care of a Fact. Extraction
+ * never supplies this link, and without it the affected Action has no way out.
+ */
+function linkResolution(
+  existing: typeof factsTable.$inferSelect,
+  resolutionActionId: string,
+  confirmedFacts: Awaited<ReturnType<typeof loadConfirmedFacts>>,
+  corrections: Awaited<ReturnType<typeof loadCorrections>>
+): string {
+  const domain = toDomainFact(existing);
+  const payload = domain
+    ? (followCorrections(domain.payload, corrections) as FactPayload)
+    : undefined;
+  if (!payload || !canLinkResolution(payload)) {
+    throw new FactMutationError(
+      422,
+      'INVALID_RESOLUTION_ACTION',
+      'An Action cannot take care of this kind of Fact.'
+    );
+  }
+  const resolver = confirmedFacts.find(fact => fact.id === resolutionActionId);
+  if (
+    resolver?.payload.key !== 'ACTION' ||
+    affectedActionIds(payload).includes(resolutionActionId)
+  ) {
+    throw new FactMutationError(
+      422,
+      'INVALID_RESOLUTION_ACTION',
+      'Choose a different Confirmed Action to take care of this Fact.'
+    );
+  }
+  return JSON.stringify({ ...payload, value: { ...payload.value, resolutionActionId } });
 }
 
 function currentFactPredicate(

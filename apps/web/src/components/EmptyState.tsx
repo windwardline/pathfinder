@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { TopoBackdrop } from './TopoBackdrop';
+import { UnresolvedHint } from './UnresolvedHint';
 import { api } from '@/lib/client-api';
 import {
   DEMONSTRATION_SCENARIO_CATALOG,
@@ -144,6 +145,7 @@ export function EmptyState({
                         Next resolvable condition: {step.blockedBy.join(', ')}
                       </p>
                     )}
+                    <UnresolvedHint step={step} />
                     {step.provenance.length > 0 && (
                       <p className="mt-2 text-[11px] text-ink-faint">
                         Supported by {step.provenance.map(item => item.source.replaceAll('_', ' ')).join(', ')}

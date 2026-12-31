@@ -18,6 +18,7 @@ const requestSchema = z.object({
     'FACT_SUPERSEDED',
     'FACT_EXPIRED',
     'ACTION_COMPLETED',
+    'ACTION_REOPENED',
     'ACTION_FAILED',
     'DEADLINE_CHANGED',
     'CONSTRAINT_CHANGED',
@@ -208,6 +209,7 @@ export function serializeDifference(difference: HistoryEvent['difference']) {
     newly_available_actions: difference.newlyAvailable.map(step),
     newly_blocked_actions: difference.newlyBlocked.map(step),
     completed_actions: difference.completed.map(step),
+    reopened_actions: difference.reopened?.map(step) ?? [],
     moved_actions: difference.moved.map(item => ({
       ...step(item),
       previous_position: item.fromRank,
@@ -228,6 +230,11 @@ export function serializeDifference(difference: HistoryEvent['difference']) {
       added_constraint_ids: item.addedConstraintIds,
       removed_constraint_ids: item.removedConstraintIds,
     })) ?? [],
+    blocker_changes: difference.blockerChanges?.map(item => ({
+      ...step(item),
+      previous_blockers: item.previousBlockedBy,
+      new_blockers: item.newBlockedBy,
+    })) ?? [],
     is_meaningful: difference.isMeaningful,
   };
 }
@@ -239,11 +246,17 @@ function deterministicExplanation(event: HistoryEvent) {
     difference.completed.length
       ? `${difference.completed.length} Action${difference.completed.length === 1 ? '' : 's'} completed.`
       : '',
+    difference.reopened?.length
+      ? `${difference.reopened.length} Action${difference.reopened.length === 1 ? '' : 's'} reopened.`
+      : '',
     difference.newlyAvailable.length
       ? `${difference.newlyAvailable.length} Action${difference.newlyAvailable.length === 1 ? '' : 's'} became available.`
       : '',
     difference.newlyBlocked.length
       ? `${difference.newlyBlocked.length} Action${difference.newlyBlocked.length === 1 ? '' : 's'} became blocked.`
+      : '',
+    difference.blockerChanges?.length
+      ? `${difference.blockerChanges.length} blocked Action${difference.blockerChanges.length === 1 ? ' is' : 's are'} waiting on something else.`
       : '',
     difference.moved.length
       ? `${difference.moved.length} Action${difference.moved.length === 1 ? '' : 's'} moved.`

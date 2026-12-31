@@ -1,7 +1,14 @@
 import { FactStatus, GraphVersionError } from '@pathfinder/core';
 import { auth } from '@/auth';
 import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
-import { ENGINE_VERSION, RULE_SET_VERSION, loadCurrentRoute, loadFactRows } from '@/lib/route-service';
+import {
+  ENGINE_VERSION,
+  RULE_SET_VERSION,
+  loadCurrentRoute,
+  loadFactRows,
+  toDomainFact,
+} from '@/lib/route-service';
+import { activeObligations } from '@/lib/obligations';
 import { emitOperationalEvent } from '@/lib/telemetry';
 import { APP_VERSION, SCHEMA_VERSION } from '@/lib/release';
 
@@ -22,6 +29,7 @@ export async function GET(request?: Request) {
 
     const rows = await loadFactRows(session.user.id);
     const route = await loadCurrentRoute(session.user.id);
+    const confirmedRows = rows.filter(row => row.status === FactStatus.Confirmed);
     emitOperationalEvent({
       correlationId: correlation,
       service: 'route-engine',
@@ -40,8 +48,13 @@ export async function GET(request?: Request) {
           steps: route.steps,
           createdAt: route.createdAt,
         },
+        // Read from current Facts, not the published Route: an Obligation that
+        // changes no step publishes no new Route Version.
+        obligations: activeObligations(
+          confirmedRows.flatMap(row => toDomainFact(row) ?? [])
+        ),
         proposedCount: rows.filter(row => row.status === FactStatus.Proposed).length,
-        confirmedCount: rows.filter(row => row.status === FactStatus.Confirmed).length,
+        confirmedCount: confirmedRows.length,
         versions: {
           application: APP_VERSION,
           schema: SCHEMA_VERSION,

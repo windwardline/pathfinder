@@ -16,7 +16,8 @@ import {
   computeRouteDifference,
   RerouteReason,
 } from '@pathfinder/core';
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { followCorrections } from './fact-references';
 import { sha256 } from './integrity';
 import { provenanceIntegrityHash } from './provenance';
 
@@ -63,6 +64,19 @@ export async function loadFactRows(
   return executor.select().from(factsTable).where(eq(factsTable.userId, userId));
 }
 
+/** Maps each superseded Fact id to the id of the Fact that replaced it. */
+export async function loadCorrections(
+  userId: string,
+  executor: DatabaseExecutor = db
+): Promise<Map<string, string>> {
+  const rows = await executor
+    .select({ id: factsTable.id, replacementId: factsTable.supersededByFactId })
+    .from(factsTable)
+    .where(and(eq(factsTable.userId, userId), isNotNull(factsTable.supersededByFactId)));
+  return new Map(rows.flatMap(row => (row.replacementId ? [[row.id, row.replacementId]] : [])));
+}
+
+/** Confirmed Facts, with every link pointing at the latest correction. */
 export async function loadConfirmedFacts(
   userId: string,
   executor: DatabaseExecutor = db
@@ -86,9 +100,11 @@ export async function loadConfirmedFacts(
       item,
     ]);
   }
+  const corrections = await loadCorrections(userId, executor);
   return rows
     .map(row => toDomainFact(row, provenanceByFact.get(row.id)))
-    .filter((fact): fact is Fact => fact !== null);
+    .filter((fact): fact is Fact => fact !== null)
+    .map(fact => ({ ...fact, payload: followCorrections(fact.payload, corrections) }));
 }
 
 /** Build the deterministic Route for a set of Confirmed Facts. */
@@ -411,8 +427,10 @@ export async function loadRouteHistory(userId: string, limit = 100) {
           : isRouteDifference(event.differenceData)
             ? {
                 ...event.differenceData,
+                reopened: event.differenceData.reopened ?? [],
                 obligationChanges: event.differenceData.obligationChanges ?? [],
                 constraintChanges: event.differenceData.constraintChanges ?? [],
+                blockerChanges: event.differenceData.blockerChanges ?? [],
               }
             : null,
       newFocus: newRoute?.focusActionId
@@ -432,10 +450,12 @@ function isRouteDifference(value: unknown): value is RouteDifference {
     Array.isArray(candidate.newlyAvailable) &&
     Array.isArray(candidate.newlyBlocked) &&
     Array.isArray(candidate.completed) &&
+    (candidate.reopened === undefined || Array.isArray(candidate.reopened)) &&
     Array.isArray(candidate.moved) &&
     Array.isArray(candidate.deadlineChanges) &&
     (candidate.obligationChanges === undefined || Array.isArray(candidate.obligationChanges)) &&
     (candidate.constraintChanges === undefined || Array.isArray(candidate.constraintChanges)) &&
+    (candidate.blockerChanges === undefined || Array.isArray(candidate.blockerChanges)) &&
     typeof candidate.isMeaningful === 'boolean'
   );
 }

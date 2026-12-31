@@ -189,7 +189,9 @@ export class RouteEngine {
         }
 
         if (action.routing?.criticalDeadline && action.routing.deadline) {
-          explanation = `This comes next because it protects the confirmed deadline on ${formatDeadline(action.routing.deadline)}.`;
+          // The engine has no reader time zone, so it never names a date. The step
+          // carries the exact deadline and the view renders it in local time.
+          explanation = 'This comes next because it protects a confirmed deadline.';
         } else if (action.routing?.mandatoryObligation) {
           explanation = 'This comes next because it protects a confirmed mandatory Obligation.';
         } else if (unlocks.length >= 1) {
@@ -269,12 +271,6 @@ export class RouteEngine {
       status
     );
   }
-}
-
-function formatDeadline(value: string): string {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return value;
-  return parsed.toISOString().slice(0, 10);
 }
 
 function formatList(items: string[]): string {
