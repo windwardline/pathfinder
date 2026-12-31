@@ -130,8 +130,8 @@ Your route to food
 3. Do your interview
    Why now    The office cannot decide without it. If you miss it, call and
               ask for another, or they will turn you down.
-   Bring      Your prison release form. Also the name and number of
-              someone who knows you, in case they want more.
+   Bring      Your prison release form (only if the person has it). Also
+              the name and number of someone who knows you.
    Say        If any of these fits you, tell them. [work exemptions]
    Unlocks    Food benefits, within 7 days of applying if you qualify
               for fast service
@@ -254,6 +254,8 @@ It picks steps from the table above.
 Engine alone orders them. The engine puts every step that can be done now ahead of
 every step that must wait. The links are:
 
+- finding someone, and asking Social Security for a number, each wait on applying, so
+  neither can come before it or before Medicaid;
 - the interview waits on applying, and on finding someone if that step is present;
 - sending papers waits on the interview, and on the Social Security step if present;
 - the three-month plan waits on sending papers;
@@ -300,7 +302,8 @@ is hidden, both screens look as they do today.
 
 ## How we know it works
 
-- Each expected route is a test, written first.
+- Each expected route is a test, written first. It checks the whole order after the
+  engine has run, Medicaid's place included, not only the first step.
 - A test tries every combination of answers. It proves that cases 1 to 5 and 10
   start with applying, case 6 starts with asking staff to apply, case 7 starts
   with asking the program, case 8 never offers SNAP as something to do now, and no
