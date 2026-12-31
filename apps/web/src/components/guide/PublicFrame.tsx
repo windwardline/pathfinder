@@ -1,0 +1,37 @@
+import Link from 'next/link';
+import { Compass } from 'lucide-react';
+import { guideText } from '@/lib/guide/copy';
+
+/** The frame for pages anyone can open. It reads no session. */
+export function PublicFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-dvh bg-paper px-4 sm:px-6">
+      <div className="mx-auto max-w-3xl">
+        <header className="public-chrome flex items-center justify-between py-3 sm:py-5">
+          <Link href="/" className="flex min-h-11 items-center gap-2">
+            <Compass className="h-5 w-5 text-spruce" aria-hidden="true" />
+            <span className="font-serif text-xl">Pathfinder</span>
+          </Link>
+          <Link
+            href="/signin"
+            className="flex min-h-11 items-center px-2 text-sm text-spruce underline-offset-2 hover:underline"
+          >
+            Sign in
+          </Link>
+        </header>
+        <main id="main-content" className="pb-10 pt-4 sm:pt-8">
+          {children}
+        </main>
+        <footer className="border-t border-hairline py-5 text-[13px] leading-relaxed text-ink-soft">
+          <p>{guideText.disclaimer}</p>
+          <Link
+            href="/privacy"
+            className="public-chrome inline-flex min-h-11 items-center text-spruce underline underline-offset-2"
+          >
+            Privacy and trust
+          </Link>
+        </footer>
+      </div>
+    </div>
+  );
+}

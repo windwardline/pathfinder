@@ -1,0 +1,155 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@pathfinder/core', async original => ({
+  ...(await original<typeof import('@pathfinder/core')>()),
+  db: new Proxy(
+    {},
+    {
+      get() {
+        throw new Error('The guide must not touch the database.');
+      },
+    }
+  ),
+}));
+
+import { buildGuide } from '../src/app/virginia-id/actions';
+import type { GuideState } from '../src/lib/guide/result';
+
+const idle: GuideState = { status: 'idle' };
+
+function form(entries: Array<[string, string]>) {
+  const data = new FormData();
+  for (const [name, value] of entries) data.append(name, value);
+  return data;
+}
+
+type Case = { name: string; entries: Array<[string, string]>; steps: string[] | string };
+const cases: Case[] = [
+  {
+    name: '1',
+    entries: [['papers', 'prison-form'], ['formIssuedOn', '2026-12-03'], ['releasedOn', '2026-12-03'], ['born', 'virginia'], ['ssn', 'yes'], ['address', 'none']],
+    steps: ['birth-certificate-dmv', 'state-id'],
+  },
+  {
+    name: '2',
+    entries: [['papers', 'prison-form'], ['formIssuedOn', '2026-06-01'], ['releasedOn', '2026-06-01'], ['born', 'virginia'], ['ssn', 'yes'], ['address', 'none']],
+    steps: ['birth-certificate-dmv', 'gather-address', 'state-id'],
+  },
+  {
+    name: '3',
+    entries: [['papers', 'birth-certificate'], ['papers', 'prison-form'], ['formIssuedOn', '2026-12-03'], ['born', 'other-state'], ['ssn', 'yes'], ['address', 'none']],
+    steps: ['state-id'],
+  },
+  {
+    name: '4',
+    entries: [['papers', 'medicaid-card'], ['address', 'utility-bill-2mo'], ['born', 'virginia'], ['ssn', 'yes']],
+    steps: ['birth-certificate-dmv', 'gather-address', 'state-id'],
+  },
+  {
+    name: '5',
+    entries: [['papers', 'none'], ['address', 'none'], ['born', 'virginia'], ['ssn', 'yes'], ['relative', 'yes']],
+    steps: ['birth-certificate-relative', 'gather-address', 'state-id'],
+  },
+  {
+    name: '6',
+    entries: [['papers', 'none'], ['address', 'none'], ['born', 'virginia'], ['ssn', 'yes'], ['relative', 'no']],
+    steps: 'no-confirmed-way',
+  },
+  {
+    name: '7',
+    entries: [['papers', 'none'], ['address', 'none'], ['born', 'other-state'], ['ssn', 'yes']],
+    steps: ['birth-certificate-other-state', 'gather-address', 'state-id'],
+  },
+  {
+    name: '8',
+    entries: [['papers', 'us-passport'], ['address', 'none'], ['born', 'outside-us'], ['ssn', 'yes']],
+    steps: 'not-covered',
+  },
+  {
+    name: '9',
+    entries: [['papers', 'us-passport'], ['address', 'none'], ['born', 'virginia'], ['ssn', 'yes']],
+    steps: ['gather-address', 'state-id'],
+  },
+  {
+    name: '10',
+    entries: [['papers', 'prison-form'], ['formIssuedOn', '2026-12-03'], ['born', 'virginia'], ['ssn', 'no'], ['address', 'none']],
+    steps: ['birth-certificate-dmv', 'gather-ssn', 'state-id'],
+  },
+  {
+    name: '11',
+    entries: [['papers', 'probation-form'], ['born', 'virginia'], ['ssn', 'yes'], ['address', 'none']],
+    steps: ['birth-certificate-dmv', 'gather-address', 'state-id'],
+  },
+  {
+    name: '12',
+    entries: [['papers', 'prison-form'], ['formIssuedOn', '2026-09-05'], ['born', 'virginia'], ['ssn', 'yes'], ['address', 'none']],
+    steps: ['birth-certificate-dmv', 'gather-address', 'state-id'],
+  },
+];
+
+async function answer(entries: Array<[string, string]>) {
+  const state = await buildGuide(idle, form(entries));
+  if (state.status !== 'answered') throw new Error(`Expected an answer, got ${state.status}.`);
+  return state;
+}
+
+beforeEach(() => {
+  vi.stubEnv('ID_GUIDE', 'on');
+  vi.useFakeTimers({ now: new Date('2026-12-31T17:00:00Z') });
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('the guide action', () => {
+  it.each(cases)('answers case $name without the database', async ({ entries, steps }) => {
+    const { result } = await answer(entries);
+    expect(
+      result.kind === 'route' ? result.steps.map(step => step.guide.stepKey) : result.kind
+    ).toEqual(steps);
+  });
+
+  it('tells the reader the day the form stops counting', async () => {
+    const { result } = await answer(cases[0].entries);
+    if (result.kind !== 'route') throw new Error('Expected a route.');
+    expect(result.steps[1].guide.why).toContain('April 2, 2027');
+    expect(result.refusable).toEqual(['prison-form', 'ssn-known']);
+  });
+
+  it('asks for one more address proof when the person has one', async () => {
+    const { result } = await answer(cases[3].entries);
+    if (result.kind !== 'route') throw new Error('Expected a route.');
+    expect(result.steps[1].guide.why).toContain('one more');
+  });
+
+  it('removes a refused paper and shows what is left', async () => {
+    const state = await answer([...cases[0].entries, ['refused', 'prison-form']]);
+    expect(state.result.kind).toBe('no-confirmed-way');
+    expect(state.values.papers).toEqual(['none']);
+    expect(state.refused).toEqual(['prison-form']);
+  });
+
+  it('keeps what the person entered when an answer is invalid', async () => {
+    const state = await buildGuide(idle, form([['papers', 'dd214'], ['born', 'virginia']]));
+    expect(state).toMatchObject({
+      status: 'invalid',
+      values: { papers: ['dd214'], born: ['virginia'] },
+    });
+  });
+
+  it('logs no answers', async () => {
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map(method =>
+      vi.spyOn(console, method).mockImplementation(() => {})
+    );
+    await answer(cases[0].entries);
+    await buildGuide(idle, form([]));
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('refuses to run while the guide is hidden', async () => {
+    vi.stubEnv('ID_GUIDE', '');
+    await expect(buildGuide(idle, form(cases[0].entries))).rejects.toThrow(/404|NOT_FOUND/);
+  });
+});
