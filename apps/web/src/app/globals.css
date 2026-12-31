@@ -195,6 +195,12 @@ body {
   }
 }
 
+@media (scripting: none) {
+  .needs-js {
+    display: none;
+  }
+}
+
 @media print {
   .public-chrome,
   .guide-form,

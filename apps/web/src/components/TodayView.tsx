@@ -11,13 +11,14 @@ import { RerouteSummary } from './RerouteSummary';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { ObligationList } from './ObligationList';
+import { PendingGuide } from './guide/PendingGuide';
 
 /**
  * Today: the focused presentation of the Route — the Focus Action, its
  * explanation, and a short look at what's coming, without implying the Route
  * is limited to what's shown.
  */
-export function TodayView() {
+export function TodayView({ guide = false }: { guide?: boolean }) {
   const { data, loading, error, refresh } = useRouteData();
   const [completing, setCompleting] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -89,6 +90,8 @@ export function TodayView() {
         </p>
       )}
 
+      {guide && <PendingGuide />}
+
       {proposedCount > 0 && (
         <Link
           href="/facts"
@@ -109,6 +112,7 @@ export function TodayView() {
         <EmptyState
           kind={proposedCount > 0 ? 'no-confirmed-facts' : 'no-facts'}
           onSeeded={refresh}
+          guide={guide}
         />
       )}
       {route.status === 'COMPLETED' && <EmptyState kind="route-completed" />}

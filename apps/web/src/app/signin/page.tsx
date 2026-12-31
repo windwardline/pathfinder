@@ -2,6 +2,7 @@ import { auth, signIn } from '@/auth';
 import { redirect } from 'next/navigation';
 import { Compass } from 'lucide-react';
 import { TopoBackdrop } from '@/components/TopoBackdrop';
+import { afterSignIn, signInPath } from '@/lib/after-sign-in';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { signinBlockRedirect } from '@/lib/suppression';
 import Link from 'next/link';
@@ -11,13 +12,13 @@ export const metadata = { title: 'Sign in' };
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string | string[] }>;
 }) {
-  const session = await auth();
+  const [session, { error, next }] = await Promise.all([auth(), searchParams]);
+  const destination = afterSignIn(next);
   if (session?.user) {
-    redirect('/');
+    redirect(destination);
   }
-  const { error } = await searchParams;
 
   return (
     <div className="flex min-h-dvh flex-col bg-paper lg:flex-row">
@@ -80,7 +81,7 @@ export default async function SignInPage({
               'use server';
               const email = String(formData.get('email') ?? '').trim().toLowerCase();
               if (!(await checkRateLimit(`signin:${email}`, 5, 15 * 60_000))) {
-                redirect('/signin?error=RateLimit');
+                redirect(signInPath(destination, 'RateLimit'));
               }
               // This is where suppression is ENFORCED, because it runs before
               // Auth.js is involved. Two reasons it cannot be enforced in the
@@ -90,11 +91,11 @@ export default async function SignInPage({
               // whose address can never work to simply try again.
               const blocked = await signinBlockRedirect(process.env.RESEND_API_KEY, email);
               if (blocked) {
-                redirect(blocked);
+                redirect(signInPath(destination, 'Undeliverable'));
               }
               await signIn('resend', {
                 email,
-                redirectTo: '/',
+                redirectTo: destination,
               });
             }}
             className="mt-6"

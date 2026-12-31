@@ -13,6 +13,13 @@ async function expectNoSeriousAccessibilityViolations(page: import('@playwright/
   ).toEqual([]);
 }
 
+/** The made-up people sit behind a disclosure, after the ways to start for real. */
+async function loadDemonstration(page: import('@playwright/test').Page, scenario?: string) {
+  await page.getByText('Try it with a made-up person first').click();
+  if (scenario) await page.getByLabel('Demonstration scenario').selectOption(scenario);
+  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+}
+
 test.beforeEach(async ({ context }, testInfo) => {
   const suffix = `${testInfo.project.name}-${testInfo.workerIndex}-${crypto.randomUUID()}`;
   const userId = `e2e-${suffix}`;
@@ -53,9 +60,9 @@ test('AT-001, AT-002, and AT-008: seeded Route completes and explains a meaningf
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Your Route starts with a fact' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start with your ID, or with what you know' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+  await loadDemonstration(page);
 
   await expect(
     page.getByRole('heading', { name: 'Obtain a state identification card' })
@@ -88,7 +95,7 @@ test('AT-003 and AT-004: a Proposed Fact cannot affect the Route until confirmat
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+  await loadDemonstration(page);
   await expect(
     page.getByRole('heading', { name: 'Obtain a state identification card' })
   ).toBeVisible();
@@ -121,7 +128,7 @@ test('AT-003 and AT-004: a Proposed Fact cannot affect the Route until confirmat
 
 test('guided intake exposes every canonical user-facing Fact type', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+  await loadDemonstration(page);
   await expect(page.getByRole('heading', { name: 'Obtain a state identification card' })).toBeVisible();
   await page.getByRole('link', { name: 'Facts', exact: true }).click();
   await page.getByRole('tab', { name: 'Add manually' }).click();
@@ -170,8 +177,7 @@ test('first-use guided intake leads from Fact type to Proposed review', async ({
 
 test('every confirmed Fact type can start a Proposed correction with inspectable evidence', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Demonstration scenario').selectOption('SD-003');
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+  await loadDemonstration(page, 'SD-003');
   await expect(page.getByRole('heading', { name: 'Call your supervision officer' })).toBeVisible();
   await page.getByRole('link', { name: 'Facts', exact: true }).click();
 
@@ -197,7 +203,7 @@ test('every confirmed Fact type can start a Proposed correction with inspectable
 
 test('deadline intake derives urgency without exposing a ranking control', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+  await loadDemonstration(page);
   await page.getByRole('link', { name: 'Facts', exact: true }).click();
   await page.getByRole('tab', { name: 'Add manually' }).click();
   await page.getByLabel('What are you adding?').selectOption('DEADLINE');
@@ -212,6 +218,7 @@ test('deadline intake derives urgency without exposing a ranking control', async
 
 test('seeded demonstration catalog selects the completed Route scenario', async ({ page }) => {
   await page.goto('/');
+  await page.getByText('Try it with a made-up person first').click();
   await page.getByLabel('Demonstration scenario').selectOption('SD-010');
   await expect(page.getByText('Demonstrate successful completion of all Goals.')).toBeVisible();
   await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
@@ -236,8 +243,7 @@ const scenarioFocusExpectations = [
 for (const [scenarioId, focusTitle] of scenarioFocusExpectations) {
   test(`${scenarioId}: canonical scenario opens with the expected Focus Action`, async ({ page }) => {
     await page.goto('/');
-    await page.getByLabel('Demonstration scenario').selectOption(scenarioId);
-    await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+    await loadDemonstration(page, scenarioId);
     await expect(page.getByRole('heading', { name: focusTitle })).toBeVisible();
   });
 }
@@ -252,8 +258,7 @@ const proposedDomainScenarios = [
 for (const [scenarioId, initialFocus, proposedTitle, expectedFocus] of proposedDomainScenarios) {
   test(`${scenarioId}: confirming the canonical domain Fact produces the expected Reroute`, async ({ page }) => {
     await page.goto('/');
-    await page.getByLabel('Demonstration scenario').selectOption(scenarioId);
-    await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+    await loadDemonstration(page, scenarioId);
     // The seed is an asynchronous client mutation. Synchronize on its visible
     // outcome before navigating so the test exercises the resulting scenario.
     await expect(page.getByRole('heading', { name: initialFocus })).toBeVisible();
@@ -269,7 +274,7 @@ for (const [scenarioId, initialFocus, proposedTitle, expectedFocus] of proposedD
 
 test('demonstration mode requires an explicit replacement confirmation', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+  await loadDemonstration(page);
   await expect(page.getByRole('heading', { name: 'Obtain a state identification card' })).toBeVisible();
   await page.getByRole('link', { name: 'Account' }).click();
   await page.getByLabel('Scenario').selectOption('SD-010');
@@ -282,7 +287,7 @@ test('demonstration mode requires an explicit replacement confirmation', async (
 
 test('accessibility gate: primary signed-in surfaces have no serious violations', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+  await loadDemonstration(page);
   for (const href of ['/', '/route', '/facts', '/history', '/account']) {
     await page.goto(href);
     await expect(page.locator('main')).toBeVisible();
@@ -304,7 +309,7 @@ test('mobile acceptance: the Focus Action and Reroute remain available at 390px'
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+  await loadDemonstration(page);
   await expect(
     page.getByRole('heading', { name: 'Obtain a state identification card' })
   ).toBeVisible();

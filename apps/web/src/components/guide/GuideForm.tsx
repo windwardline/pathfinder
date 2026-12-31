@@ -7,6 +7,7 @@ import type { AnswerField } from '@/lib/guide/answers';
 import { paperNames, refusalLabel } from '@/lib/guide/copy';
 import type { GuideState, GuideValues } from '@/lib/guide/result';
 import { GuideRoute, resultHeading } from './GuideRoute';
+import { SaveGuide } from './SaveGuide';
 
 const PAPERS: PaperId[] = [
   'prison-form',
@@ -195,7 +196,12 @@ export function GuideForm() {
           <div className="mt-5">
             <GuideRoute result={state.result}>
               <div className="guide-actions mt-5 space-y-4">
-                <button type="button" onClick={() => window.print()} className={quietButton}>
+                {state.result.kind === 'route' && <SaveGuide answers={state.answers} />}
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className={`needs-js ${quietButton}`}
+                >
                   Print
                 </button>
                 {state.result.kind === 'route' && state.result.refusable.length > 0 && (

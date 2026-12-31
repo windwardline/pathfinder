@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { TopoBackdrop } from './TopoBackdrop';
 import { UnresolvedHint } from './UnresolvedHint';
+import { cn } from '@/lib/utils';
 import { api } from '@/lib/client-api';
 import {
   DEMONSTRATION_SCENARIO_CATALOG,
@@ -18,14 +19,19 @@ export function EmptyState({
   kind,
   onSeeded,
   blockedSteps = [],
+  guide = false,
 }: {
   kind: 'no-facts' | 'no-confirmed-facts' | 'route-completed' | 'route-blocked';
   onSeeded?: () => void;
   blockedSteps?: RouteStep[];
+  /** Whether the Virginia ID guide is open. */
+  guide?: boolean;
 }) {
   const [seeding, setSeeding] = useState(false);
   const [seedError, setSeedError] = useState<string | null>(null);
   const [scenarioId, setScenarioId] = useState<DemonstrationScenarioId>('SD-001');
+
+  const scenario = DEMONSTRATION_SCENARIO_CATALOG.find(item => item.id === scenarioId);
 
   const seed = async () => {
     setSeeding(true);
@@ -41,57 +47,70 @@ export function EmptyState({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-hairline bg-surface px-8 py-14 text-center">
+    <div className="relative overflow-hidden rounded-2xl border border-hairline bg-surface px-4 py-8 text-center sm:px-8 sm:py-12">
       <TopoBackdrop className="pointer-events-none absolute inset-0 h-full w-full text-spruce" />
       <div className="relative">
         {kind === 'no-facts' && (
           <>
-            <h2 className="font-serif text-2xl">Your Route starts with a fact</h2>
+            <h2 className="font-serif text-2xl">
+              {guide ? 'Start with your ID, or with what you know' : 'Your Route starts with a fact'}
+            </h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
-              Add what you know — a job offer, a housing application, a supervision schedule —
-              and confirm it. Pathfinder turns Confirmed Facts into a Route: what comes next,
-              why it comes next, and what it unlocks.
+              Add what you know, such as a court date, a job offer, or a supervision schedule, and
+              confirm it. Pathfinder shows what comes next, why it comes next, and what it unlocks.
             </p>
-            <div className="mx-auto mt-8 max-w-md text-left">
-              <label htmlFor="demonstration-scenario" className="block text-xs font-medium text-ink-soft">
+            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              {guide && (
+                <a
+                  href="/virginia-id"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+                >
+                  Get your Virginia ID
+                </a>
+              )}
+              <a
+                href="/facts"
+                className={cn(
+                  'inline-flex min-h-11 items-center rounded-lg px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90',
+                  guide ? 'border border-hairline bg-surface' : 'bg-spruce text-paper'
+                )}
+              >
+                Add your first facts
+              </a>
+            </div>
+            <details className="mx-auto mt-8 max-w-md border-t border-hairline pt-2 text-left">
+              <summary className="min-h-11 cursor-pointer py-3 text-sm text-ink-soft">
+                Try it with a made-up person first
+              </summary>
+              <label htmlFor="demonstration-scenario" className="block text-[13px] font-medium text-ink-soft">
                 Demonstration scenario
               </label>
               <select
                 id="demonstration-scenario"
                 value={scenarioId}
                 onChange={event => setScenarioId(event.target.value as DemonstrationScenarioId)}
-                className="mt-1.5 w-full rounded-lg border border-hairline bg-paper px-3 py-2.5 text-sm focus:border-spruce focus:outline-none"
+                className="mt-1.5 min-h-11 w-full rounded-lg border border-hairline bg-paper px-3 py-2.5 text-base focus:border-spruce sm:text-sm"
               >
-                {DEMONSTRATION_SCENARIO_CATALOG.map(scenario => (
-                  <option key={scenario.id} value={scenario.id}>
-                    {scenario.id} — {scenario.title}
+                {DEMONSTRATION_SCENARIO_CATALOG.map(item => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
                   </option>
                 ))}
               </select>
-              <p className="mt-2 text-xs leading-relaxed text-ink-faint">
-                {DEMONSTRATION_SCENARIO_CATALOG.find(scenario => scenario.id === scenarioId)?.objective}
+              <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{scenario?.objective}</p>
+              <p className="mt-2 rounded-lg bg-raised px-3 py-2 text-[13px] leading-relaxed text-ink-soft">
+                <span className="font-medium text-ink">Next:</span> {scenario?.nextStep}
               </p>
-              <p className="mt-2 rounded-lg bg-raised px-3 py-2 text-xs leading-relaxed text-ink-soft">
-                <span className="font-medium text-ink">Next:</span>{' '}
-                {DEMONSTRATION_SCENARIO_CATALOG.find(scenario => scenario.id === scenarioId)?.nextStep}
-              </p>
-            </div>
-            <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <a
-                href="/facts"
-                className="rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
-              >
-                Add your first facts
-              </a>
               <button
+                type="button"
                 onClick={seed}
                 disabled={seeding}
-                className="rounded-lg border border-hairline px-5 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised disabled:opacity-60"
+                className="mt-3 min-h-11 rounded-lg border border-hairline bg-surface px-5 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised disabled:opacity-60"
               >
                 {seeding ? 'Loading scenario…' : 'Load the demonstration scenario'}
               </button>
-            </div>
-            {seedError && <p className="mt-4 text-sm text-brick">{seedError}</p>}
+            </details>
+            {seedError && <p role="alert" className="mt-4 text-sm text-brick">{seedError}</p>}
           </>
         )}
 
