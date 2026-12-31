@@ -3,14 +3,22 @@
 import { useState } from 'react';
 import { ChevronDown, Lock } from 'lucide-react';
 import { RouteStep } from '@/lib/client-api';
+import { formatLocalDateTime } from '@/lib/local-time';
 import { StatusBadge } from './StatusBadge';
+import { UnresolvedHint } from './UnresolvedHint';
 import { cn } from '@/lib/utils';
+
+interface ReopenProps {
+  /** The Action being reopened, if any. */
+  reopening: string | null;
+  onReopen: (actionId: string) => void;
+}
 
 /**
  * The Route, drawn as a trail: a vertical route line with a marker per step.
  * Order comes from the Route Engine and is never rearranged client-side.
  */
-export function RouteStepList({ steps }: { steps: RouteStep[] }) {
+export function RouteStepList({ steps, ...reopen }: { steps: RouteStep[] } & ReopenProps) {
   const incomplete = steps.filter(s => s.status !== 'COMPLETED');
   const completed = steps.filter(s => s.status === 'COMPLETED');
 
@@ -27,7 +35,7 @@ export function RouteStepList({ steps }: { steps: RouteStep[] }) {
         ))}
       </ol>
 
-      {completed.length > 0 && <CompletedGroup steps={completed} />}
+      {completed.length > 0 && <CompletedGroup steps={completed} {...reopen} />}
     </div>
   );
 }
@@ -92,11 +100,20 @@ function RouteStepItem({ step }: { step: RouteStep }) {
               <span className="font-serif italic text-ink-soft">Why it comes next. </span>
               {step.explanation}
             </p>
+            {step.deadline && (
+              <p className="mt-2 text-sm text-ink-soft">
+                Confirmed Deadline:{' '}
+                <time dateTime={step.deadline} className="text-ink">
+                  {formatLocalDateTime(step.deadline)}
+                </time>
+              </p>
+            )}
             {step.blockedBy.length > 0 && (
               <p className="mt-2 text-sm text-ink-soft">
                 Waiting on: <span className="text-ink">{step.blockedBy.join(', ')}</span>
               </p>
             )}
+            <UnresolvedHint step={step} />
             {step.unlocks.length > 0 && (
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 <span className="text-xs font-medium text-ink-soft">Unlocks:</span>
@@ -120,7 +137,11 @@ function RouteStepItem({ step }: { step: RouteStep }) {
   );
 }
 
-function CompletedGroup({ steps }: { steps: RouteStep[] }) {
+function CompletedGroup({
+  steps,
+  reopening,
+  onReopen,
+}: { steps: RouteStep[] } & ReopenProps) {
   const [open, setOpen] = useState(false);
   return (
     <div className="ml-4 mt-2 pl-8">
@@ -140,9 +161,19 @@ function CompletedGroup({ steps }: { steps: RouteStep[] }) {
           {steps.map(step => (
             <li
               key={step.actionId}
-              className="rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm text-ink-faint line-through decoration-hairline"
+              className="flex items-center justify-between gap-4 rounded-lg border border-hairline bg-surface px-4 py-1.5 text-sm"
             >
-              {step.title}
+              <span className="min-w-0 text-ink-faint line-through decoration-hairline">
+                {step.title}
+              </span>
+              <button
+                onClick={() => onReopen(step.actionId)}
+                disabled={reopening !== null}
+                aria-label={`Mark ${step.title} as not complete`}
+                className="shrink-0 rounded-md px-2 py-1.5 text-xs text-ink-soft hover:bg-raised hover:text-ink disabled:opacity-50"
+              >
+                {reopening === step.actionId ? 'Reopening…' : 'Not complete'}
+              </button>
             </li>
           ))}
         </ul>

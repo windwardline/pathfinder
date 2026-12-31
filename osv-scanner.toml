@@ -21,3 +21,8 @@
 id = "GHSA-p9q2-3w37-w9wr"
 ignoreUntil = 2027-01-02
 reason = "minimatch 11.0.25 fixes it, but was published 2026-12-25T21:29Z and this repository's 7-day minimumReleaseAge holds it until 2027-01-01T21:29Z; every older 11.x is affected. devDependency only (eslint-config-next -> typescript-eslint -> @typescript-eslint/typescript-estree), so it reads this repository's own lint globs and none of it ships in the production build. Medium severity (CVSS 5.9). Expires 2027-01-02, after the soak clears, so the fleet OSV sweeper's run that day opens the lockfile PR."
+
+[[IgnoredVulns]]
+id = "GHSA-69rp-mmxg-f33g"
+ignoreUntil = 2027-01-02
+reason = "minimatch 11.0.23 and @isaacs/nonrecursive-glob-match 1.1.11 fix it, but were published 2026-12-25T00:35Z and 2026-12-25T00:32Z, so this repository's 7-day minimumReleaseAge holds them until 2027-01-01T00:35Z. The same devDependency chain as GHSA-p9q2-3w37-w9wr above, so it reads this repository's own lint globs and none of it ships in the production build. Medium severity (CVSS 5.9). Owner-approved 2026-12-30. Expires 2027-01-02 with the entry above, so one lockfile move to minimatch 11.0.25 or later clears both."

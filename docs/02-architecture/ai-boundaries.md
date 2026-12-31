@@ -175,6 +175,11 @@ zone; `apps/web/src/lib/document-time.ts` drops one if it does. A deadline
 with no time of day falls at the end of that day. A document with no full
 calendar date yields an Action, never an Obligation or Deadline.
 
+## Resolving Actions
+
+Extraction never states which Action resolves a Requirement, Constraint, or
+Blocker. The user may name one when confirming or correcting the Fact.
+
 ## Acceptance Criteria
 
 Release 1 is complete when:

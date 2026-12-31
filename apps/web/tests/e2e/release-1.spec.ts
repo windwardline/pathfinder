@@ -313,3 +313,130 @@ test('mobile acceptance: the Focus Action and Reroute remain available at 390px'
   await page.getByRole('button', { name: 'Mark as complete' }).click();
   await expect(page.getByRole('dialog', { name: 'You completed an Action' })).toBeVisible();
 });
+
+type Page = import('@playwright/test').Page;
+
+async function mutateFact(page: Page, data: Record<string, unknown>) {
+  const response = await page.request.post('/api/facts', {
+    data: { ...data, idempotencyKey: crypto.randomUUID() },
+  });
+  expect(response.ok()).toBe(true);
+  return (await response.json()).fact.id as string;
+}
+const proposeFact = (page: Page, key: string, value: Record<string, unknown>) =>
+  mutateFact(page, { action: 'propose', payload: { key, value }, provenance: { source: 'user_input' } });
+async function confirmFact(page: Page, key: string, value: Record<string, unknown>) {
+  const factId = await proposeFact(page, key, value);
+  await mutateFact(page, { action: 'confirm', factId });
+  return factId;
+}
+const openAction = (title: string) => ({ title, description: '', status: 'OPEN' });
+// The shape extraction stores: it names the affected Action and nothing that resolves it.
+const unlinkedRequirement = (targetActionId: string) => ({
+  description: 'A state ID card',
+  status: 'UNSATISFIED',
+  hardness: 'HARD',
+  targetActionId,
+});
+
+test('a Requirement linked at confirmation unblocks its Action when the resolving Action is done', async ({ page }) => {
+  const job = await confirmFact(page, 'ACTION', openAction('Start the job'));
+  await confirmFact(page, 'ACTION', openAction('Get your state ID'));
+  await proposeFact(page, 'REQUIREMENT', unlinkedRequirement(job));
+
+  await page.goto('/facts');
+  const card = page.locator('li').filter({ has: page.getByRole('heading', { name: 'A state ID card' }) });
+  const resolver = card.getByLabel('Which Action takes care of this?');
+  await expect(resolver.getByRole('option', { name: 'Start the job' })).toHaveCount(0);
+  await resolver.selectOption({ label: 'Get your state ID' });
+  await card.getByRole('button', { name: 'Confirm' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Get your state ID' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mark as complete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
+  await expect(page.getByRole('heading', { name: 'Start the job' })).toBeVisible();
+});
+
+test('a step nothing resolves says so, and a correction links the resolving Action', async ({ page }) => {
+  const job = await confirmFact(page, 'ACTION', openAction('Start the job'));
+  await confirmFact(page, 'ACTION', openAction('Get your state ID'));
+  await confirmFact(page, 'REQUIREMENT', unlinkedRequirement(job));
+
+  await page.goto('/route');
+  await page.getByRole('button', { name: /Start the job/ }).click();
+  await expect(page.getByText(/Nothing on your Route takes care of this yet/)).toBeVisible();
+  await page.getByRole('link', { name: 'Fix this in Facts' }).click();
+
+  const confirmed = page.locator('li').filter({ hasText: 'A state ID card' });
+  await confirmed.getByRole('button', { name: 'Correct' }).click();
+  await confirmed.getByLabel('Which Action takes care of this?').selectOption({ label: 'Get your state ID' });
+  await confirmed.getByRole('button', { name: 'Save Proposed correction' }).click();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  await page.goto('/route');
+  await page.getByRole('button', { name: /Start the job/ }).click();
+  await expect(page.getByText('Waiting on: Get your state ID')).toBeVisible();
+  await expect(page.getByText(/Nothing on your Route takes care of this yet/)).toHaveCount(0);
+});
+
+test('a Confirmed check-in appears on Today and Route', async ({ page }) => {
+  await confirmFact(page, 'ACTION', openAction('Call the clinic'));
+  const startAt = new Date(Date.now() + 24 * 60 * 60_000).toISOString();
+  await confirmFact(page, 'OBLIGATION', { title: 'Supervision check-in', status: 'ACTIVE', startAt });
+
+  for (const path of ['/', '/route']) {
+    await page.goto(path);
+    const obligations = page.getByRole('region', { name: 'Your Obligations' });
+    await expect(obligations.getByText('Supervision check-in')).toBeVisible();
+    await expect(obligations.locator('time')).toHaveAttribute('datetime', startAt);
+    await expectNoSeriousAccessibilityViolations(page);
+  }
+});
+
+test.describe('in a reader\'s own time zone', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('a deadline tonight reads as today on Today and Route', async ({ page }) => {
+    const form = await confirmFact(page, 'ACTION', openAction('Submit the form'));
+    await page.goto('/');
+    const due = await page.evaluate(() => {
+      const tonight = new Date();
+      tonight.setHours(23, 59, 0, 0);
+      return {
+        iso: tonight.toISOString(),
+        local: tonight.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+      };
+    });
+    // 11:59 PM in New York is always the next day in UTC.
+    const utcDate = due.iso.slice(0, 10);
+    await confirmFact(page, 'DEADLINE', { title: 'Form deadline', dueAt: due.iso, targetActionId: form });
+
+    for (const path of ['/', '/route']) {
+      await page.goto(path);
+      await expect(page.getByText('it protects a confirmed deadline')).toBeVisible();
+      await expect(page.locator('main time').first()).toContainText(due.local);
+      await expect(page.locator('main')).not.toContainText(utcDate);
+    }
+  });
+});
+
+test('a mistaken completion can be undone at once or later from the Route', async ({ page }) => {
+  await confirmFact(page, 'ACTION', openAction('Get your state ID'));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Mark as complete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Get your state ID' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Mark as complete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
+  await page.goto('/route');
+  await page.getByRole('button', { name: '1 completed Action' }).click();
+  await page.getByRole('button', { name: 'Mark Get your state ID as not complete' }).click();
+  await expect(page.getByRole('dialog', { name: 'You reopened an Action' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
+  await expect(page.getByRole('button', { name: /Get your state ID/ })).toContainText('Focus');
+});

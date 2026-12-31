@@ -26,6 +26,11 @@ export interface ConstraintChange extends RouteStepRef {
   removedConstraintIds: string[];
 }
 
+export interface BlockerChange extends RouteStepRef {
+  previousBlockedBy: string[];
+  newBlockedBy: string[];
+}
+
 /**
  * Structured Route Difference between two Route Versions. Powers the Reroute
  * explanation: what changed, what moved, what became blocked, what became
@@ -40,10 +45,14 @@ export interface RouteDifference {
   newlyAvailable: RouteStepRef[];
   newlyBlocked: RouteStepRef[];
   completed: RouteStepRef[];
+  /** Actions whose completion was withdrawn. */
+  reopened: RouteStepRef[];
   moved: MovedStep[];
   deadlineChanges: DeadlineChange[];
   obligationChanges: ObligationChange[];
   constraintChanges: ConstraintChange[];
+  /** Actions still blocked, but now waiting on something else. */
+  blockerChanges: BlockerChange[];
   isMeaningful: boolean;
 }
 
@@ -72,10 +81,12 @@ export function computeRouteDifference(
     .filter(step => !prevMap.has(step.actionId) && step.status === RouteStepStatus.BLOCKED)
     .map(ref);
   const completed: RouteStepRef[] = [];
+  const reopened: RouteStepRef[] = [];
   const moved: MovedStep[] = [];
   const deadlineChanges: DeadlineChange[] = [];
   const obligationChanges: ObligationChange[] = [];
   const constraintChanges: ConstraintChange[] = [];
+  const blockerChanges: BlockerChange[] = [];
 
   for (const nextStep of next.steps) {
     const prevStep = prevMap.get(nextStep.actionId);
@@ -111,8 +122,21 @@ export function computeRouteDifference(
         removedConstraintIds,
       });
     }
+    if (
+      prevStep.status === RouteStepStatus.BLOCKED &&
+      nextStep.status === RouteStepStatus.BLOCKED &&
+      JSON.stringify(prevStep.blockedBy) !== JSON.stringify(nextStep.blockedBy)
+    ) {
+      blockerChanges.push({
+        ...ref(nextStep),
+        previousBlockedBy: prevStep.blockedBy,
+        newBlockedBy: nextStep.blockedBy,
+      });
+    }
     if (statusChanged && nextStep.status === RouteStepStatus.COMPLETED) {
       completed.push(ref(nextStep));
+    } else if (statusChanged && prevStep.status === RouteStepStatus.COMPLETED) {
+      reopened.push(ref(nextStep));
     } else if (
       statusChanged &&
       prevStep.status === RouteStepStatus.BLOCKED &&
@@ -141,10 +165,12 @@ export function computeRouteDifference(
     newlyAvailable.length > 0 ||
     newlyBlocked.length > 0 ||
     completed.length > 0 ||
+    reopened.length > 0 ||
     moved.length > 0 ||
     deadlineChanges.length > 0 ||
     obligationChanges.length > 0 ||
-    constraintChanges.length > 0;
+    constraintChanges.length > 0 ||
+    blockerChanges.length > 0;
 
   return {
     focusActionChanged,
@@ -155,10 +181,12 @@ export function computeRouteDifference(
     newlyAvailable,
     newlyBlocked,
     completed,
+    reopened,
     moved,
     deadlineChanges,
     obligationChanges,
     constraintChanges,
+    blockerChanges,
     isMeaningful,
   };
 }

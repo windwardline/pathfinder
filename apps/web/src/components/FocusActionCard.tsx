@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { RouteStep } from '@/lib/client-api';
+import { formatLocalDateTime } from '@/lib/local-time';
 import { StatusBadge } from './StatusBadge';
 
 /**
@@ -68,13 +69,7 @@ export function FocusActionCard({
             <p className="mt-3 text-xs leading-relaxed text-ink-soft">
               <span className="font-medium">Confirmed Deadline:</span>{' '}
               <time dateTime={step.deadline}>
-                {new Date(step.deadline).toLocaleString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                  hour: 'numeric',
-                  minute: '2-digit',
-                })}
+                {formatLocalDateTime(step.deadline)}
               </time>
             </p>
           )}
@@ -133,6 +128,7 @@ function provenanceLabel(source: string): string {
     user_input: 'information you entered',
     user_confirmation: 'your confirmation',
     user_completion: 'your completion update',
+    user_reopening: 'your reopening',
     seed_demonstration: 'demonstration scenario source',
   };
   return labels[source] ?? source.replaceAll('_', ' ');

@@ -164,6 +164,7 @@ CONFIRMED → EXPIRED
 -   Every FactRecord must have Provenance.
 -   Fact confirmation must be attributable.
 -   A superseding fact must preserve the historical record.
+-   A link to a superseded fact follows its corrections to the current one.
 -   Rejected facts remain auditable but never affect routing.
 
 ## 5.3 Provenance
@@ -650,6 +651,7 @@ Represents a meaningful change between two Route Versions.
 -   `FACT_CONFIRMED`
 -   `FACT_SUPERSEDED`
 -   `ACTION_COMPLETED`
+-   `ACTION_REOPENED`
 -   `ACTION_FAILED`
 -   `DEADLINE_CHANGED`
 -   `CONSTRAINT_CHANGED`

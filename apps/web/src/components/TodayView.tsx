@@ -4,11 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Loader2, ArrowRight } from 'lucide-react';
 import { api, RerouteRecord } from '@/lib/client-api';
+import { obligationsThisWeek } from '@/lib/obligations';
 import { useRouteData } from '@/lib/use-route-data';
 import { FocusActionCard } from './FocusActionCard';
 import { RerouteSummary } from './RerouteSummary';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
+import { ObligationList } from './ObligationList';
 
 /**
  * Today: the focused presentation of the Route — the Focus Action, its
@@ -20,6 +22,7 @@ export function TodayView() {
   const [completing, setCompleting] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [reroute, setReroute] = useState<RerouteRecord | null>(null);
+  const [undoActionId, setUndoActionId] = useState<string | null>(null);
 
   const complete = async (actionId: string) => {
     setCompleting(actionId);
@@ -27,11 +30,25 @@ export function TodayView() {
     try {
       const result = await api.completeAction(actionId);
       await refresh();
-      if (result.reroute) setReroute(result.reroute);
+      if (result.reroute) {
+        setReroute(result.reroute);
+        setUndoActionId(actionId);
+      }
     } catch (e) {
       setActionError(e instanceof Error ? e.message : 'The Action could not be completed.');
     } finally {
       setCompleting(null);
+    }
+  };
+
+  const undo = async (actionId: string) => {
+    setReroute(null);
+    setActionError(null);
+    try {
+      await api.reopenAction(actionId);
+      await refresh();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'The Action could not be reopened.');
     }
   };
 
@@ -86,6 +103,8 @@ export function TodayView() {
         </Link>
       )}
 
+      <ObligationList obligations={obligationsThisWeek(data.obligations, new Date())} />
+
       {route.status === 'EMPTY' && (
         <EmptyState
           kind={proposedCount > 0 ? 'no-confirmed-facts' : 'no-facts'}
@@ -135,7 +154,13 @@ export function TodayView() {
         </>
       )}
 
-      {reroute && <RerouteSummary reroute={reroute} onClose={() => setReroute(null)} />}
+      {reroute && (
+        <RerouteSummary
+          reroute={reroute}
+          onClose={() => setReroute(null)}
+          onUndo={undoActionId ? () => undo(undoActionId) : undefined}
+        />
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ const REASON_LABELS: Record<string, string> = {
   FACT_SUPERSEDED: 'Fact superseded',
   FACT_REJECTED: 'Fact rejected',
   ACTION_COMPLETED: 'Action completed',
+  ACTION_REOPENED: 'Action reopened',
   DEADLINE_CHANGED: 'Deadline changed',
   MANUAL_REFRESH: 'Route refreshed',
   FACT_EXPIRED: 'Fact expired',
@@ -120,6 +121,9 @@ export function HistoryView() {
                   {entry.difference.completed.length > 0 && (
                     <li>Completed: {entry.difference.completed.map(s => s.title).join(', ')}</li>
                   )}
+                  {(entry.difference.reopened?.length ?? 0) > 0 && (
+                    <li>Reopened: {entry.difference.reopened?.map(s => s.title).join(', ')}</li>
+                  )}
                   {entry.difference.newlyAvailable.length > 0 && (
                     <li className="text-spruce">
                       Became available:{' '}
@@ -131,6 +135,11 @@ export function HistoryView() {
                       Became blocked: {entry.difference.newlyBlocked.map(s => s.title).join(', ')}
                     </li>
                   )}
+                  {entry.difference.blockerChanges?.map(change => (
+                    <li key={change.actionId} className="text-amber">
+                      {change.title} is now waiting on: {change.newBlockedBy.join(', ')}
+                    </li>
+                  ))}
                   {entry.difference.added.length > 0 && (
                     <li>Added: {entry.difference.added.map(s => s.title).join(', ')}</li>
                   )}

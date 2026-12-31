@@ -7,7 +7,7 @@ import { StatusBadge } from './StatusBadge';
 import { RerouteSummary } from './RerouteSummary';
 import { ErrorState } from './ErrorState';
 import { cn } from '@/lib/utils';
-import { buildFactCorrectionPayload } from '@/lib/fact-presentation';
+import { affectedActionIds, buildFactCorrectionPayload, canLinkResolution } from '@/lib/fact-presentation';
 import { deriveDeadlineSeverity } from '@/lib/deadline-policy';
 
 /**
@@ -25,6 +25,7 @@ export function FactsView() {
   const [correctingFactId, setCorrectingFactId] = useState<string | null>(null);
   const [correctionTitle, setCorrectionTitle] = useState('');
   const [correctionDescription, setCorrectionDescription] = useState('');
+  const [correctionResolver, setCorrectionResolver] = useState('');
 
   const refresh = useCallback(async () => {
     try {
@@ -59,12 +60,16 @@ export function FactsView() {
     };
   }, []);
 
-  const act = async (factId: string, action: 'confirm' | 'reject') => {
+  const act = async (
+    factId: string,
+    action: 'confirm' | 'reject',
+    resolutionActionId?: string
+  ) => {
     setBusyFactId(factId);
     setNotice(null);
     try {
       if (action === 'confirm') {
-        const result = await api.confirmFact(factId);
+        const result = await api.confirmFact(factId, resolutionActionId);
         await refresh();
         if (result.reroute) setReroute(result.reroute);
         else setNotice('Fact confirmed. Your Route is unchanged.');
@@ -84,6 +89,7 @@ export function FactsView() {
     setCorrectingFactId(fact.id);
     setCorrectionTitle(factTitle(fact));
     setCorrectionDescription(fact.payload?.value?.description ?? '');
+    setCorrectionResolver(fact.payload?.value?.resolutionActionId ?? '');
     setNotice(null);
   };
 
@@ -95,7 +101,12 @@ export function FactsView() {
       if (!current?.payload) throw new Error('The current Fact could not be loaded.');
       await api.supersedeFact(
         factId,
-        buildFactCorrectionPayload(current.payload, correctionTitle, correctionDescription)
+        buildFactCorrectionPayload(
+          current.payload,
+          correctionTitle,
+          correctionDescription,
+          canLinkResolution(current.payload) ? correctionResolver : undefined
+        )
       );
       await refresh();
       setCorrectingFactId(null);
@@ -186,8 +197,9 @@ export function FactsView() {
                 <ProposedFactCard
                   key={fact.id}
                   fact={fact}
+                  resolvers={resolversFor(fact, confirmed)}
                   busy={busyFactId === fact.id}
-                  onConfirm={() => act(fact.id, 'confirm')}
+                  onConfirm={resolver => act(fact.id, 'confirm', resolver)}
                   onReject={() => act(fact.id, 'reject')}
                 />
               ))}
@@ -272,6 +284,14 @@ export function FactsView() {
                         />
                       </>
                     )}
+                    {fact.payload && canLinkResolution(fact.payload) && (
+                      <ResolverField
+                        id={`correction-resolver-${fact.id}`}
+                        value={correctionResolver}
+                        onChange={setCorrectionResolver}
+                        resolvers={resolversFor(fact, confirmed)}
+                      />
+                    )}
                     <div className="mt-3 flex gap-2">
                       <button
                         onClick={() => submitCorrection(fact.id)}
@@ -350,19 +370,67 @@ function factDescription(fact: FactRecord) {
   return factTitle(fact);
 }
 
+/** Confirmed Actions that could take care of a Fact, never the ones it holds back. */
+function resolversFor(fact: FactRecord, confirmed: FactRecord[]) {
+  const affected = fact.payload ? affectedActionIds(fact.payload) : [];
+  return confirmed.filter(
+    candidate => candidate.payload?.key === 'ACTION' && !affected.includes(candidate.id)
+  );
+}
+
+function ResolverField({
+  id,
+  value,
+  onChange,
+  resolvers,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  resolvers: FactRecord[];
+}) {
+  return (
+    <div className="mt-3">
+      {resolvers.length > 0 && (
+        <SelectFactReference
+          id={id}
+          label="Which Action takes care of this?"
+          value={value}
+          onChange={onChange}
+          facts={resolvers}
+        />
+      )}
+      {!value && (
+        <p className="mt-1.5 text-xs leading-relaxed text-ink-faint">
+          {resolvers.length > 0
+            ? 'Without one, the Action this affects stays blocked until you mark this Fact no longer current.'
+            : 'To link the Action that takes care of this, confirm that Action first. Until then, the Action this affects stays blocked.'}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ProposedFactCard({
   fact,
+  resolvers,
   busy,
   onConfirm,
   onReject,
 }: {
   fact: FactRecord;
+  resolvers: FactRecord[];
   busy: boolean;
-  onConfirm: () => void;
+  onConfirm: (resolutionActionId?: string) => void;
   onReject: () => void;
 }) {
   const confidence = fact.provenance?.find(p => p.confidence != null)?.confidence;
   const source = fact.provenance?.[0]?.source;
+  const [resolver, setResolver] = useState('');
+  const needsResolver =
+    fact.payload != null &&
+    canLinkResolution(fact.payload) &&
+    !fact.payload.value.resolutionActionId;
 
   return (
     <li className="rounded-xl border border-amber/30 bg-surface p-5">
@@ -400,9 +468,18 @@ function ProposedFactCard({
       </p>
       <ProvenanceDetails fact={fact} />
 
+      {needsResolver && (
+        <ResolverField
+          id={`resolver-${fact.id}`}
+          value={resolver}
+          onChange={setResolver}
+          resolvers={resolvers}
+        />
+      )}
+
       <div className="mt-4 flex items-center gap-2.5">
         <button
-          onClick={onConfirm}
+          onClick={() => onConfirm(resolver || undefined)}
           disabled={busy}
           className="inline-flex items-center gap-1.5 rounded-lg bg-spruce px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-60"
         >
@@ -461,6 +538,7 @@ function provenanceLabel(source: string) {
     user_confirmation: 'Your confirmation',
     user_correction: 'Your correction',
     user_completion: 'Your completion update',
+    user_reopening: 'Your reopening',
     seed_demonstration: 'Fictional demonstration source',
   };
   return labels[source] ?? source.replaceAll('_', ' ');

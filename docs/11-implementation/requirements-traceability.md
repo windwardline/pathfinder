@@ -11,7 +11,7 @@ does not by itself prove semantic implementation conformance.
 
 | Capability | Status | Primary evidence | Remaining boundary |
 |---|---|---|---|
-| Governance baseline and decisions | Implemented | Design Freeze, PD-001, ADR-001–006 | New behavior still requires governed decisions |
+| Governance baseline and decisions | Implemented | Design Freeze, PD-001–002, ADR-001–006 | New behavior still requires governed decisions |
 | Protected `main` and required checks | Implemented operationally | GitHub ruleset and CI workflows | Repository setting is verified at release time |
 | Identity, ownership, migrations | Implemented | Auth.js, Drizzle migrations, cross-user tests | Organization administration is out of scope |
 | Proposed and Confirmed Fact lifecycle | Implemented | Facts APIs and lifecycle integration suite | Participant comprehension remains unvalidated |

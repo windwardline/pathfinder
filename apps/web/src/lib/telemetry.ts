@@ -1,13 +1,13 @@
 type OperationalEvent = {
   correlationId: string;
   service: 'web' | 'route-engine' | 'facts' | 'authentication' | 'ai-gateway';
-  operation: 'route_generation' | 'fact_mutation' | 'action_completion' | 'magic_link_request';
+  operation: 'route_generation' | 'fact_mutation' | 'action_completion' | 'action_reopening' | 'magic_link_request';
   outcome: 'success' | 'rejected' | 'failure';
   severity?: 'info' | 'warning' | 'error';
   durationMs?: number;
   httpStatus?: number;
   factType?: 'ACTION' | 'DEPENDENCY' | 'GOAL' | 'REQUIREMENT' | 'OBLIGATION' | 'CONSTRAINT' | 'DEADLINE' | 'BLOCKER';
-  mutation?: 'propose' | 'confirm' | 'reject' | 'supersede' | 'expire' | 'complete';
+  mutation?: 'propose' | 'confirm' | 'reject' | 'supersede' | 'expire' | 'complete' | 'reopen';
   routeStatus?: 'ACTIVE' | 'BLOCKED' | 'COMPLETED' | 'EMPTY';
   rerouteCreated?: boolean;
 };

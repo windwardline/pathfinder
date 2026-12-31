@@ -5,6 +5,7 @@ import { forwardFactTransition, requestBody } from '../transition';
 const schema = z.object({
   confirmation_method: z.literal('USER_REVIEW').default('USER_REVIEW'),
   confirmation_note: z.string().trim().max(500).optional(),
+  resolution_action_id: z.string().uuid().optional(),
   idempotency_key: z.string().trim().min(1).max(200),
 });
 
@@ -17,6 +18,7 @@ export async function POST(request: Request, context: { params: Promise<{ factId
     action: 'confirm',
     confirmationMethod: parsed.data.confirmation_method,
     confirmationNote: parsed.data.confirmation_note,
+    resolutionActionId: parsed.data.resolution_action_id,
     idempotencyKey: parsed.data.idempotency_key,
   });
 }
