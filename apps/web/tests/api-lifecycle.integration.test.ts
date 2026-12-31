@@ -45,6 +45,7 @@ import { GET as getV1CurrentRoute } from '../src/app/v1/routes/current/route';
 import { POST as confirmV1Fact } from '../src/app/v1/facts/[factId]/confirm/route';
 import { POST as createV1Fact } from '../src/app/v1/facts/route';
 import { POST as extractCandidateFacts } from '../src/app/api/ai/extract/route';
+import { buildFactCorrectionPayload } from '../src/lib/fact-presentation';
 import { AIGateway } from '../src/services/ai/Gateway';
 
 const integration = describe.skipIf(!process.env.POSTGRES_URL);
@@ -883,6 +884,40 @@ integration('Route dead ends, Obligations, and reopening', () => {
     );
     expect(completion.status).toBe(200);
     expect((await stepFor(correctedJob)).status).toBe('FOCUS');
+  });
+
+  it('keeps a completion recorded while the correction awaited review', async () => {
+    const id = await confirmed(action('Get your state ID'));
+    const correction = await correct(id, action('Get your state ID card'));
+    const completion = await completeAction(
+      jsonRequest('/api/actions/complete', { actionId: id, idempotencyKey: crypto.randomUUID() })
+    );
+    expect(completion.status).toBe(200);
+    expect((await confirm(correction)).status).toBe(200);
+    expect((await stepFor(correction)).status).toBe('COMPLETED');
+  });
+
+  it('corrects a completed Action without reopening it', async () => {
+    const id = await confirmed(action('Get your state ID'));
+    await completeAction(
+      jsonRequest('/api/actions/complete', { actionId: id, idempotencyKey: crypto.randomUUID() })
+    );
+    const { payload } = await listedFact(id);
+    const correction = await correct(id, buildFactCorrectionPayload(payload, 'Get your ID card'));
+    expect((await confirm(correction)).status).toBe(200);
+    expect(await stepFor(correction)).toMatchObject({
+      title: 'Get your ID card',
+      status: 'COMPLETED',
+    });
+  });
+
+  it('refuses links that would make two Actions wait on each other', async () => {
+    const job = await confirmed(action('Start the job'));
+    const stateId = await confirmed(action('Get your state ID'));
+    await confirmed(requirement(job), stateId);
+    const circular = await propose(requirement(stateId));
+    expect((await confirm(circular, job)).status).toBe(422);
+    expect((await stepFor(stateId)).status).toBe('FOCUS');
   });
 
   it('confirms a waiting Fact whose Action was corrected in the meantime', async () => {

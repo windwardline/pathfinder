@@ -10,14 +10,12 @@ export function activeObligations(confirmedFacts: StoredFact[]): RouteObligation
   return confirmedFacts
     .flatMap(({ id, payload }) => {
       if (payload.key !== 'OBLIGATION') return [];
-      const value = payload.value as {
-        title: string;
-        status: string;
-        startAt: string;
-        endAt?: string;
-      };
-      if (value.status !== 'ACTIVE') return [];
-      return [{ id, title: value.title, startAt: value.startAt, endAt: value.endAt ?? null }];
+      const { title, status, startAt, endAt } = (payload.value ?? {}) as Record<string, unknown>;
+      if (typeof title !== 'string' || !isTime(startAt) || (endAt != null && !isTime(endAt))) {
+        console.error(`Skipping Obligation ${id}: its value is unreadable`);
+        return [];
+      }
+      return status === 'ACTIVE' ? [{ id, title, startAt, endAt: endAt ?? null }] : [];
     })
     .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt) || a.id.localeCompare(b.id));
 }
@@ -32,13 +30,17 @@ export function obligationsAhead(obligations: RouteObligation[], now: Date): Rou
   return obligations.filter(item => Date.parse(item.endAt ?? item.startAt) >= today.getTime());
 }
 
-/** Obligations that start before the end of the next seven local days. */
+/** Obligations for today and the next seven local days. */
 export function obligationsThisWeek(obligations: RouteObligation[], now: Date): RouteObligation[] {
   const limit = startOfLocalDay(now);
   limit.setDate(limit.getDate() + 8);
   return obligationsAhead(obligations, now).filter(
     item => Date.parse(item.startAt) < limit.getTime()
   );
+}
+
+function isTime(value: unknown): value is string {
+  return typeof value === 'string' && !Number.isNaN(Date.parse(value));
 }
 
 function startOfLocalDay(now: Date): Date {

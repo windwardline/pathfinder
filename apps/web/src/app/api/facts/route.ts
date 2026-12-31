@@ -363,7 +363,7 @@ export async function POST(request: Request) {
             : undefined;
           const routeBefore = buildRoute(factsBefore);
           const confirmedAt = new Date();
-          const [updated] = await tx
+          let [updated] = await tx
             .update(factsTable)
             .set({
               status: FactStatus.Confirmed,
@@ -399,6 +399,18 @@ export async function POST(request: Request) {
               throw invalidState('The Fact being corrected is no longer current.');
             }
             reason = RerouteReason.FACT_SUPERSEDED;
+            // The Action may have been completed or reopened since the
+            // correction was written, so its current status wins.
+            const status = actionStatus(superseded);
+            if (status && status !== actionStatus(updated)) {
+              const payload = JSON.parse(updated.factText);
+              payload.value.status = status;
+              [updated] = await tx
+                .update(factsTable)
+                .set({ factText: JSON.stringify(payload) })
+                .where(and(eq(factsTable.id, updated.id), eq(factsTable.userId, userId)))
+                .returning();
+            }
             await recordFactEvent(
               tx,
               superseded.id,
@@ -645,6 +657,11 @@ function linkResolution(
     );
   }
   return JSON.stringify({ ...payload, value: { ...payload.value, resolutionActionId } });
+}
+
+function actionStatus(row: typeof factsTable.$inferSelect): string | undefined {
+  const payload = toDomainFact(row)?.payload;
+  return payload?.key === 'ACTION' ? payload.value?.status : undefined;
 }
 
 function currentFactPredicate(

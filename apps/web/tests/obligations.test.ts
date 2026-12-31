@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { obligationsAhead, obligationsThisWeek } from '../src/lib/obligations';
+import { activeObligations, obligationsAhead, obligationsThisWeek } from '../src/lib/obligations';
 
 const at = (id: string, startAt: string, endAt: string | null = null) => ({
   id,
@@ -32,7 +32,36 @@ describe('Obligations shown beside the Route', () => {
     expect(obligationsAhead(program, new Date('2027-01-10T14:00:00.000Z'))).toHaveLength(1);
   });
 
-  it('limits Today to the next seven local days', () => {
+  it('skips an unreadable Obligation instead of failing the Route', () => {
+    const good = {
+      id: 'good',
+      payload: {
+        key: 'OBLIGATION',
+        value: { title: 'Check-in', status: 'ACTIVE', startAt: '2027-01-05T14:00:00.000Z' },
+      },
+    };
+    const broken = [undefined, null, 'text', { status: 'ACTIVE' }, { ...good.payload.value, startAt: 'soon' }];
+    expect(
+      activeObligations([
+        ...broken.map((value, index) => ({ id: `bad-${index}`, payload: { key: 'OBLIGATION', value } })),
+        good,
+      ]).map(item => item.id)
+    ).toEqual(['good']);
+  });
+
+  it('counts local days, not hours, across a daylight saving change', () => {
+    // Clocks move forward on March 14, 2027.
+    const now = new Date('2027-03-10T17:00:00.000Z');
+    const list = [
+      at('last-minute-of-day-seven', '2027-03-18T03:59:00.000Z'),
+      at('day-eight', '2027-03-18T04:00:00.000Z'),
+    ];
+    expect(obligationsThisWeek(list, now).map(item => item.id)).toEqual([
+      'last-minute-of-day-seven',
+    ]);
+  });
+
+  it('limits Today to today and the next seven local days', () => {
     const now = new Date('2027-01-05T14:00:00.000Z');
     const list = [
       at('last-minute-of-day-seven', '2027-01-13T04:59:00.000Z'),

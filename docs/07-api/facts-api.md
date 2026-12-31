@@ -148,6 +148,9 @@ Required request fields:
 
 The original fact remains Confirmed until the replacement is confirmed. After confirmation, the original fact becomes `SUPERSEDED`.
 
+A replacement Action takes the completion status its original has when the
+replacement is confirmed.
+
 The replacement has a new `fact_id`. Facts that link to the original are not
 rewritten: their stored value keeps the original id, and routing follows
 `superseded_by_fact_id` to the current Fact. `GET /api/facts` returns the

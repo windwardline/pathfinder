@@ -73,6 +73,10 @@ Rollback only after confirming:
 - Recovery path
 - Migration compatibility
 
+Roll forward, not back, past the release that introduced PD-002. Earlier releases
+cannot follow links to a corrected Action, so a person who has one can no longer
+confirm Facts or complete Actions. Their published Route stays readable.
+
 After rollback:
 
 - Verify Route determinism.

@@ -17,7 +17,11 @@ export function buildFactCorrectionPayload(
   } else {
     value.title = wording;
   }
-  if (payload.key === 'ACTION') value.description = context.trim();
+  if (payload.key === 'ACTION') {
+    value.description = context.trim();
+    // Completion is server-owned: confirming carries over the current status.
+    value.status = 'OPEN';
+  }
   if (resolutionActionId) value.resolutionActionId = resolutionActionId;
   else if (resolutionActionId === '') delete value.resolutionActionId;
 

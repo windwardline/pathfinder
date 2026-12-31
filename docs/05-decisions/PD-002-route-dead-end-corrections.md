@@ -27,13 +27,16 @@ Five defects could mislead a person about what comes next:
 - Changing what a blocked step waits on publishes a Reroute, so the Route never
   shows the old reason.
 - A blocked step that no Action resolves says so and links to Facts.
-- Today lists Confirmed active Obligations through the next seven local days.
+- Today lists Confirmed active Obligations for today and the next seven local
+  days.
   Route lists all that have not passed. They are commitments beside the Route,
   not steps, and do not change its order.
 - Explanations do not name a deadline date. The step carries the exact time and
   the browser shows it in the reader's time zone.
 - Correcting an Action or Goal keeps every link to it, including links from
   Facts still awaiting review.
+- Correcting an Action never changes whether it is complete, including when it
+  was completed while the correction awaited review.
 - A completed Action may be reopened. Reopening records its own event,
   Provenance, and Reroute; the completion stays in history.
 
@@ -43,6 +46,13 @@ Sequencing rules are unchanged, so the engine and rule-set versions stand. The
 deadline sentence changes for past Route Versions as well, because explanations
 are rebuilt from the stored snapshot; order, Focus Action, and reason codes do
 not.
+
+A resolving Action may itself be blocked. The Route then shows both steps and
+what each waits on. Links that would make Actions wait on each other are refused.
+
+The release before this one cannot follow links to a corrected Action, so it must
+not be restored once such a correction exists. See the rollback procedure in the
+operational runbook.
 
 ## Explicit Non-Decisions
 
