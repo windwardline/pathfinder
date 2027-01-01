@@ -6,7 +6,9 @@ export function buildFactCorrectionPayload(
   correction: string,
   context = '',
   /** Omit to keep the current link; pass an empty string to remove it. */
-  resolutionActionId?: string
+  resolutionActionId?: string,
+  /** A new date, for an Obligation or a Deadline. */
+  when?: string
 ): FactPayload {
   const wording = correction.trim();
   if (!wording) throw new Error('A correction is required.');
@@ -21,6 +23,14 @@ export function buildFactCorrectionPayload(
     value.description = context.trim();
     // Completion is server-owned: confirming carries over the current status.
     value.status = 'OPEN';
+  }
+  if (when && payload.key === 'DEADLINE') value.dueAt = when;
+  if (when && payload.key === 'OBLIGATION') {
+    if (value.startAt && value.endAt) {
+      const length = Date.parse(value.endAt) - Date.parse(value.startAt);
+      value.endAt = new Date(Date.parse(when) + length).toISOString();
+    }
+    value.startAt = when;
   }
   if (resolutionActionId) value.resolutionActionId = resolutionActionId;
   else if (resolutionActionId === '') delete value.resolutionActionId;

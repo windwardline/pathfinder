@@ -48,6 +48,8 @@ export interface RouteResponse {
   obligations: RouteObligation[];
   proposedCount: number;
   confirmedCount: number;
+  /** A made-up person's Route is loaded. */
+  demonstration: boolean;
   versions: {
     application: string;
     schema: string;
@@ -272,6 +274,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ scenarioId, confirmReplaceExisting }),
     }),
+  clearDemo: () => request<{ success: true }>('/api/demo/seed', { method: 'DELETE' }),
   supersedeFact: (
     factId: string,
     replacementPayload: FactPayload,

@@ -48,3 +48,18 @@ describe('Fact correction presentation', () => {
     expect(canLinkResolution({ key: 'ACTION', value: { status: 'OPEN' } })).toBe(false);
   });
 });
+
+describe('correcting a date', () => {
+  it('moves an appointment and keeps its length', () => {
+    const payload = {
+      key: 'OBLIGATION' as const,
+      value: { title: 'Officer', status: 'ACTIVE', startAt: '2027-01-08T15:00:00.000Z', endAt: '2027-01-08T16:00:00.000Z' },
+    };
+    const { value } = buildFactCorrectionPayload(payload, 'Officer', '', undefined, '2027-01-09T18:30:00.000Z');
+    expect(value).toMatchObject({ startAt: '2027-01-09T18:30:00.000Z', endAt: '2027-01-09T19:30:00.000Z' });
+  });
+  it('moves a due date', () => {
+    const payload = { key: 'DEADLINE' as const, value: { title: 'Form', dueAt: '2027-01-08T15:00:00.000Z', targetActionId: 'a' } };
+    expect(buildFactCorrectionPayload(payload, 'Form', '', undefined, '2027-01-12T15:00:00.000Z').value.dueAt).toBe('2027-01-12T15:00:00.000Z');
+  });
+});

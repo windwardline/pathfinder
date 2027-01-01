@@ -27,6 +27,8 @@ export interface GuideRecord extends GuideMarker {
   tell?: string[];
   /** Where to find the office. */
   link?: { label: string; url: string };
+  /** The official form the step asks for. */
+  form?: { label: string; url: string };
   /** Read before acting on the step, so it is shown first. */
   notice?: string;
   /** What the step opens beyond this route. */

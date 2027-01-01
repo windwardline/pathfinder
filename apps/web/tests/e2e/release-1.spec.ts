@@ -71,12 +71,13 @@ test('AT-001, AT-002, and AT-008: seeded Route completes and explains a meaningf
   await expect(page.getByText(/HARD_PREREQUISITE/)).toBeVisible();
   await expect(page.getByText(/HIGH_UNLOCK_VALUE/)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Mark as complete' }).click();
+  await page.getByRole('button', { name: 'I did this', exact: true }).click();
 
-  const dialog = page.getByRole('dialog', { name: 'You completed an Action' });
+  const dialog = page.getByRole('dialog', { name: /^Done: / });
   await expect(dialog).toBeVisible();
-  const available = dialog.locator('dt', { hasText: 'Became available' }).locator('..').locator('dd');
-  await expect(available).toContainText('Complete employment onboarding at Harbor Light Logistics');
+  const row = (label: string) => dialog.locator('dt', { hasText: label }).locator('..').locator('dd');
+  const available = row('You can also do');
+  await expect(row('Next')).toContainText('Complete employment onboarding at Harbor Light Logistics');
   await expect(available).toContainText('Submit the housing application at Riverside Commons');
   await expect(available).toContainText('Open a checking account');
   await dialog.getByRole('button', { name: 'Back to your Route' }).click();
@@ -283,6 +284,66 @@ test('demonstration mode requires an explicit replacement confirmation', async (
   await page.getByLabel(/I understand this replaces my current Route data/).check();
   await load.click();
   await expect(page.getByRole('heading', { name: 'Every Action on your Route is complete' })).toBeVisible();
+
+  // The made-up person is named for as long as they are loaded, and can be cleared.
+  const banner = page.getByRole('complementary', { name: 'Made-up person' });
+  await banner.getByRole('button', { name: 'Clear it and start mine' }).click();
+  await banner.getByRole('button', { name: 'Clear everything' }).click();
+  await expect(banner).toHaveCount(0);
+  await expect(page.getByText('Try it with a made-up person first')).toBeVisible();
+});
+
+test('a real Route is never offered a demonstration that would replace it', async ({ page }) => {
+  await confirmFact(page, 'ACTION', openAction('Call the clinic'));
+  await page.goto('/account');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Scenario')).toHaveCount(0);
+});
+
+test('a step can be finished and undone from the Route page, and the page prints open', async ({ page }) => {
+  await confirmFact(page, 'ACTION', openAction('Call the clinic'));
+  await confirmFact(page, 'ACTION', openAction('Open an account'));
+  await page.goto('/route');
+  await page.getByRole('button', { name: /^Open an account/ }).click();
+  await page.getByRole('button', { name: 'I did this: Open an account' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Done: Open an account' });
+  await dialog.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: /^Open an account/ })).toBeVisible();
+
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  for (const step of await page.locator('main ol button[aria-expanded]').all()) {
+    await expect(step).toHaveAttribute('aria-expanded', 'true');
+  }
+});
+
+test('an appointment takes two answers, and its date can be corrected', async ({ page }) => {
+  await confirmFact(page, 'ACTION', openAction('Call the clinic'));
+  const local = (days: number) =>
+    page.evaluate(offset => {
+      const day = new Date();
+      day.setDate(day.getDate() + offset);
+      const pad = (part: number) => String(part).padStart(2, '0');
+      return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}T10:30`;
+    }, days);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Add an appointment' }).click();
+  await page.getByLabel('What is it?').fill('Meet my probation officer');
+  await page.getByLabel('When?').fill(await local(2));
+  await page.getByRole('button', { name: 'Save appointment' }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+  const list = page.getByRole('region', { name: 'Your Obligations' });
+  await expect(list).toContainText('Meet my probation officer');
+
+  await page.goto('/facts');
+  const fact = page.locator('li').filter({ hasText: 'Meet my probation officer' });
+  await fact.getByRole('button', { name: 'Correct' }).click();
+  await fact.getByLabel('Date and time').fill(await local(3));
+  await fact.getByRole('button', { name: 'Save Proposed correction' }).click();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await page.goto('/');
+  await expect(list.locator('time')).toHaveCount(1);
+  const moved = await page.evaluate(value => new Date(value).toISOString(), await local(3));
+  await expect(list.locator('time')).toHaveAttribute('datetime', moved);
 });
 
 test('accessibility gate: primary signed-in surfaces have no serious violations', async ({ page }) => {
@@ -315,8 +376,8 @@ test('mobile acceptance: the Focus Action and Reroute remain available at 390px'
   ).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Mark as complete' }).click();
-  await expect(page.getByRole('dialog', { name: 'You completed an Action' })).toBeVisible();
+  await page.getByRole('button', { name: 'I did this', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: /^Done: / })).toBeVisible();
 });
 
 type Page = import('@playwright/test').Page;
@@ -359,7 +420,7 @@ test('a Requirement linked at confirmation unblocks its Action when the resolvin
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Get your state ID' })).toBeVisible();
-  await page.getByRole('button', { name: 'Mark as complete' }).click();
+  await page.getByRole('button', { name: 'I did this', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
   await expect(page.getByRole('heading', { name: 'Start the job' })).toBeVisible();
 });
@@ -431,17 +492,17 @@ test.describe('in a reader\'s own time zone', () => {
 test('a mistaken completion can be undone at once or later from the Route', async ({ page }) => {
   await confirmFact(page, 'ACTION', openAction('Get your state ID'));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Mark as complete' }).click();
+  await page.getByRole('button', { name: 'I did this', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Get your state ID' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Mark as complete' }).click();
+  await page.getByRole('button', { name: 'I did this', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
   await page.goto('/route');
-  await page.getByRole('button', { name: '1 completed Action' }).click();
-  await page.getByRole('button', { name: 'Mark Get your state ID as not complete' }).click();
-  await expect(page.getByRole('dialog', { name: 'You reopened an Action' })).toBeVisible();
+  await page.getByRole('button', { name: '1 done' }).click();
+  await page.getByRole('button', { name: 'Not done: Get your state ID' }).click();
+  await expect(page.getByRole('dialog', { name: 'Back on your Route: Get your state ID' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
-  await expect(page.getByRole('button', { name: /Get your state ID/ })).toContainText('Focus');
+  await expect(page.getByRole('button', { name: /^Get your state ID/ })).toContainText('Focus');
 });

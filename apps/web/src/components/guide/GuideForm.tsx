@@ -41,8 +41,10 @@ const ORDER: AnswerField[] = ['papers', 'formIssuedOn', 'releasedOn', 'born', 's
 
 const field =
   'min-h-11 w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-base sm:max-w-56 sm:text-sm';
-export function GuideForm() {
-  const { state, submit, send, pending, values, errors, resultRef, formRef, problemSending } =
+export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
+  const {
+    state, submit, send, change, pending, values, errors, resultRef, formRef, problemSending, answerBelow,
+  } =
     useGuideForm<GuideState>(buildGuide, { status: 'idle' }, ORDER);
   const choice = (
     name: string,
@@ -88,8 +90,10 @@ export function GuideForm() {
         action={submit}
         onSubmit={send}
         noValidate
+        onChange={change}
         className="guide-form space-y-6"
       >
+        {answerBelow}
         <Question legend="Which of these do you have?">
           <div className="grid sm:grid-cols-2">
             {PAPERS.map(paperChoice('papers'))}
@@ -167,7 +171,11 @@ export function GuideForm() {
             </p>
           )}
           <div className="mt-5">
-            <GuideRoute result={state.result}>
+            <GuideRoute
+              result={state.result}
+              foodOpen={foodOpen}
+              relative={values.relative?.[0]}
+            >
               <div className="guide-actions mt-5 space-y-4">
                 {state.result.kind === 'route' && (
                   <SaveGuide

@@ -123,12 +123,12 @@ export function FocusActionCard({
             {completing ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Completing…
+                Saving…
               </>
             ) : (
               <>
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Mark as complete
+                I did this
               </>
             )}
           </button>

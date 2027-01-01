@@ -55,6 +55,12 @@ const VDH_FAQ: RuleSource = {
   edition: '12/16/2026',
   checkedOn: CHECKED,
 };
+const SNAP_MANUAL: RuleSource = {
+  label: 'Virginia SNAP Manual, Part VII.G',
+  url: 'https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/snap/snap-manual/Entire-Manual-eff-10012025.pdf',
+  edition: 'Transmittal 36, 10/01/2025',
+  checkedOn: CHECKED,
+};
 const VDH_ID_LIST: RuleSource = {
   label: 'Virginia Department of Health, ID requirements',
   url: 'https://www.vdh.virginia.gov/vital-records/id-requirements/',
@@ -102,7 +108,7 @@ function step(
   key: StepKey,
   source: RuleSource,
   rule: Pick<StepRule, 'kind' | 'requires' | 'yields' | 'costCents' | 'planDays'> &
-    Partial<Pick<StepRule, 'costLabel' | 'mailOption'>>
+    Partial<Pick<StepRule, 'costLabel' | 'mailOption' | 'also'>>
 ): StepRule {
   return {
     id: `va-id.step.${key}`,
@@ -200,6 +206,7 @@ export const VIRGINIA_ID: Rulebook = {
       planDays: 0,
     }),
     step('gather-ssn', DMV_141, {
+      also: [SNAP_MANUAL],
       kind: 'gather',
       requires: [],
       yields: ['ssn-paper'],

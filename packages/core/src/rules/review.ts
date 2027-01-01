@@ -8,7 +8,9 @@ export function isOverdue(rule: { source: Pick<RuleMeta['source'], 'checkedOn'> 
 }
 
 export function overdueRules(book: RuleSet, today: string): RuleMeta[] {
-  return [...book.uses, ...book.steps].filter(rule => isOverdue(rule, today));
+  return [...book.uses, ...book.steps].filter(rule =>
+    [rule.source, ...(rule.also ?? [])].some(source => isOverdue({ source }, today))
+  );
 }
 
 /** True only when every question has an answer, the official sources read for it, and a date. */

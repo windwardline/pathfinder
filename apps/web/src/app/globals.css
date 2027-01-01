@@ -212,6 +212,19 @@ body {
   }
 }
 
+/* No button until the last question shows, so nobody asks for a route too early. */
+@supports selector(:has(a)) {
+  .food-form:not(:has([name='citizen']:checked)) .food-submit,
+  .food-form:has([name='citizen'][value='yes']:checked):not(:has([name='staying']:checked))
+    .food-submit,
+  .food-form:has([name='citizen'][value='yes']:checked):has(
+      [name='staying'][value='program']:checked
+    ):not(:has([name='treatment']:checked))
+    .food-submit {
+    display: none;
+  }
+}
+
 /* Numbered here, so a hidden follow-up never leaves a gap in the count. */
 .guide-form {
   counter-reset: guide-question;
@@ -228,6 +241,22 @@ body {
 }
 
 @media print {
+  /* Paper is white, whatever the screen's colors. */
+  :root:root:root {
+    color-scheme: light;
+    --paper: #fff;
+    --surface: #fff;
+    --raised: #fff;
+    --hairline: #c9c9c0;
+    --ink: #000;
+    --ink-soft: #333;
+    --ink-faint: #444;
+    --spruce: #17594e;
+    --spruce-soft: #fff;
+    --spruce-ink: #0f3d36;
+    --amber: #5c3f0f;
+    --amber-soft: #fff;
+  }
   .public-chrome,
   .guide-form,
   .guide-actions,

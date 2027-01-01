@@ -2,23 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 import { RerouteRecord } from '@/lib/client-api';
+import { summarizeReroute } from '@/lib/reroute-summary';
 import { X } from 'lucide-react';
 
-const REASON_LABELS: Record<string, string> = {
-  FACT_CONFIRMED: 'You confirmed a fact',
-  FACT_SUPERSEDED: 'A Fact was updated',
-  FACT_REJECTED: 'A fact was rejected',
-  ACTION_COMPLETED: 'You completed an Action',
-  ACTION_REOPENED: 'You reopened an Action',
-  DEADLINE_CHANGED: 'A deadline changed',
-  MANUAL_REFRESH: 'Your Route was refreshed',
-  FACT_EXPIRED: 'A Fact is no longer current',
-};
-
 /**
- * The Reroute experience: after a confirmed change, explain what changed,
- * why, what moved, what became blocked, and what became available — from the
- * structured Route Difference, never inferred client-side.
+ * The Reroute experience: after a confirmed change, say what it means for the
+ * reader, from the structured Route Difference. Route History has the rest.
  */
 export function RerouteSummary({
   reroute,
@@ -32,7 +21,7 @@ export function RerouteSummary({
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const { difference } = reroute;
+  const { title, rows } = summarizeReroute(reroute);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -67,8 +56,8 @@ export function RerouteSummary({
               <p className="text-xs font-medium uppercase tracking-widest text-spruce">
                 Your Route was updated
               </p>
-              <h2 id="reroute-title" className="mt-1.5 font-serif text-2xl">
-                {REASON_LABELS[reroute.reason] ?? 'Your circumstances changed'}
+              <h2 id="reroute-title" className="mt-1.5 font-serif text-2xl [overflow-wrap:anywhere]">
+                {title}
               </h2>
             </div>
             <button
@@ -81,70 +70,17 @@ export function RerouteSummary({
             </button>
           </div>
 
-          <dl className="mt-6 space-y-4 text-sm">
-          {difference.focusActionChanged && difference.newFocus && (
-            <DiffSection label="Your new Focus Action">
-              <span className="font-serif text-base">{difference.newFocus.title}</span>
-            </DiffSection>
+          {rows.length > 0 && (
+            <dl className="mt-6 space-y-4 text-sm">
+              {rows.map(row => (
+                <DiffSection key={row.label} label={row.label} tone={row.tone}>
+                  <span className={row.label === 'Next' ? 'font-serif text-lg leading-snug' : undefined}>
+                    {row.text}
+                  </span>
+                </DiffSection>
+              ))}
+            </dl>
           )}
-          {difference.completed.length > 0 && (
-            <DiffSection label="Completed">
-              {difference.completed.map(s => s.title).join(', ')}
-            </DiffSection>
-          )}
-          {(difference.reopened?.length ?? 0) > 0 && (
-            <DiffSection label="Reopened">
-              {difference.reopened?.map(s => s.title).join(', ')}
-            </DiffSection>
-          )}
-          {difference.newlyAvailable.length > 0 && (
-            <DiffSection label="Became available" tone="spruce">
-              {difference.newlyAvailable.map(s => s.title).join(', ')}
-            </DiffSection>
-          )}
-          {difference.newlyBlocked.length > 0 && (
-            <DiffSection label="Became blocked" tone="amber">
-              {difference.newlyBlocked.map(s => s.title).join(', ')}
-            </DiffSection>
-          )}
-          {(difference.blockerChanges?.length ?? 0) > 0 && (
-            <DiffSection label="Now waiting on" tone="amber">
-              {difference.blockerChanges
-                ?.map(change => `${change.title}: ${change.newBlockedBy.join(', ')}`)
-                .join('; ')}
-            </DiffSection>
-          )}
-          {difference.added.length > 0 && (
-            <DiffSection label="Added to your Route">
-              {difference.added.map(s => s.title).join(', ')}
-            </DiffSection>
-          )}
-          {difference.removed.length > 0 && (
-            <DiffSection label="No longer on your Route">
-              {difference.removed.map(s => s.title).join(', ')}
-            </DiffSection>
-          )}
-          {difference.moved.length > 0 && (
-            <DiffSection label="Moved">
-              {difference.moved.map(m => `${m.title} (#${m.fromRank} → #${m.toRank})`).join(', ')}
-            </DiffSection>
-          )}
-          {difference.deadlineChanges?.length > 0 && (
-            <DiffSection label="Deadline changed" tone="amber">
-              {difference.deadlineChanges.map(change => change.title).join(', ')}
-            </DiffSection>
-          )}
-          {difference.obligationChanges?.length > 0 && (
-            <DiffSection label="Mandatory obligation changed" tone="amber">
-              {difference.obligationChanges.map(change => change.title).join(', ')}
-            </DiffSection>
-          )}
-          {difference.constraintChanges?.length > 0 && (
-            <DiffSection label="Confirmed constraint changed" tone="amber">
-              {difference.constraintChanges.map(change => change.title).join(', ')}
-            </DiffSection>
-          )}
-          </dl>
 
           <button
             onClick={onClose}
@@ -188,7 +124,7 @@ function DiffSection({
       >
         {label}
       </dt>
-      <dd className="min-w-0 leading-relaxed">{children}</dd>
+      <dd className="min-w-0 leading-relaxed [overflow-wrap:anywhere]">{children}</dd>
     </div>
   );
 }

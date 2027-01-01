@@ -20,6 +20,7 @@ import { recordAuditEvent } from '@/lib/audit';
 import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { emitOperationalEvent } from '@/lib/telemetry';
 import { logFailure } from '@/lib/log-failure';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 class ActionMutationError extends Error {
   constructor(
@@ -64,6 +65,8 @@ const CHANGES = {
 
 /** Completes or reopens an Action and atomically publishes its structured Reroute. */
 export async function changeActionStatus(request: Request, mutation: keyof typeof CHANGES) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
   const change = CHANGES[mutation];
   const correlation = correlationId(request);
   const startedAt = performance.now();

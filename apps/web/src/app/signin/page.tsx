@@ -2,7 +2,8 @@ import { auth, signIn } from '@/auth';
 import { redirect } from 'next/navigation';
 import { Compass } from 'lucide-react';
 import { TopoBackdrop } from '@/components/TopoBackdrop';
-import { afterSignIn, signInPath } from '@/lib/after-sign-in';
+import { cookies } from 'next/headers';
+import { RETURN_COOKIE, savedRouteName, signInDestination, signInPath } from '@/lib/after-sign-in';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { signinBlockRedirect } from '@/lib/suppression';
 import Link from 'next/link';
@@ -15,7 +16,9 @@ export default async function SignInPage({
   searchParams: Promise<{ error?: string; next?: string | string[]; deleted?: string }>;
 }) {
   const [session, { error, next, deleted }] = await Promise.all([auth(), searchParams]);
-  const destination = afterSignIn(next);
+  const kept = (await cookies()).get(RETURN_COOKIE)?.value;
+  const destination = signInDestination({ error, next, kept });
+  const saving = savedRouteName(destination);
   if (session?.user) {
     redirect(destination);
   }
@@ -59,10 +62,15 @@ export default async function SignInPage({
         <div className="w-full max-w-sm">
           <h2 className="font-serif text-2xl tracking-tight">Sign in</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-            {destination === '/'
-              ? 'Enter your email and we’ll send you a sign-in link. No password to remember.'
-              : 'Enter your email to save your ID route. We’ll send you a sign-in link. No password to remember.'}
+            {saving
+              ? `Enter your email to save your ${saving}. We’ll send you a sign-in link. No password to remember.`
+              : 'Enter your email and we’ll send you a sign-in link. No password to remember.'}
           </p>
+          {saving && (
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              Your answers are only in this browser, so open the link here too.
+            </p>
+          )}
 
           {deleted === '1' && !error && (
             <p role="status" className="mt-4 rounded-lg bg-raised px-4 py-3 text-sm">
@@ -98,6 +106,17 @@ export default async function SignInPage({
               const blocked = await signinBlockRedirect(process.env.RESEND_API_KEY, email);
               if (blocked) {
                 redirect(signInPath(destination, 'Undeliverable'));
+              }
+              const jar = await cookies();
+              if (destination === '/') jar.delete(RETURN_COOKIE);
+              else {
+                jar.set(RETURN_COOKIE, destination, {
+                  httpOnly: true,
+                  sameSite: 'lax',
+                  secure: process.env.VERCEL === '1',
+                  path: '/signin',
+                  maxAge: 24 * 60 * 60,
+                });
               }
               await signIn('resend', {
                 email,

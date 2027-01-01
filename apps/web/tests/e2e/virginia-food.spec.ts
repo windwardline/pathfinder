@@ -74,9 +74,37 @@ test('someone who is not a citizen, or not sure, is sent to free legal help', as
 
 test('a missing answer is named and focused', async ({ page }) => {
   await page.goto('/virginia-food');
-  await page.getByRole('button', { name: 'Show my route' }).click();
-  await expect(page.locator('#citizen-error')).toBeVisible();
-  await expect(page.locator('[name="citizen"]').first()).toBeFocused();
+  const show = page.getByRole('button', { name: 'Show my route' });
+  await expect(show).toBeHidden();
+  await group(page, 'Are you a U.S. citizen?').getByLabel('Yes').check();
+  await page.getByLabel('On my own, or with someone').check();
+  await show.click();
+  await expect(page.locator('#money-error')).toBeVisible();
+  await expect(page.locator('[name="money"]').first()).toBeFocused();
+
+  await page.getByLabel(/^Less than \$150 coming in/).check();
+  await expect(page.locator('#money-error')).toHaveCount(0);
+});
+
+test('"None of these" and a paper cannot both be chosen', async ({ page }) => {
+  await page.goto('/virginia-food');
+  await group(page, 'Are you a U.S. citizen?').getByLabel('Yes').check();
+  await page.getByLabel('On my own, or with someone').check();
+  const form = page.getByLabel('Prison release form');
+  const none = page.getByLabel('None of these');
+  await form.check();
+  await none.check();
+  await expect(form).not.toBeChecked();
+  await form.check();
+  await expect(none).not.toBeChecked();
+});
+
+test('a failed sign-in link still leads back to saving the route', async ({ page, context }) => {
+  await context.addCookies([
+    { name: 'pf-return', value: '/virginia-food/save', url: `${ORIGIN}/signin`, httpOnly: true },
+  ]);
+  await page.goto('/signin?error=Verification');
+  await expect(page.getByText('save your food route')).toBeVisible();
 });
 
 test('the food guide works with the keyboard alone', async ({ page, browserName }) => {

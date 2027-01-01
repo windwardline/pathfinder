@@ -12,6 +12,7 @@ import {
   loadRouteHistory,
 } from '@/lib/route-service';
 import { logFailure } from '@/lib/log-failure';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 const requestSchema = z.object({
   trigger_type: z.enum([
@@ -70,6 +71,8 @@ export async function GET(request: Request) {
  * inventing a new Reroute when no structured difference exists.
  */
 export async function POST(request: Request) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
   const correlation = correlationId(request);
   const session = await auth();
   if (!session?.user?.id) {

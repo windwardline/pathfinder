@@ -24,6 +24,10 @@ const OFFICES = {
   label: 'Find your local office',
   url: 'https://www.dss.virginia.gov/localagency/',
 };
+const FORM = {
+  label: 'See or print the form (PDF)',
+  url: 'https://dss.virginia.gov/media/vdss/benefit-programs/documents/snap/Application-for-Benefits-eng.pdf',
+};
 
 export const foodText = {
   title: 'Get food with SNAP',
@@ -103,6 +107,7 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
           ...(noAddress ? ['No address? Describe where you stay.'] : []),
           ...fast.todo,
         ],
+        form: FORM,
         bring: [],
         notes: [
           ...fast.notes,
@@ -119,6 +124,7 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         why: 'In a treatment program, staff turn in the application for you. Your first month counts from the day they do.',
         goTo: 'The staff at your program',
         todo: ['Ask who handles SNAP, and ask them to send yours today.', FAST_PAGE, ...fast.todo],
+        form: FORM,
         bring: [],
         notes: [
           ...fast.notes,

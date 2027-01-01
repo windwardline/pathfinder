@@ -8,8 +8,11 @@ import { provenanceIntegrityHash } from '@/lib/provenance';
 import { createProvenanceSchema } from '@/lib/validation';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { logFailure } from '@/lib/log-failure';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 export async function POST(request: Request) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
   const correlation = correlationId(request);
   const session = await auth();
   if (!session?.user?.id) {

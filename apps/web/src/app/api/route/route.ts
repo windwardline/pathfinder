@@ -8,6 +8,7 @@ import {
   loadFactRows,
   toDomainFact,
 } from '@/lib/route-service';
+import { isDemonstration } from '@/lib/demonstration';
 import { activeObligations } from '@/lib/obligations';
 import { emitOperationalEvent } from '@/lib/telemetry';
 import { APP_VERSION, SCHEMA_VERSION } from '@/lib/release';
@@ -30,6 +31,7 @@ export async function GET(request?: Request) {
 
     const rows = await loadFactRows(session.user.id);
     const route = await loadCurrentRoute(session.user.id);
+    const demonstration = rows.length > 0 && (await isDemonstration(session.user.id));
     const confirmedRows = rows.filter(row => row.status === FactStatus.Confirmed);
     emitOperationalEvent({
       correlationId: correlation,
@@ -56,6 +58,7 @@ export async function GET(request?: Request) {
         ),
         proposedCount: rows.filter(row => row.status === FactStatus.Proposed).length,
         confirmedCount: confirmedRows.length,
+        demonstration,
         versions: {
           application: APP_VERSION,
           schema: SCHEMA_VERSION,

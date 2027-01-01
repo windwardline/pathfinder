@@ -121,6 +121,12 @@ describe('what the food guide tells people', () => {
     step({ ...caseOne, staying: 'program', treatment: 'yes' }, 'apply-with-staff'),
   ];
 
+  it('links the form where it tells someone to fill it in', () => {
+    for (const apply of applySteps) {
+      expect(apply.form?.url).toMatch(/^https:\/\/dss\.virginia\.gov\/.*Application-for-Benefits.*\.pdf$/);
+    }
+  });
+
   it('says which page the office needs to check for seven-day service', () => {
     for (const apply of applySteps) {
       expect(apply.todo?.join(' ')).toContain('“Expedited Service for SNAP Benefits”');

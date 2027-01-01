@@ -33,6 +33,7 @@ export function useGuideForm<State extends FormState>(
   const [posted, submit] = useActionState<State, FormData>(build, idle);
   const [sent, setSent] = useState<State | null>(null);
   const [unreachable, setUnreachable] = useState(false);
+  const [fixed, setFixed] = useState<readonly string[]>([]);
   const [pending, startSending] = useTransition();
   const resultRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -45,14 +46,31 @@ export function useGuideForm<State extends FormState>(
     startSending(async () => {
       try {
         setSent(await build(state, form));
+        setFixed([]);
       } catch {
         setUnreachable(true);
       }
     });
   };
 
+  /** Clears a question's message once it is answered, and keeps "None of these" alone. */
+  const change = (event: FormEvent<HTMLFormElement>) => {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement)) return;
+    setFixed(names => [...names, field.name]);
+    if (field.type !== 'checkbox' || !field.checked) return;
+    for (const other of event.currentTarget.querySelectorAll<HTMLInputElement>(
+      `input[type='checkbox'][name='${field.name}']`
+    )) {
+      if (other !== field && (field.value === 'none' || other.value === 'none')) other.checked = false;
+    }
+  };
+
   useEffect(() => {
-    if (state.status === 'answered') resultRef.current?.focus();
+    if (state.status === 'answered') {
+      resultRef.current?.focus({ preventScroll: true });
+      resultRef.current?.scrollIntoView({ block: 'start' });
+    }
     if (state.status === 'invalid') {
       const first = order.find(name => state.errors?.[name]);
       formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
@@ -63,11 +81,22 @@ export function useGuideForm<State extends FormState>(
     state,
     submit,
     send,
+    change,
     pending,
     resultRef,
     formRef,
     values: state.values ?? {},
-    errors: state.errors ?? {},
+    errors: Object.fromEntries(
+      Object.entries(state.errors ?? {}).filter(([name]) => !fixed.includes(name))
+    ) as Partial<Record<string, string>>,
+    /** For a reader whose browser ran no script and so opened at the top. */
+    answerBelow: state.status === 'answered' && (
+      <p>
+        <a href="#guide-result" className="inline-block py-3 text-sm text-spruce underline underline-offset-2">
+          Your answer is below
+        </a>
+      </p>
+    ),
     problemSending: unreachable && (
       <p role="alert" className="mt-3 text-sm font-medium text-brick">
         Pathfinder could not be reached. Your answers are still here. Check your connection and try

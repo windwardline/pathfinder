@@ -8,6 +8,7 @@ import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { emitOperationalEvent } from '@/lib/telemetry';
 import { logFailure } from '@/lib/log-failure';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 /** The save endpoint for one guide. Everything here is the same for each of them. */
 export function guideSaveHandler<Answers>(guide: {
@@ -23,6 +24,8 @@ export function guideSaveHandler<Answers>(guide: {
   });
 
   return async function POST(request: Request) {
+    const refused = refuseCrossSite(request);
+    if (refused) return refused;
     const correlation = correlationId(request);
     const startedAt = performance.now();
     const reject = (status: number, code: string, message: string, retryable = false) =>

@@ -5,6 +5,7 @@ import { auth } from '@/auth';
 import { apiError, correlationId } from '@/lib/api-response';
 import { factPayloadSchema } from '@/lib/validation';
 import { forwardFactTransition, requestBody } from '../transition';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 const schema = z.object({
   replacement_value: z.unknown(),
@@ -14,6 +15,8 @@ const schema = z.object({
 });
 
 export async function POST(request: Request, context: { params: Promise<{ factId: string }> }) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
   const session = await auth();
   if (!session?.user?.id) {
     return apiError({ status: 401, code: 'UNAUTHORIZED', message: 'Unauthorized', correlationId: correlationId(request) });

@@ -26,21 +26,13 @@ export function GuideDetails({
       {(guide.goTo || guide.link) && (
         <Row term="Go to">
           <WithPhones text={guide.goTo ?? ''} />
-          {guide.link && (
-            <a
-              href={guide.link.url}
-              target="_blank"
-              rel="noreferrer"
-              className="guide-source -my-1.5 block w-fit py-3 text-spruce underline underline-offset-2"
-            >
-              {guide.link.label}
-            </a>
-          )}
+          {guide.link && <Outside {...guide.link} />}
         </Row>
       )}
       {guide.todo && guide.todo.length > 0 && (
         <Row term="Do">
           <Lines items={guide.todo} />
+          {guide.form && <Outside {...guide.form} />}
         </Row>
       )}
       {guide.tell && guide.tell.length > 0 && (
@@ -73,6 +65,19 @@ export function GuideDetails({
       </Row>
       </dl>
     </>
+  );
+}
+
+function Outside({ label, url }: { label: string; url: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className="guide-source -my-1.5 block w-fit py-3 text-spruce underline underline-offset-2"
+    >
+      {label}
+    </a>
   );
 }
 

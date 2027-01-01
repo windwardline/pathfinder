@@ -167,7 +167,7 @@ const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepTe
     title: 'Find a paper that shows your Social Security number',
     why: 'DMV asks for your number. If you do not know it, you need a paper that shows all nine digits.',
     bring: SSN_PAPERS,
-    notes: ['You need one of these.'],
+    notes: ['You need one of these.', 'None of these? Ask a Social Security office for form SS-5.'],
   }),
   'state-id': (step, plan) => ({
     title: 'Apply for your state ID',

@@ -1,10 +1,24 @@
 import type { ReactNode } from 'react';
-import { DMV_LIST_URL, PHONE, guideText } from '@/lib/guide/copy';
+import Link from 'next/link';
+import { DMV_LIST_URL, PHONE, guideText, paperNames } from '@/lib/guide/copy';
+import { GUIDES } from '@/lib/guide/guides';
 import type { GuideResult, GuideStep } from '@/lib/guide/result';
 import { GuideDetails } from './GuideDetails';
 
 /** The answer: a route, an honest "no confirmed way", or where to go instead. */
-export function GuideRoute({ result, children }: { result: GuideResult; children?: ReactNode }) {
+export function GuideRoute({
+  result,
+  foodOpen = false,
+  relative,
+  children,
+}: {
+  result: GuideResult;
+  /** Whether the food guide can be visited. */
+  foodOpen?: boolean;
+  /** The answer about a relative, if that was asked. */
+  relative?: string;
+  children?: ReactNode;
+}) {
   if (result.kind === 'not-covered') {
     return (
       <div className="text-sm leading-relaxed">
@@ -31,8 +45,18 @@ export function GuideRoute({ result, children }: { result: GuideResult; children
       <div className="space-y-3 text-sm leading-relaxed">
         <p>
           You need a birth certificate first, and we did not find a confirmed way to order one with
-          what you have. Any of these would open the way:
+          what you have.
         </p>
+        {foodOpen && result.two.includes(paperNames['medicaid-card'].name) && (
+          <p>
+            Start with food and Medicaid. You can apply for both with no ID, and a Medicaid card
+            counts as one of two papers that open the way.{' '}
+            <Link href={GUIDES['va-food'].path} className="inline-block py-3 text-spruce underline underline-offset-2">
+              Get food in Virginia
+            </Link>
+          </p>
+        )}
+        <p>Any of these would open the way:</p>
         <div>
           <h3 className="font-medium">One of these</h3>
           <ul className="mt-1 list-disc space-y-0.5 pl-4">
@@ -49,10 +73,12 @@ export function GuideRoute({ result, children }: { result: GuideResult; children
             ))}
           </ul>
         </div>
-        <p>
-          Or a close relative with ID can order it for you: your mother, father, grandparent,
-          husband, wife, or an adult brother or sister.
-        </p>
+        {relative !== 'no' && (
+          <p>
+            Or a close relative with ID can order it for you: your mother, father, grandparent,
+            husband, wife, or an adult brother or sister.
+          </p>
+        )}
         <p>{guideText.probationOfficer}</p>
         <p>Call and ask what else they accept.</p>
         <Contact phone={PHONE.vdh} />

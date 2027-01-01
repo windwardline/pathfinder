@@ -17,6 +17,7 @@ export interface StepText {
   todo?: string[];
   tell?: string[];
   link?: { label: string; url: string };
+  form?: { label: string; url: string };
   notice?: string;
   alsoUnlocks?: string;
 }

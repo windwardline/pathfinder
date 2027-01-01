@@ -9,3 +9,9 @@ export function formatLocalDateTime(iso: string, options: { weekday?: boolean } 
     minute: '2-digit',
   });
 }
+
+/** A stored instant as a date-and-time field wants it, in the reader's own time zone. */
+export function toLocalInput(iso: string): string {
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}

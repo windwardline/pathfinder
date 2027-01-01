@@ -1,12 +1,13 @@
 'use client';
 
 import type { GuideId } from '@pathfinder/core';
-import { useState } from 'react';
 import Link from 'next/link';
 import { Loader2, ArrowRight } from 'lucide-react';
-import { api, RerouteRecord } from '@/lib/client-api';
 import { obligationsThisWeek } from '@/lib/obligations';
+import { useActionStatus } from '@/lib/use-action-status';
 import { useRouteData } from '@/lib/use-route-data';
+import { AddAppointment } from './AddAppointment';
+import { DemonstrationBanner } from './DemonstrationBanner';
 import { FocusActionCard } from './FocusActionCard';
 import { RerouteSummary } from './RerouteSummary';
 import { EmptyState } from './EmptyState';
@@ -21,38 +22,7 @@ import { PendingGuide } from './guide/PendingGuide';
  */
 export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
   const { data, loading, error, refresh } = useRouteData();
-  const [completing, setCompleting] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [reroute, setReroute] = useState<RerouteRecord | null>(null);
-  const [undoActionId, setUndoActionId] = useState<string | null>(null);
-
-  const complete = async (actionId: string) => {
-    setCompleting(actionId);
-    setActionError(null);
-    try {
-      const result = await api.completeAction(actionId);
-      await refresh();
-      if (result.reroute) {
-        setReroute(result.reroute);
-        setUndoActionId(actionId);
-      }
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : 'The Action could not be completed.');
-    } finally {
-      setCompleting(null);
-    }
-  };
-
-  const undo = async (actionId: string) => {
-    setReroute(null);
-    setActionError(null);
-    try {
-      await api.reopenAction(actionId);
-      await refresh();
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : 'The Action could not be reopened.');
-    }
-  };
+  const status = useActionStatus(refresh);
 
   if (loading) {
     return (
@@ -85,11 +55,13 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
           {error} Your last valid Route is shown below.
         </p>
       )}
-      {actionError && (
+      {status.error && (
         <p role="alert" className="mb-6 rounded-lg bg-brick-soft px-4 py-3 text-sm text-brick">
-          {actionError}
+          {status.error}
         </p>
       )}
+
+      {data.demonstration && <DemonstrationBanner onCleared={refresh} />}
 
       <PendingGuide guides={guides} />
 
@@ -128,8 +100,8 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
         <>
           <FocusActionCard
             step={focus}
-            completing={completing === focus.actionId}
-            onComplete={complete}
+            completing={status.busy === focus.actionId}
+            onComplete={status.complete}
             guides={guides}
           />
 
@@ -160,12 +132,10 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
         </>
       )}
 
-      {reroute && (
-        <RerouteSummary
-          reroute={reroute}
-          onClose={() => setReroute(null)}
-          onUndo={undoActionId ? () => undo(undoActionId) : undefined}
-        />
+      <AddAppointment onSaved={refresh} />
+
+      {status.reroute && (
+        <RerouteSummary reroute={status.reroute} onClose={status.close} onUndo={status.undo} />
       )}
     </div>
   );
