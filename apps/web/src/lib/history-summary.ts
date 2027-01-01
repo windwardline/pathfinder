@@ -61,12 +61,13 @@ export function describeHistory({
     })),
     {
       label: 'Now waiting',
-      items: [
-        ...titles(known(difference.newlyBlocked)),
-        ...(difference.blockerChanges ?? []).map(
-          change => `${change.title} (for ${and(change.newBlockedBy)})`
-        ),
-      ],
+      items: titles(known(difference.newlyBlocked)),
+    },
+    {
+      label: 'Still waiting',
+      items: (difference.blockerChanges ?? [])
+        .filter(change => !difference.newlyBlocked?.some(step => step.actionId === change.actionId))
+        .map(change => `${change.title} (for ${and(change.newBlockedBy)})`),
     },
     {
       label: 'Now ready',

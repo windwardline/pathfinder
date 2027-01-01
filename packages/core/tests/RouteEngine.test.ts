@@ -173,6 +173,15 @@ describe('RouteEngine - Golden Fixtures', () => {
     ).toBe('Several steps are ready. This one was added first.');
   });
 
+  it('does not take a step with no stated effort for an easy one', () => {
+    const [first] = buildRoute([
+      { ...actionFact('unknown', 'Apply for a transit pass'), createdAt: new Date(1) },
+      { ...actionFact('easy', 'Call the manager', 'OPEN', '', { effortCost: 1 }), createdAt: new Date(2) },
+    ]).steps;
+    expect(first.actionId).toBe('easy');
+    expect(first.explanation).not.toContain('less effort');
+  });
+
   it('gives the factor that decided, for every factor and with the earlier ones equal', () => {
     const factors = [
       ['blockerReduction', 1, 'Several steps are ready. This one is best done first.'],
@@ -385,21 +394,40 @@ describe('RouteEngine - Golden Fixtures', () => {
     expect(route.steps[0].reasonCodes).toContain('CONFLICT_AVOIDANCE');
   });
 
-  it('blocks an Action when an active confirmed Constraint makes it infeasible', () => {
+  it('keeps a standing Constraint as a note when no Action can take care of it', () => {
+    const curfew = {
+      constraintType: 'TIME',
+      description: 'Home by 9 PM',
+      status: 'ACTIVE',
+      targetActionIds: ['f-work'],
+    };
     const route = buildRoute([
-      actionFact('f-work', 'Travel to employment onboarding'),
+      actionFact('f-work', 'Apply at the warehouse'),
+      domainFact('f-constraint', 'CONSTRAINT', curfew),
+    ]);
+
+    expect(route.focusActionId).toBe('f-work');
+    expect(route.steps[0].blockedBy).toEqual([]);
+    expect(route.steps[0].limits).toEqual(['Home by 9 PM']);
+    expect(route.steps[0].constraintIds).toEqual(['f-constraint']);
+  });
+
+  it('makes an Action wait when another Action takes care of its Constraint', () => {
+    const route = buildRoute([
+      actionFact('f-work', 'Go to work'),
+      actionFact('f-ride', 'Find a ride'),
       domainFact('f-constraint', 'CONSTRAINT', {
         constraintType: 'TRANSPORTATION',
-        description: 'Transportation is not currently available.',
+        description: 'No ride',
         status: 'ACTIVE',
         targetActionIds: ['f-work'],
+        resolutionActionId: 'f-ride',
       }),
     ]);
 
-    expect(route.status).toBe(RouteStatus.BLOCKED);
-    expect(route.focusActionId).toBeUndefined();
-    expect(route.steps[0].status).toBe(RouteStepStatus.BLOCKED);
-    expect(route.steps[0].blockedBy).toContain('Transportation is not currently available.');
+    expect(route.focusActionId).toBe('f-ride');
+    expect(route.steps[1]).toMatchObject({ status: RouteStepStatus.BLOCKED, blockedBy: ['Find a ride'] });
+    expect(route.steps[1].limits).toBeUndefined();
   });
 
   it('derives Deadline urgency from a confirmed Deadline Fact', () => {

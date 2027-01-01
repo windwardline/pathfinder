@@ -44,6 +44,8 @@ export interface GuideRoutePlan {
   steps: PlannedStep[];
   /** Set only when the ID application relies on the prison form. */
   formLastDay?: string;
+  /** The last day the prison form counts as one of two address proofs, when it is one. */
+  formProofDay?: string;
 }
 
 export type GuidePlan =
@@ -214,7 +216,16 @@ function describePlan(
       if (lastDay === undefined) flags.push('form-date-unknown');
       else if (today > lastDay) flags.push('form-over-120-days');
     }
-    if (bring.includes('prison-form') && step === goal && !releaseKnown) {
+    const have =
+      step.key === 'gather-address'
+        ? PAPER_IDS.filter(
+            paper =>
+              held.includes(paper) &&
+              usable.some(use => use.paper === paper && use.purpose.startsWith('residency-'))
+          )
+        : [];
+    const provesAddress = have.includes('prison-form') || (bring.includes('prison-form') && step === goal);
+    if (provesAddress && !releaseKnown) {
       flags.push('release-date-unknown');
     }
     if ([step, ...relied].some(rule => isOverdue(rule, today))) flags.push('rule-overdue');
@@ -225,19 +236,18 @@ function describePlan(
         .filter(other => other.step.yields.some(paper => bring.includes(paper) && !held.includes(paper)))
         .map(other => other.step.key),
       bring,
-      have:
-        step.key === 'gather-address'
-          ? PAPER_IDS.filter(
-              paper =>
-                held.includes(paper) &&
-                usable.some(use => use.paper === paper && use.purpose.startsWith('residency-'))
-            )
-          : [],
+      have,
       flags,
     };
   });
   const reliesOnForm = steps.some(step => step.rule === goal && step.bring.includes('prison-form'));
-  return { kind: 'route', steps, ...(reliesOnForm ? { formLastDay: lastDay } : {}) };
+  const countsForm = steps.some(step => step.have.includes('prison-form'));
+  return {
+    kind: 'route',
+    steps,
+    ...(reliesOnForm ? { formLastDay: lastDay } : {}),
+    ...(countsForm ? { formProofDay: lastDay } : {}),
+  };
 }
 
 function asksFor(requires: AnyOf[], purpose: Purpose): boolean {

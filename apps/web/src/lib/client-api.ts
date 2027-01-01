@@ -25,6 +25,8 @@ export interface RouteStep {
   }>;
   deadline?: string;
   mandatoryObligation?: boolean;
+  /** Standing limits to plan around, such as a curfew. */
+  limits?: string[];
   /** What to bring, cost, and source, for a step saved from a guide. */
   guide?: GuideRecord;
 }

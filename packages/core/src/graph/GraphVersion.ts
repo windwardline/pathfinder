@@ -18,6 +18,8 @@ export class GraphVersion {
   public readonly createdAt: Date;
   public readonly actionBlockers = new Map<string, string[]>();
   public readonly actionConstraintIds = new Map<string, string[]>();
+  /** Standing limits, such as a curfew. They are shown with the Action and never block it. */
+  public readonly actionLimits = new Map<string, string[]>();
 
   constructor(id: string, facts: Fact[]) {
     // 1. Ensure only Confirmed facts are present (ADR-005)
@@ -217,12 +219,15 @@ export class GraphVersion {
             ...(this.actionConstraintIds.get(targetId) ?? []),
             fact.id,
           ]);
-          addResolution(
-            fact.id,
-            targetId,
-            value.resolutionActionId,
-            value.description
-          );
+          if (value.resolutionActionId) {
+            addResolution(fact.id, targetId, value.resolutionActionId, value.description);
+          } else {
+            requireAction(targetId, fact.id);
+            this.actionLimits.set(targetId, [
+              ...(this.actionLimits.get(targetId) ?? []),
+              value.description,
+            ]);
+          }
         }
       } else if (fact.payload.key === 'BLOCKER' && value.active === true) {
         addResolution(

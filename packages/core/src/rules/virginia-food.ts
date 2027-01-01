@@ -55,6 +55,11 @@ const FEDERAL = source(
   '7 CFR 273.11(n)',
   'https://www.law.cornell.edu/cfr/text/7/273.11'
 );
+const CALL_211 = source('211 Virginia', 'https://211virginia.org/');
+const FOOD_BANKS = source(
+  'Federation of Virginia Food Banks',
+  'https://vafoodbanks.org/find-food/'
+);
 const LEGAL_AID = source('Virginia Law Help', 'https://www.virginialawhelp.org/');
 
 export type FoodStepKey =
@@ -134,6 +139,8 @@ export const VIRGINIA_FOOD: FoodRulebook = {
     finding('drug-felony', STATUTE, 'A drug felony alone is not a reason to refuse SNAP.'),
     finding('medicaid-work', MEDICAID_WORK, 'Some adults must show work from March 1, 2027. People released in the last three months are exempt.'),
     finding('legal-aid', LEGAL_AID, 'Free legal help at 866-534-5243.'),
+    finding('call-211', CALL_211, 'A free, confidential service, reached by dialing 2-1-1, that connects people with food and other help. Live help is listed Monday to Friday, 9 a.m. to 5 p.m.'),
+    finding('food-banks', FOOD_BANKS, 'Finds food near a zip code. The state’s own food page links to it. It does not say what a pantry asks for.'),
   ],
   steps: [
     step('apply-snap', SNAP_PAGE, ['fast-page', 'voting', 'filing', 'first-month', 'seven-days', 'thirty-days', 'household', 'no-address', ...NOTICE]),

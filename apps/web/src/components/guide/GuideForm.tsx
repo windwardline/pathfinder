@@ -41,7 +41,7 @@ const ADDRESS: PaperId[] = [
 const ORDER: AnswerField[] = ['papers', 'formIssuedOn', 'releasedOn', 'born', 'ssn', 'address'];
 
 const field =
-  'min-h-11 w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-base sm:max-w-56 sm:text-sm';
+  'min-h-11 w-full rounded-lg border border-field bg-surface px-3 py-2 text-base sm:max-w-56 sm:text-sm';
 export function GuideForm({ foodOpen, signedIn }: { foodOpen: boolean; signedIn: boolean }) {
   const {
     state, submit, send, change, pending, values, errors, resultRef, formRef, problemSending, answerBelow, outOfDate,

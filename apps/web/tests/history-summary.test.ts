@@ -52,6 +52,12 @@ describe('what Route History says', () => {
     expect(entry('FACT_CONFIRMED', { newlyBlocked: [ref('Start the job')] }).headline).toBe(
       'Now waiting: Start the job'
     );
+    // This step was waiting before, so it is not news that it waits.
+    expect(
+      entry('FACT_CONFIRMED', {
+        blockerChanges: [{ ...ref('Start the job'), previousBlockedBy: ['Get an ID'], newBlockedBy: ['Find a ride'] }],
+      }).headline
+    ).toBe('Still waiting: Start the job (for Find a ride)');
   });
 
   it('always shows every kind of change somewhere', () => {

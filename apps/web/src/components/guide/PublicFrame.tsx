@@ -50,10 +50,18 @@ export function PublicFrame({
             <span>
               Made by{' '}
               <a
-                href={OWNER.contact}
+                href={OWNER.site}
                 className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2"
               >
                 {OWNER.name}
+              </a>
+            </span>
+            <span>
+              <a
+                href={OWNER.mailto}
+                className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2"
+              >
+                Questions? Write to us
               </a>
             </span>
           </p>

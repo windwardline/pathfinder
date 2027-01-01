@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { FileText, Loader2, Plus, Check, X, Pencil, CalendarX } from 'lucide-react';
 import { api, FactPayload, FactRecord, RerouteRecord } from '@/lib/client-api';
 import { StatusBadge } from './StatusBadge';
 import { RerouteSummary } from './RerouteSummary';
+import { Loading } from './Loading';
 import { ErrorState } from './ErrorState';
 import { cn } from '@/lib/utils';
 import {
@@ -16,10 +17,11 @@ import {
   canLinkResolution,
   mattersLabel,
 } from '@/lib/fact-presentation';
-import { keepFocus, showAndFocus } from '@/lib/focus';
+import { keepFocus } from '@/lib/focus';
 import { dayHasPassed } from '@/lib/obligations';
 import { toLocalInput } from '@/lib/local-time';
 import { deriveDeadlineSeverity } from '@/lib/deadline-policy';
+import { saveFact, saveFactChange } from '@/lib/save-fact';
 
 /**
  * Fact Confirmation: the trust boundary made visible. Proposed Facts are
@@ -121,7 +123,7 @@ export function FactsView() {
       const current = facts?.find(fact => fact.id === factId);
       if (!current?.payload) throw new Error('The current Fact could not be loaded.');
       const date = factInstant(current);
-      const { fact: replacement } = await api.supersedeFact(
+      const change = await saveFactChange(
         factId,
         buildFactCorrectionPayload(
           current.payload,
@@ -136,9 +138,11 @@ export function FactsView() {
       );
       await refresh();
       setCorrectingFactId(null);
-      setNotice('Check your change and confirm it. Until then your Route uses the old version.');
-      showAndFocus(`fact-${replacement.id}`);
+      if (change) setReroute(change);
+      else setNotice('Saved. Your Route is unchanged.');
     } catch (e) {
+      // A change that saved but did not confirm is waiting in the list above.
+      await refresh();
       setNotice(e instanceof Error ? e.message : 'The change could not be saved.');
     } finally {
       setBusyFactId(null);
@@ -163,11 +167,7 @@ export function FactsView() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center" role="status" aria-label="Loading facts">
-        <Loader2 className="h-6 w-6 animate-spin text-ink-faint" />
-      </div>
-    );
+    return <Loading label="Loading facts" />;
   }
   if (loadError && !facts) {
     return <ErrorState message={loadError} onRetry={refresh} />;
@@ -187,12 +187,25 @@ export function FactsView() {
           What your Route is built from
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
-          Only Confirmed Facts affect your Route. What you add on this page starts as a Proposed Fact
-          and waits for your review.
+          Add what you know, or change what is wrong. Your Route follows the Confirmed Facts on this
+          page and nothing else.
         </p>
       </header>
 
-      <CaptureBox facts={facts ?? []} onCaptured={refresh} />
+      <CaptureBox
+        facts={facts ?? []}
+        onCaptured={refresh}
+        onSaved={(change, isGoal) => {
+          setReroute(change);
+          setNotice(
+            change
+              ? null
+              : isGoal
+                ? 'Goal added. When you add a step, say that it helps this goal.'
+                : 'Added. Your Route is unchanged.'
+          );
+        }}
+      />
 
       {notice && (
         <p id="fact-notice" tabIndex={-1} role="status" className="sticky top-16 z-10 mt-4 rounded-lg border border-hairline bg-raised px-4 py-3 text-sm text-ink shadow-sm md:top-4">
@@ -211,7 +224,7 @@ export function FactsView() {
         </h2>
         {proposed.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-hairline px-5 py-6 text-sm text-ink-faint">
-            Nothing to review. New facts you paste or add will appear here first.
+            Nothing to review. What Pathfinder finds in text you paste waits here.
           </p>
         ) : (
           <>
@@ -223,6 +236,7 @@ export function FactsView() {
                 <ProposedFactCard
                   key={fact.id}
                   fact={fact}
+                  affected={affects(fact, confirmed)}
                   resolvers={resolversFor(fact, confirmed)}
                   busy={busyFactId === fact.id}
                   onConfirm={resolver => act(fact.id, 'confirm', resolver)}
@@ -254,35 +268,40 @@ export function FactsView() {
                     </span>
                     <span className="mt-0.5 block text-[13px] font-medium text-ink-soft">
                       {factTypeLabel(fact)}
+                      {affects(fact, confirmed) && (
+                        <span className="font-normal"> · Affects {affects(fact, confirmed)}</span>
+                      )}
                     </span>
                     {factDate(fact) && (
                       <span className="mt-0.5 block text-[13px] text-ink-soft">{factDate(fact)}</span>
                     )}
-                    <ProvenanceDetails fact={fact} />
                   </span>
                   {fact.payload?.value?.status === 'COMPLETED' && <StatusBadge status="COMPLETED" />}
                 </div>
+                <div className="-mb-2 flex flex-wrap items-start gap-x-1 sm:gap-x-3">
                 {fact.payload?.value?.status !== 'COMPLETED' && (
-                  <div className="mt-3 flex flex-wrap gap-2 border-t border-hairline pt-3">
+                  <>
                     <button
-                        onClick={() => beginCorrection(fact)}
-                        disabled={busyFactId === fact.id}
-                        className="min-h-11 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] text-ink-soft hover:bg-raised disabled:opacity-50"
-                      >
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        Change
-                      </button>
+                      onClick={() => beginCorrection(fact)}
+                      disabled={busyFactId === fact.id}
+                      className="-ml-2 min-h-11 inline-flex items-center gap-1.5 rounded-md px-2 text-[13px] text-ink-soft hover:bg-raised disabled:opacity-50"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      Change
+                    </button>
                     <button
                       onClick={() => setExpiringFactId(fact.id)}
                       aria-expanded={expiringFactId === fact.id}
                       disabled={busyFactId === fact.id}
-                      className="min-h-11 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] text-ink-soft hover:bg-raised disabled:opacity-50"
+                      className="min-h-11 inline-flex items-center gap-1.5 rounded-md px-2 text-[13px] text-ink-soft hover:bg-raised disabled:opacity-50"
                     >
                       <CalendarX className="h-3.5 w-3.5" aria-hidden="true" />
                       No longer current
                     </button>
-                  </div>
+                  </>
                 )}
+                  <ProvenanceDetails fact={fact} inline />
+                </div>
                 {expiringFactId === fact.id && (
                   <div className="mt-2 rounded-lg bg-raised p-4">
                     <p className="text-sm leading-relaxed">
@@ -318,7 +337,7 @@ export function FactsView() {
                       value={correctionTitle}
                       onChange={event => setCorrectionTitle(event.target.value)}
                       maxLength={120}
-                      className="min-h-11 mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-base sm:text-sm focus:border-spruce"
+                      className="min-h-11 mt-1 w-full rounded-lg border border-field bg-paper px-3 py-2 text-base sm:text-sm focus:border-spruce"
                     />
                     {fact.payload?.key === 'ACTION' && (
                       <>
@@ -330,7 +349,7 @@ export function FactsView() {
                           value={correctionDescription}
                           onChange={event => setCorrectionDescription(event.target.value)}
                           maxLength={500}
-                          className="min-h-11 mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-base sm:text-sm focus:border-spruce"
+                          className="min-h-11 mt-1 w-full rounded-lg border border-field bg-paper px-3 py-2 text-base sm:text-sm focus:border-spruce"
                         />
                       </>
                     )}
@@ -341,7 +360,7 @@ export function FactsView() {
                           type="datetime-local"
                           value={correctionWhen}
                           onChange={event => setCorrectionWhen(event.target.value)}
-                          className="min-h-11 mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-base sm:text-sm focus:border-spruce"
+                          className="min-h-11 mt-1 w-full rounded-lg border border-field bg-paper px-3 py-2 text-base sm:text-sm focus:border-spruce"
                         />
                       </label>
                     )}
@@ -351,6 +370,7 @@ export function FactsView() {
                         value={correctionResolver}
                         onChange={setCorrectionResolver}
                         resolvers={resolversFor(fact, confirmed)}
+                        limit={fact.payload.key === 'CONSTRAINT'}
                       />
                     )}
                     <div className="mt-3 flex gap-2">
@@ -422,6 +442,15 @@ function factInstant(fact: FactRecord): string | undefined {
   return key === 'OBLIGATION' ? value?.startAt : undefined;
 }
 
+/** The steps a Fact acts on, by name. */
+function affects(fact: FactRecord, confirmed: FactRecord[]) {
+  const ids = fact.payload ? affectedActionIds(fact.payload) : [];
+  return confirmed
+    .filter(other => other.id !== fact.id && ids.includes(other.id))
+    .map(factTitle)
+    .join(', ');
+}
+
 /** When a Deadline is due or an Obligation starts, in the reader's own time. */
 function factDate(fact: FactRecord) {
   const { dueAt, startAt } = fact.payload?.value ?? {};
@@ -455,11 +484,14 @@ function ResolverField({
   value,
   onChange,
   resolvers,
+  limit,
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
   resolvers: FactRecord[];
+  /** A limit nothing takes care of is planned around. It never holds a step back. */
+  limit: boolean;
 }) {
   return (
     <div className="mt-3">
@@ -474,7 +506,9 @@ function ResolverField({
       )}
       {!value && (
         <p className="mt-1.5 text-[13px] leading-relaxed text-ink-faint">
-          {resolvers.length > 0
+          {limit
+            ? 'Without one, this stays on the step as something to plan around.'
+            : resolvers.length > 0
             ? 'Without one, the step this affects keeps waiting until you mark this Fact no longer current.'
             : 'To link the step that takes care of this, confirm that step first. Until then, the step this affects keeps waiting.'}
         </p>
@@ -485,12 +519,14 @@ function ResolverField({
 
 function ProposedFactCard({
   fact,
+  affected,
   resolvers,
   busy,
   onConfirm,
   onReject,
 }: {
   fact: FactRecord;
+  affected: string;
   resolvers: FactRecord[];
   busy: boolean;
   onConfirm: (resolutionActionId?: string) => void;
@@ -518,6 +554,7 @@ function ProposedFactCard({
           </h3>
           <p className="mt-1 text-[13px] font-medium text-ink-soft">
             {factTypeLabel(fact)}
+            {affected && <span className="font-normal"> · Affects {affected}</span>}
           </p>
           {factDescription(fact) && factDescription(fact) !== factTitle(fact) && (
             <p className="mt-1.5 text-sm leading-relaxed text-ink-soft [overflow-wrap:anywhere]">
@@ -546,6 +583,7 @@ function ProposedFactCard({
           value={resolver}
           onChange={setResolver}
           resolvers={resolvers}
+          limit={fact.payload?.key === 'CONSTRAINT'}
         />
       )}
 
@@ -571,15 +609,20 @@ function ProposedFactCard({
   );
 }
 
-function ProvenanceDetails({ fact }: { fact: FactRecord }) {
+function ProvenanceDetails({ fact, inline = false }: { fact: FactRecord; inline?: boolean }) {
   const records = fact.provenance ?? [];
   if (records.length === 0) {
     return <span className="mt-1 block text-[13px] text-ink-faint">Source not recorded</span>;
   }
   return (
-    <details className="mt-2 text-[13px] text-ink-soft">
-      <summary className="min-h-11 py-3 cursor-pointer text-spruce underline-offset-2 hover:underline">
-        Where this came from
+    <details className={cn('text-[13px] text-ink-soft open:basis-full', inline ? 'px-2' : 'mt-2')}>
+      <summary
+        className={cn(
+          'min-h-11 cursor-pointer py-3 text-spruce underline-offset-2 hover:underline',
+          inline && 'list-none [&::-webkit-details-marker]:hidden'
+        )}
+      >
+        {inline ? 'Source' : 'Where this came from'}
       </summary>
       <ol className="mt-2 space-y-2 rounded-lg bg-raised p-3">
         {records.map(record => (
@@ -621,7 +664,16 @@ const MANUAL_FACT_OPTIONS: Array<{ value: ManualFactKind; label: string; help: s
   { value: 'GOAL', label: 'What I am working toward', help: 'Such as “Get my own apartment”.' },
 ];
 
-function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: () => Promise<void> }) {
+function CaptureBox({
+  facts,
+  onCaptured,
+  onSaved,
+}: {
+  facts: FactRecord[];
+  onCaptured: () => Promise<void>;
+  /** A typed Fact is confirmed on saving, so it may have changed the Route. */
+  onSaved: (reroute: RerouteRecord | null, isGoal: boolean) => void;
+}) {
   const [mode, setMode] = useState<'paste' | 'manual'>('paste');
   const [text, setText] = useState('');
   const [kind, setKind] = useState<ManualFactKind>('ACTION');
@@ -637,8 +689,8 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
-  const [manualStep, setManualStep] = useState<1 | 2 | 3>(1);
-  const [guidedIntake] = useState(
+  const [manualStep, setManualStep] = useState<1 | 2>(1);
+  const [guidedIntake, setGuidedIntake] = useState(
     () => facts.filter(fact => fact.payload?.key !== 'DEPENDENCY').length === 0
   );
   const actionOptions = facts.filter(
@@ -726,7 +778,8 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
     };
   };
 
-  const submit = async () => {
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
     if (mode === 'manual' && kind === 'OBLIGATION' && dayHasPassed(new Date(dateTime), new Date())) {
       setIsError(true);
       setMessage(PASSED);
@@ -748,7 +801,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           : '';
         setMessage(`${savedMessage}${omittedMessage}`);
       } else {
-        await api.proposeFact(buildManualPayload());
+        const change = await saveFact(buildManualPayload());
         await onCaptured();
         setTitle('');
         setDescription('');
@@ -756,10 +809,12 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
         setResolutionActionId('');
         setGoalId('');
         setDateTime('');
-        setMessage('Added as a Proposed Fact. Check it below, then confirm it.');
-        if (guidedIntake) setManualStep(3);
+        setGuidedIntake(false);
+        onSaved(change, kind === 'GOAL');
       }
     } catch (e) {
+      // A Fact that saved but did not confirm is waiting in the list below.
+      if (mode === 'manual') await onCaptured();
       setIsError(true);
       setMessage(e instanceof Error ? e.message : 'That did not work. Please try again.');
     } finally {
@@ -768,7 +823,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
   };
 
   return (
-    <div className="rounded-2xl border border-hairline bg-surface p-4 sm:p-6">
+    <form onSubmit={submit} noValidate className="rounded-2xl border border-hairline bg-surface p-4 sm:p-6">
       <div
         role="tablist"
         aria-label="How to add facts"
@@ -823,7 +878,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
             rows={5}
             maxLength={5000}
             placeholder="Paste the document text here…"
-            className="mt-3 w-full resize-none rounded-xl border border-hairline bg-paper px-4 py-3 text-base sm:text-sm leading-relaxed placeholder:text-ink-faint focus:border-spruce"
+            className="mt-3 w-full resize-none rounded-xl border border-field bg-paper px-4 py-3 text-base sm:text-sm leading-relaxed placeholder:text-ink-faint focus:border-spruce"
           />
         </div>
       ) : (
@@ -836,21 +891,14 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           {guidedIntake && (
             <div className="rounded-xl bg-raised px-4 py-3">
               <p className="text-sm font-medium text-ink-soft">
-                Step {manualStep} of 3
+                Step {manualStep} of 2
               </p>
               <p className="mt-1 text-sm text-ink-soft">
                 {manualStep === 1 && 'Choose the kind of information you want to add.'}
-                {manualStep === 2 && 'Say it in a few words. You check it before it counts.'}
-                {manualStep === 3 && 'Check the Proposed Fact below. Confirm it only if it is right.'}
+                {manualStep === 2 && 'Say it in a few words.'}
               </p>
             </div>
           )}
-          {guidedIntake && manualStep === 3 ? (
-            <a href="#proposed-heading" className="min-h-11 inline-flex rounded-lg bg-spruce px-4 py-2 text-sm font-medium text-paper">
-              Review the Proposed Fact
-            </a>
-          ) : (
-            <>
           <div>
             <label htmlFor="manual-kind" className="block text-sm text-ink-soft">
               What are you adding?
@@ -864,7 +912,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
                 setResolutionActionId('');
                 setDateTime('');
               }}
-              className="min-h-11 mt-1.5 w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce"
+              className="min-h-11 mt-1.5 w-full rounded-xl border border-field bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce"
             >
               {MANUAL_FACT_OPTIONS.map(option => (
                 <option key={option.value} value={option.value}>
@@ -896,7 +944,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
               onChange={e => setTitle(e.target.value)}
               maxLength={120}
               placeholder={kind === 'ACTION' ? 'Go to the housing interview' : undefined}
-              className="min-h-11 mt-1.5 w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm placeholder:text-ink-faint focus:border-spruce"
+              className="min-h-11 mt-1.5 w-full rounded-xl border border-field bg-paper px-4 py-2.5 text-base sm:text-sm placeholder:text-ink-faint focus:border-spruce"
             />
           </div>
           {kind === 'ACTION' && <div>
@@ -909,7 +957,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
               onChange={e => setDescription(e.target.value)}
               maxLength={500}
               placeholder="Bring your ID"
-              className="min-h-11 mt-1.5 w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm placeholder:text-ink-faint focus:border-spruce"
+              className="min-h-11 mt-1.5 w-full rounded-xl border border-field bg-paper px-4 py-2.5 text-base sm:text-sm placeholder:text-ink-faint focus:border-spruce"
             />
           </div>}
 
@@ -937,7 +985,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
 
           {kind === 'GOAL' && (
             <label htmlFor="manual-priority" className="block text-sm text-ink-soft">How much does it matter?
-              <select id="manual-priority" value={priority} onChange={event => setPriority(Number(event.target.value))} className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
+              <select id="manual-priority" value={priority} onChange={event => setPriority(Number(event.target.value))} className="min-h-11 mt-1.5 block w-full rounded-xl border border-field bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
                 {MATTERS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
               </select>
             </label>
@@ -945,7 +993,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
 
           {kind === 'REQUIREMENT' && (
             <label htmlFor="manual-hardness" className="block text-sm text-ink-soft">Does it have to happen first?
-              <select id="manual-hardness" value={hardness} onChange={event => setHardness(event.target.value)} className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
+              <select id="manual-hardness" value={hardness} onChange={event => setHardness(event.target.value)} className="min-h-11 mt-1.5 block w-full rounded-xl border border-field bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
                 <option value="HARD">Yes</option><option value="SOFT">No, but it helps</option>
               </select>
             </label>
@@ -953,7 +1001,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
 
           {kind === 'CONSTRAINT' && (
             <label htmlFor="manual-constraint-type" className="block text-sm text-ink-soft">What kind of limit?
-              <select id="manual-constraint-type" value={constraintType} onChange={event => setConstraintType(event.target.value)} className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
+              <select id="manual-constraint-type" value={constraintType} onChange={event => setConstraintType(event.target.value)} className="min-h-11 mt-1.5 block w-full rounded-xl border border-field bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
                 {Object.entries(CONSTRAINT_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </label>
@@ -968,10 +1016,8 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           {needsDate && (
             <label htmlFor="manual-date-time" className="block text-sm text-ink-soft">
               {kind === 'DEADLINE' ? 'Due date and time' : 'Start date and time'}
-              <input id="manual-date-time" type="datetime-local" value={dateTime} onChange={event => setDateTime(event.target.value)} className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce" />
+              <input id="manual-date-time" type="datetime-local" value={dateTime} onChange={event => setDateTime(event.target.value)} className="min-h-11 mt-1.5 block w-full rounded-xl border border-field bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce" />
             </label>
-          )}
-            </>
           )}
             </>
           )}
@@ -981,7 +1027,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
       {(mode === 'paste' || !guidedIntake || manualStep === 2) && (
       <div className="mt-4 flex flex-col sm:items-end">
         <button
-          onClick={submit}
+          type="submit"
           disabled={busy || (mode === 'paste' ? !text.trim() : !title.trim() || (needsTarget && !targetActionId) || (needsDate && !dateTime))}
           className="min-h-11 inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-50"
         >
@@ -993,7 +1039,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           ) : mode === 'paste' ? (
             'Find Facts in this text'
           ) : (
-            'Add for review'
+            'Add it'
           )}
         </button>
       </div>
@@ -1010,7 +1056,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           {message}
         </p>
       )}
-    </div>
+    </form>
   );
 }
 
@@ -1037,7 +1083,7 @@ function SelectFactReference({
         value={value}
         required={required}
         onChange={event => onChange(event.target.value)}
-        className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce"
+        className="min-h-11 mt-1.5 block w-full rounded-xl border border-field bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce"
       >
         <option value="">{required ? 'Choose a step' : 'None selected'}</option>
         {facts.map(fact => (

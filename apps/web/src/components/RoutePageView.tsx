@@ -3,13 +3,13 @@
 import type { GuideId } from '@pathfinder/core';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Loader2 } from 'lucide-react';
 import { obligationsAhead } from '@/lib/obligations';
 import { useActionStatus } from '@/lib/use-action-status';
 import { useRouteData } from '@/lib/use-route-data';
 import { DemonstrationBanner } from './DemonstrationBanner';
 import { RouteStepList } from './RouteStepList';
 import { EmptyState } from './EmptyState';
+import { Loading } from './Loading';
 import { ErrorState } from './ErrorState';
 import { ObligationList } from './ObligationList';
 import { RerouteSummary } from './RerouteSummary';
@@ -39,11 +39,7 @@ export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center" role="status" aria-label="Loading your Route">
-        <Loader2 className="h-6 w-6 animate-spin text-ink-faint" />
-      </div>
-    );
+    return <Loading label="Loading your Route" />;
   }
   if (error && !data) {
     return <ErrorState message={error} onRetry={refresh} />;
@@ -57,7 +53,7 @@ export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
   return (
     <div>
       <header className="mb-5 md:mb-8">
-        <div className="mt-1.5 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">Your complete Route</h1>
           {route.status === 'BLOCKED' && <StatusBadge status="BLOCKED" />}
         </div>

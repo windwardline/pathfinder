@@ -146,6 +146,7 @@ const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepTe
     title: 'Order your birth certificate from the state where you were born',
     why: `${PROVES} Only the state where you were born can issue it.`,
     goTo: 'That state’s vital records office',
+    link: { label: 'Find the office for that state', url: 'https://www.cdc.gov/nchs/w2w/index.htm' },
     bring: [],
     notes: [
       'We have not checked this state’s rules. Ask the office what it accepts and what it costs.',
@@ -154,7 +155,7 @@ const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepTe
   'gather-address': (step, plan) => ({
     title: 'Gather proof of your Virginia address',
     why: [
-      addressNeed(step.have),
+      addressNeed(step.have, plan.formProofDay),
       !step.have.includes('prison-form') &&
       plan.steps.some(other => other.bring.includes('prison-form'))
         ? 'Do not count on your prison form here. It proves your address for only 120 days.'
@@ -177,7 +178,9 @@ const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepTe
       ? `Go by ${longDate(plan.formLastDay)}. After that day DMV may not take your prison form as proof of where you live.`
       : 'With these papers you have everything on DMV’s list.',
     goTo: 'Any DMV customer service center',
-    bring: step.bring.map(paper => paperNames[paper].name),
+    bring: step.bring.map(paper =>
+      paper === 'address-proofs' ? addressProofs(plan) : paperNames[paper].name
+    ),
     notes: [
       'Bring originals, not copies.',
       'DMV mails the card, and the post office will not forward it. Give an address where you get mail.',
@@ -196,9 +199,18 @@ const PRIMARY_ADDRESS: PaperId[] = [
 ];
 const SECONDARY_ADDRESS: PaperId[] = ['postmarked-mail', 'government-letter', 'business-bill'];
 
-function addressNeed(have: PaperId[]): string {
-  if (have.includes('prison-form')) {
-    return 'DMV asks for two proofs. Your prison form counts as one for up to 120 days after your release, so you need one more. After that you need two.';
+/** Names a proof the person already holds, so nobody leaves it at home. */
+function addressProofs(plan: GuideRoutePlan): string {
+  const all = paperNames['address-proofs'].name;
+  const held = plan.steps.find(step => step.key === 'gather-address')?.have[0];
+  if (!held) return all;
+  const name = paperNames[held].name;
+  return `${all}. Your ${name.charAt(0).toLowerCase()}${name.slice(1)} can be one.`;
+}
+
+function addressNeed(have: PaperId[], formProofDay?: string): string {
+  if (have.includes('prison-form') && formProofDay) {
+    return `DMV asks for two proofs. Your prison form counts as one through ${longDate(formProofDay)}, so you need one more. After that day you need two.`;
   }
   if (have.some(paper => PRIMARY_ADDRESS.includes(paper))) {
     return 'DMV asks for two proofs. You have one, so you need one more.';

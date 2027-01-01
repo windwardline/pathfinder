@@ -40,6 +40,8 @@ export interface RouteStep {
   mandatoryObligation?: boolean;
   /** Confirmed Constraint references affecting this Action; not rendered as a graph. */
   constraintIds?: string[];
+  /** Standing limits to plan around, such as a curfew. They never affect order. */
+  limits?: string[];
   /** What to bring, cost, and source, for a step written by a guide. */
   guide?: GuideRecord;
 }

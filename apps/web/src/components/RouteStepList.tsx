@@ -9,6 +9,7 @@ import { GuideDetails } from './guide/GuideDetails';
 import { SavedGuideNote } from './guide/SavedGuideNote';
 import { Reasons } from './Reasons';
 import { StatusBadge } from './StatusBadge';
+import { StepLimits } from './StepLimits';
 import { UnresolvedHint } from './UnresolvedHint';
 import { cn } from '@/lib/utils';
 
@@ -147,6 +148,7 @@ function RouteStepItem({
               </p>
             )}
             <UnresolvedHint step={step} />
+            <StepLimits limits={step.limits} />
             {step.guide && <GuideDetails guide={step.guide} why={false} />}
             {step.guide && guides.includes(step.guide.guide) && (
               <SavedGuideNote

@@ -21,7 +21,6 @@ async function loadDemonstration(page: import('@playwright/test').Page, scenario
   if (today) await page.getByText('Try it with a made-up person first').click();
   else await page.goto('/account');
   await page.getByLabel('Someone who…').selectOption(scenario);
-  if (!today) await page.getByLabel(/Replace what is on my Route now/).check();
   await page.getByRole('button', { name: 'Show me their Route' }).click();
 }
 
@@ -101,33 +100,32 @@ test('AT-003 and AT-004: a Proposed Fact cannot affect the Route until confirmat
   page,
 }) => {
   await page.goto('/');
-  await loadDemonstration(page);
-  await expect(
-    page.getByRole('heading', { name: 'Obtain a state identification card' })
-  ).toBeVisible();
-
-  await page.getByRole('link', { name: 'Facts', exact: true }).click();
-  await page.getByRole('tab', { name: 'Add it yourself' }).click();
-  await page.getByLabel('What needs to happen?').fill('Apply for a transit pass');
-  await page.getByLabel('More detail').fill('Bring the Confirmed state identification card.');
-  await page.getByRole('button', { name: 'Add for review' }).click();
-  await expect(page.getByText('Added as a Proposed Fact. Check it below, then confirm it.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Apply for a transit pass' })).toBeVisible();
-
-  await page.getByRole('link', { name: 'Today' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Obtain a state identification card' })
-  ).toBeVisible();
+  await loadDemonstration(page, 'SD-003');
+  await expect(page.getByRole('heading', { name: 'Call your supervision officer' })).toBeVisible();
   await expect(page.getByText(/Proposed Facts don't affect your Route until you confirm them/)).toBeVisible();
 
   await page.getByRole('link', { name: 'Facts', exact: true }).click();
   const proposedCard = page.locator('li').filter({
-    has: page.getByRole('heading', { name: 'Apply for a transit pass' }),
+    has: page.getByRole('heading', { name: 'Your ride to work fell through.' }),
   });
   await proposedCard.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByRole('dialog', { name: 'You confirmed a fact' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(page.getByRole('heading', { name: 'Find another ride to work' })).toBeVisible();
+});
+
+test('a step a person types joins the Route when they save it', async ({ page }) => {
+  await page.goto('/');
+  await loadDemonstration(page);
+  await expect(page.getByRole('heading', { name: 'Obtain a state identification card' })).toBeVisible();
+  await page.getByRole('link', { name: 'Facts', exact: true }).click();
+  await page.getByRole('tab', { name: 'Add it yourself' }).click();
+  await page.getByLabel('More detail').fill('Bring the state identification card.');
+  await page.getByLabel('What needs to happen?').fill('Apply for a transit pass');
+  await page.getByLabel('What needs to happen?').press('Enter');
 
   const dialog = page.getByRole('dialog', { name: 'You confirmed a fact' });
-  await expect(dialog).toBeVisible();
   const added = dialog.locator('dt', { hasText: 'Added to your Route' }).locator('..').locator('dd');
   await expect(added).toHaveText('Apply for a transit pass');
 });
@@ -158,37 +156,36 @@ test('guided intake exposes every canonical user-facing Fact type', async ({ pag
   await page.getByLabel('Which step takes care of it? (optional)').selectOption({
     label: 'Obtain a state identification card',
   });
-  await page.getByRole('button', { name: 'Add for review' }).click();
+  await page.getByRole('button', { name: 'Add it' }).click();
 
-  await expect(page.getByText('Added as a Proposed Fact. Check it below, then confirm it.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Morning transportation is unavailable' })).toBeVisible();
-  await expect(page.getByText('Limit', { exact: true })).toBeVisible();
+  const saved = page.locator('li').filter({ hasText: 'Morning transportation is unavailable' });
+  await expect(saved).toContainText('Limit · Affects Complete employment onboarding at Harbor Light Logistics');
+  await page.goto('/');
 
-  await page.getByRole('link', { name: 'Today' }).click();
   await expect(page.getByRole('heading', { name: 'Obtain a state identification card' })).toBeVisible();
 });
 
-test('first-use guided intake leads from Fact type to Proposed review', async ({ page }) => {
+test('first-use guided intake leads from Fact type to a Confirmed Fact', async ({ page }) => {
   await page.goto('/facts');
   await page.getByRole('tab', { name: 'Add it yourself' }).click();
-  await expect(page.getByText('Step 1 of 3')).toBeVisible();
+  await expect(page.getByText('Step 1 of 2')).toBeVisible();
   await page.getByLabel('What are you adding?').selectOption('ACTION');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByText('Step 2 of 3')).toBeVisible();
+  await expect(page.getByText('Step 2 of 2')).toBeVisible();
   await page.getByLabel('What needs to happen?').fill('Call the identification office');
-  await page.getByRole('button', { name: 'Add for review' }).click();
-  await expect(page.getByText('Step 3 of 3')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Call the identification office' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add it' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  await expect(page.locator('li').filter({ hasText: 'Call the identification office' })).toContainText('Step');
 });
 
-test('every confirmed Fact type can start a proposed change with inspectable evidence', async ({ page }) => {
+test('a Confirmed Fact can be changed in place with inspectable evidence', async ({ page }) => {
   await page.goto('/');
   await loadDemonstration(page, 'SD-003');
   await expect(page.getByRole('heading', { name: 'Call your supervision officer' })).toBeVisible();
   await page.getByRole('link', { name: 'Facts', exact: true }).click();
 
   const proposed = page.locator('li').filter({
-    has: page.getByRole('heading', { name: 'Reliable transportation is temporarily unavailable.' }),
+    has: page.getByRole('heading', { name: 'Your ride to work fell through.' }),
   });
   await proposed.getByRole('button', { name: 'Confirm' }).click();
   const dialog = page.getByRole('dialog', { name: 'You confirmed a fact' });
@@ -196,16 +193,16 @@ test('every confirmed Fact type can start a proposed change with inspectable evi
   await dialog.getByRole('button', { name: 'Done' }).click();
 
   const confirmed = page.locator('li').filter({
-    hasText: 'Reliable transportation is temporarily unavailable.',
+    hasText: 'Your ride to work fell through.',
   });
-  await confirmed.getByText('Where this came from').click();
+  await confirmed.getByText('Source', { exact: true }).click();
   await expect(confirmed.locator('details li')).toHaveCount(2);
   await confirmed.getByRole('button', { name: 'Change' }).click();
   await confirmed.getByLabel('What it should say').fill('Transportation is available after 10:00 AM.');
   await confirmed.getByRole('button', { name: 'Save change' }).click();
-  await expect(page.getByText(/Until then your Route uses the old version/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Transportation is available after 10:00 AM.' })).toBeVisible();
-  await expect(page.locator('li:focus')).toContainText('Transportation is available after 10:00 AM.');
+  const changed = page.locator('li').filter({ hasText: 'Transportation is available after 10:00 AM.' });
+  await expect(changed.first().getByRole('button', { name: 'Change', includeHidden: true })).toHaveCount(1);
+  await expect(page.getByText('Nothing to review.')).toBeVisible();
 });
 
 test('deadline intake derives urgency without exposing a ranking control', async ({ page }) => {
@@ -236,8 +233,8 @@ const scenarioFocusExpectations = [
   ['SD-002', 'Complete employment onboarding at Harbor Light Logistics'],
   ['SD-003', 'Call your supervision officer'],
   ['SD-004', 'Complete the housing application'],
-  ['SD-005', 'Complete an optional worksheet'],
-  ['SD-006', 'Attend orientation'],
+  ['SD-005', 'Ask your manager to move the shift that clashes'],
+  ['SD-006', 'Go to work orientation'],
   ['SD-007', 'Obtain a state identification card'],
   ['SD-008', 'Obtain a state identification card'],
   ['SD-009', 'Obtain a state identification card'],
@@ -252,10 +249,10 @@ for (const [scenarioId, focusTitle] of scenarioFocusExpectations) {
 }
 
 const proposedDomainScenarios = [
-  ['SD-003', 'Call your supervision officer', 'Reliable transportation is temporarily unavailable.', 'Restore transportation access'],
-  ['SD-004', 'Complete the housing application', 'The fictional housing denial must be reviewed first.', 'Request a housing denial review'],
-  ['SD-005', 'Complete an optional worksheet', 'Attend the required supervision check-in', 'Resolve the work schedule conflict'],
-  ['SD-006', 'Attend orientation', 'Paperwork submission deadline', 'Submit time-sensitive paperwork'],
+  ['SD-003', 'Call your supervision officer', 'Your ride to work fell through.', 'Find another ride to work'],
+  ['SD-004', 'Ask Riverside Commons to review the denial', 'Riverside Commons turned down the first application.', 'Ask Riverside Commons to review the denial'],
+  ['SD-005', 'Ask your manager to move the shift that clashes', 'Supervision check-in', 'Ask your manager to move the shift that clashes'],
+  ['SD-006', 'Go to work orientation', 'Benefits paperwork due', 'Send in your benefits paperwork'],
 ] as const;
 
 for (const [scenarioId, initialFocus, proposedTitle, expectedFocus] of proposedDomainScenarios) {
@@ -345,7 +342,6 @@ test('an appointment takes two answers, and its date can be corrected', async ({
   await fact.getByRole('button', { name: 'Change' }).click();
   await fact.getByLabel('Date and time').fill(await local(3));
   await fact.getByRole('button', { name: 'Save change' }).click();
-  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Your appointment changed' });
   await expect(dialog).toContainText('Moved from');
   await dialog.getByRole('button', { name: 'Done' }).click();
@@ -467,7 +463,6 @@ test('a step nothing resolves says so, and a correction links the resolving Acti
   await confirmed.getByRole('button', { name: 'Change' }).click();
   await confirmed.getByLabel('Which step takes care of this?').selectOption({ label: 'Get your state ID' });
   await confirmed.getByRole('button', { name: 'Save change' }).click();
-  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 
   await page.goto('/route');

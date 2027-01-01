@@ -368,7 +368,11 @@ Represents a limiting condition that affects available options.
 
 ### Invariants
 
--   Active Constraints affect Route feasibility.
+-   An active Constraint that another Action resolves holds its Action back
+    until that Action is done.
+-   An active Constraint with no resolving Action is a standing limit, such
+    as a curfew. It is shown with the Action and never blocks it. Something
+    that stops an Action outright is a Blocker.
 -   Inactive or superseded Constraints cannot affect current Route
     generation.
 -   Constraints must be grounded in Confirmed Facts or verified Rules.

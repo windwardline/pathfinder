@@ -76,13 +76,13 @@ export default async function PrivacyPage() {
             <h2 className="font-serif text-2xl text-ink">Who runs Pathfinder</h2>
             <p className="mt-3">
               {OWNER.name}. It is not a government agency. For a question or a mistake in a guide,
-              write from the contact page. Leave out anything private.
+              write to us. Leave out anything private.
             </p>
             <a
-              href={OWNER.contact}
+              href={OWNER.mailto}
               className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2"
             >
-              Contact {OWNER.name}
+              {OWNER.email}
             </a>
           </section>
           <section>

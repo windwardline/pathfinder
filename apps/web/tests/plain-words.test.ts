@@ -10,7 +10,8 @@ describe('words a reader knows', () => {
     const html = renderToStaticMarkup(createElement(PublicFrame, null, 'x'));
     expect(html).toContain('Windward Line');
     expect(html).not.toMatch(/michael|peacock/i);
-    expect(html).toContain('href="https://windwardline.com/#contact"');
+    expect(html).toContain('href="https://windwardline.com"');
+    expect(html).toContain('href="mailto:help@windwardline.com?subject=%5BPathfinder%5D%20Help"');
   });
 
   it('calls each kind of Fact by a plain name', () => {
