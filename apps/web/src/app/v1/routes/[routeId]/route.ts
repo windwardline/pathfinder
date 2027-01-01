@@ -1,4 +1,5 @@
 import { and, eq } from 'drizzle-orm';
+import { z } from 'zod';
 import { db, graphVersions, routingSnapshots } from '@pathfinder/core';
 import { auth } from '@/auth';
 import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
@@ -11,11 +12,12 @@ export async function GET(request: Request, context: { params: Promise<{ routeId
   if (!session?.user?.id) {
     return apiError({ status: 401, code: 'UNAUTHORIZED', message: 'Unauthorized', correlationId: correlation });
   }
-  const { routeId } = await context.params;
-  const [snapshot] = await db
+  // The API hands out `rt_` ids; the table holds the bare one.
+  const id = z.uuid().safeParse((await context.params).routeId.replace(/^rt_/, ''));
+  const [snapshot] = !id.success ? [] : await db
     .select()
     .from(routingSnapshots)
-    .where(and(eq(routingSnapshots.id, routeId), eq(routingSnapshots.userId, session.user.id)))
+    .where(and(eq(routingSnapshots.id, id.data), eq(routingSnapshots.userId, session.user.id)))
     .limit(1);
   if (!snapshot) {
     return apiError({ status: 404, code: 'ROUTE_NOT_FOUND', message: 'Route Version not found', correlationId: correlation });

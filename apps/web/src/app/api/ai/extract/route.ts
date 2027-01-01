@@ -9,9 +9,12 @@ import { recordAuditEvent } from '@/lib/audit';
 import { IdempotencyConflictError, withIdempotency } from '@/lib/idempotency';
 import { deriveDeadlineSeverity } from '@/lib/deadline-policy';
 import { logFailure } from '@/lib/log-failure';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 /** Extracts only Proposed Facts; AI never confirms, prioritizes, or sequences. */
 export async function POST(request: Request) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
   const correlation = correlationId(request);
   const session = await auth();
   if (!session?.user?.id) {

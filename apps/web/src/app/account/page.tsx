@@ -6,6 +6,9 @@ import { ExportDataButton } from '@/components/ExportDataButton';
 import { DeleteAccountSection } from '@/components/DeleteAccountSection';
 import { DemonstrationScenarioPanel } from '@/components/DemonstrationScenarioPanel';
 import { ThemeLamp } from '@/components/ThemeLamp';
+import { db, facts } from '@pathfinder/core';
+import { eq } from 'drizzle-orm';
+import { isDemonstration } from '@/lib/demonstration';
 import Link from 'next/link';
 
 export const metadata = { title: 'Account' };
@@ -15,6 +18,12 @@ export default async function AccountPage() {
   if (!session?.user?.email) {
     redirect('/signin');
   }
+
+  const userId = session.user.id!;
+  const [[anyFact], demonstration] = await Promise.all([
+    db.select({ id: facts.id }).from(facts).where(eq(facts.userId, userId)).limit(1),
+    isDemonstration(userId),
+  ]);
 
   return (
     <AppShell active="/account" email={session.user.email}>
@@ -72,7 +81,8 @@ export default async function AccountPage() {
           <ThemeLamp className="-ml-2 mt-1" />
         </section>
 
-        <DemonstrationScenarioPanel />
+        {/* Loading one replaces everything, so a real Route never shows the offer. */}
+        {(!anyFact || demonstration) && <DemonstrationScenarioPanel />}
 
         <DeleteAccountSection />
       </div>

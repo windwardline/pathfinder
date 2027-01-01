@@ -4,9 +4,6 @@ import {
   RerouteReason,
   db,
   facts as factsTable,
-  graphVersions,
-  routingSnapshots,
-  rerouteEvents,
 } from '@pathfinder/core';
 import { eq } from 'drizzle-orm';
 import { auth } from '@/auth';
@@ -19,12 +16,16 @@ import {
 import { checkRateLimit } from '@/lib/rate-limit';
 import { findDemonstrationScenario } from '@/lib/demo-scenarios';
 import { logFailure } from '@/lib/log-failure';
+import { clearRouteData, isDemonstration } from '@/lib/demonstration';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 /**
  * Resets the signed-in user's data to one canonical seeded demonstration
  * scenario. Only affects the requesting user's own rows.
  */
 export async function POST(request?: Request) {
+  const refused = request && refuseCrossSite(request);
+  if (refused) return refused;
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -68,10 +69,7 @@ export async function POST(request?: Request) {
 
   try {
     await db.transaction(async tx => {
-      await tx.delete(rerouteEvents).where(eq(rerouteEvents.userId, userId));
-      await tx.delete(routingSnapshots).where(eq(routingSnapshots.userId, userId));
-      await tx.delete(graphVersions).where(eq(graphVersions.userId, userId));
-      await tx.delete(factsTable).where(eq(factsTable.userId, userId));
+      await clearRouteData(tx, userId);
 
       const seededAt = new Date();
       const idByRef = new Map<string, string>();
@@ -256,5 +254,23 @@ export async function POST(request?: Request) {
       { error: 'The demonstration scenario could not be loaded. Please try again.' },
       { status: 500 }
     );
+  }
+}
+
+/** Clears a made-up person's Route. It never touches a Route that has none of one in it. */
+export async function DELETE(request: Request) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
+  const userId = (await auth())?.user?.id;
+  if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  try {
+    if (!(await isDemonstration(userId))) {
+      return NextResponse.json({ error: 'No demonstration is loaded.' }, { status: 409 });
+    }
+    await db.transaction(tx => clearRouteData(tx, userId));
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    logFailure('DELETE /api/demo/seed', error);
+    return NextResponse.json({ error: 'It could not be cleared. Please try again.' }, { status: 500 });
   }
 }

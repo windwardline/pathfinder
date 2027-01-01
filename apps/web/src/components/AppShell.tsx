@@ -27,7 +27,7 @@ export function AppShell({
         Skip to main content
       </a>
       {/* Desktop sidebar */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-hairline">
+      <aside className="print:hidden hidden md:sticky md:top-0 md:flex md:h-dvh w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-hairline">
         <div>
           <Link href="/" className="flex items-center gap-2.5 px-6 pt-7 pb-8">
             <span
@@ -69,7 +69,7 @@ export function AppShell({
       </aside>
 
       {/* Mobile top bar */}
-      <div className="fixed inset-x-0 top-0 z-20 flex items-center justify-between border-b border-hairline bg-paper/95 px-4 py-1 backdrop-blur md:hidden">
+      <div className="print:hidden fixed inset-x-0 top-0 z-20 flex items-center justify-between border-b border-hairline bg-paper/95 px-4 py-1 backdrop-blur md:hidden">
         <Link href="/" className="flex min-h-11 items-center gap-2">
           <span
             aria-hidden="true"
@@ -84,7 +84,7 @@ export function AppShell({
       {/* Mobile bottom tabs */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-hairline bg-paper/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="print:hidden fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-hairline bg-paper/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         {NAV.map(({ href, label, icon: Icon }) => (
           <Link
@@ -102,7 +102,7 @@ export function AppShell({
         ))}
       </nav>
 
-      <main id="main-content" className="min-w-0 flex-1 pb-24 pt-16 md:pb-12 md:pt-0">
+      <main id="main-content" className="min-w-0 flex-1 pb-24 pt-16 md:pb-12 md:pt-0 print:p-0">
         <div className="mx-auto w-full max-w-3xl px-4 py-5 md:px-8 md:py-12">{children}</div>
       </main>
     </div>

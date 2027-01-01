@@ -38,6 +38,10 @@ Graph nodes and edges remain internal infrastructure.
 - Stable identifiers.
 - Versioned contracts.
 - Idempotent operations where applicable.
+- Every write refuses a request another site's page started: `403`,
+  `CROSS_SITE_REQUEST`. It compares `Origin` with the host asked, because every
+  `windwardline.com` subdomain is the same site to a SameSite cookie. A test
+  finds each write endpoint and checks it.
 - Explicit validation errors.
 - Consistent pagination for collections.
 - ISO-8601 timestamps.

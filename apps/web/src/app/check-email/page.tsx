@@ -16,8 +16,12 @@ export default function CheckEmailPage() {
         </span>
         <h1 className="mt-6 font-serif text-3xl tracking-tight">Check your email</h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-          We sent you a sign-in link. It works for 15 minutes. Open it on this device. If it does not
-          come in a few minutes, look in your spam folder.
+          We sent you a sign-in link. It works for 15 minutes. If it does not come in a few
+          minutes, look in your spam folder.
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          Open it in this browser. If your mail app opens its own window, copy the link and paste it
+          here.
         </p>
         <a
           href="/signin"

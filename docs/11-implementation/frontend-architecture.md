@@ -76,8 +76,16 @@ Today is the focused presentation of the current Route.
 - Confirmed active Obligations appear for today and the next seven local days. They
   come from current Facts, because an Obligation that changes no step publishes
   no Route Version. The Route surface lists every one that has not passed.
-- Completing an Action offers Undo. A completed Action can also be reopened from
-  the Route through `POST /api/actions/reopen`.
+- Any Action that is not blocked can be finished from Today or the Route, and
+  finishing one offers Undo. A completed Action can also be reopened from the
+  Route through `POST /api/actions/reopen`.
+- "Add an appointment" on Today proposes an Obligation and confirms it in one
+  step. The person typed it and pressed Save, which is the confirmation.
+- While a demonstration is loaded, Today and the Route say so and offer to clear
+  it. A Route with the person's own Facts is never offered a demonstration.
+- The Reroute dialog says what was done and what is next. It leaves out steps
+  that only changed number. Route History keeps the full Route Difference.
+- Printing the Route opens every step.
 - Deadlines and Obligations are shown in the reader's time zone.
 - The Focus Action shown must match the Route API.
 

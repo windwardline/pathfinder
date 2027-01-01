@@ -29,6 +29,7 @@ import { affectedActionIds, canLinkResolution } from '@/lib/fact-presentation';
 import type { FactPayload } from '@/lib/client-api';
 import { emitOperationalEvent } from '@/lib/telemetry';
 import { logFailure } from '@/lib/log-failure';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 class FactMutationError extends Error {
   constructor(
@@ -45,6 +46,8 @@ class FactMutationError extends Error {
  * ownership-scoped, auditable, concurrency-safe, and idempotent.
  */
 export async function POST(request: Request) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
   const id = correlationId(request);
   const startedAt = performance.now();
   const session = await auth();

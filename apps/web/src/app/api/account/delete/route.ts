@@ -7,9 +7,12 @@ import { checkRateLimit } from '@/lib/rate-limit';
 import { recordAuditEvent } from '@/lib/audit';
 import { sha256 } from '@/lib/integrity';
 import { logFailure } from '@/lib/log-failure';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 /** Hard-deletes the account aggregate; foreign-key cascades revoke sessions and user data. */
 export async function POST(request: Request) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
   const correlation = correlationId(request);
   const session = await auth();
   if (!session?.user?.id) {

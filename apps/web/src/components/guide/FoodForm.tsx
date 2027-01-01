@@ -11,7 +11,9 @@ import { SaveGuide } from './SaveGuide';
 import { Choice, Problem, Question, primaryButton, quietButton, useGuideForm } from './form-parts';
 
 export function FoodForm() {
-  const { state, submit, send, pending, values, errors, resultRef, formRef, problemSending } =
+  const {
+    state, submit, send, change, pending, values, errors, resultRef, formRef, problemSending, answerBelow,
+  } =
     useGuideForm<FoodState>(buildFoodGuide, { status: 'idle' }, FOOD_FIELDS);
   const choice = (
     name: FoodField,
@@ -38,8 +40,10 @@ export function FoodForm() {
         action={submit}
         onSubmit={send}
         noValidate
+        onChange={change}
         className="guide-form food-form space-y-6"
       >
+        {answerBelow}
         <Question legend="Are you a U.S. citizen?">
           {choice('citizen', 'yes', 'Yes')}
           {choice('citizen', 'no', 'No, or not sure')}
@@ -105,7 +109,7 @@ export function FoodForm() {
           {problem('ssn')}
         </Question>
 
-        <button type="submit" disabled={pending} className={`${primaryButton} w-full sm:w-auto`}>
+        <button type="submit" disabled={pending} className={`food-submit ${primaryButton} w-full sm:w-auto`}>
           {pending ? 'Working…' : 'Show my route'}
         </button>
         {problemSending}

@@ -150,6 +150,7 @@ describe('the guide action', () => {
     const { result } = await answer(cases[9].entries);
     if (result.kind !== 'route') throw new Error('Expected a route.');
     const step = result.steps.find(item => item.guide.stepKey === 'gather-ssn')!;
+    expect(step.guide.notes.join(' ')).toContain('form SS-5');
     expect(step.guide.bring.join()).not.toMatch(/prison/i);
   });
 

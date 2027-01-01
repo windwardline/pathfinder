@@ -6,7 +6,7 @@ import { GuideDocuments } from '@/components/guide/GuideDocuments';
 import { GuideForm } from '@/components/guide/GuideForm';
 import { PublicFrame } from '@/components/guide/PublicFrame';
 import { guideText } from '@/lib/guide/copy';
-import { guideVisible } from '@/lib/guide/visibility';
+import { foodGuideVisible, guideVisible } from '@/lib/guide/visibility';
 import { hasSessionCookie } from '@/lib/session-cookie';
 import { SITE_ORIGIN } from '@/lib/site';
 
@@ -25,7 +25,7 @@ export default async function VirginiaIdPage() {
       <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{guideText.title}</h1>
       <p className="mt-3 max-w-xl text-[15px] leading-relaxed">{guideText.intro}</p>
       <p className="mb-8 mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">{guideText.privacy}</p>
-      <GuideForm />
+      <GuideForm foodOpen={foodGuideVisible()} />
       <GuideDocuments />
     </PublicFrame>
   );

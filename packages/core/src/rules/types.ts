@@ -76,6 +76,8 @@ export interface RuleMeta {
   /** Last day the rule applies. A rule past this day is never used. */
   effectiveTo?: string;
   source: RuleSource;
+  /** Other sources its words rest on. The rule comes due when any of them does. */
+  also?: RuleSource[];
 }
 
 export interface PaperUse extends RuleMeta {

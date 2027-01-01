@@ -8,9 +8,12 @@ import { checkRateLimit } from '@/lib/rate-limit';
 import { loadCurrentRoute, loadRouteHistory } from '@/lib/route-service';
 import { recordAuditEvent } from '@/lib/audit';
 import { logFailure } from '@/lib/log-failure';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 /** Creates an explicit, authenticated, auditable machine-readable export. */
 export async function POST(request: Request) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
   const correlation = correlationId(request);
   const session = await auth();
   if (!session?.user?.id) {

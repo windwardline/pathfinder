@@ -1,11 +1,13 @@
 'use client';
 
 import type { GuideId } from '@pathfinder/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Loader2 } from 'lucide-react';
-import { api, RerouteRecord } from '@/lib/client-api';
 import { obligationsAhead } from '@/lib/obligations';
+import { useActionStatus } from '@/lib/use-action-status';
 import { useRouteData } from '@/lib/use-route-data';
+import { DemonstrationBanner } from './DemonstrationBanner';
 import { RouteStepList } from './RouteStepList';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
@@ -20,23 +22,20 @@ import { StatusBadge } from './StatusBadge';
  */
 export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
   const { data, loading, error, refresh } = useRouteData();
-  const [reopening, setReopening] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [reroute, setReroute] = useState<RerouteRecord | null>(null);
+  const status = useActionStatus(refresh);
+  const [printing, setPrinting] = useState(false);
 
-  const reopen = async (actionId: string) => {
-    setReopening(actionId);
-    setActionError(null);
-    try {
-      const result = await api.reopenAction(actionId);
-      await refresh();
-      if (result.reroute) setReroute(result.reroute);
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : 'The Action could not be reopened.');
-    } finally {
-      setReopening(null);
-    }
-  };
+  useEffect(() => {
+    // Paper has nothing to tap, so every step opens before it prints.
+    const open = () => flushSync(() => setPrinting(true));
+    const close = () => setPrinting(false);
+    window.addEventListener('beforeprint', open);
+    window.addEventListener('afterprint', close);
+    return () => {
+      window.removeEventListener('beforeprint', open);
+      window.removeEventListener('afterprint', close);
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -65,9 +64,17 @@ export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
         {route.steps.length > 0 && (
           <p className="mt-2 text-sm text-ink-soft">
             {openCount} {openCount === 1 ? 'step' : 'steps'} ahead
-            {completedCount > 0 && `, ${completedCount} completed`}. Ordered by the Route Engine —
-            every step explains why it comes next.
+            {completedCount > 0 && `, ${completedCount} done`}.
           </p>
+        )}
+        {openCount > 0 && (
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="mt-3 min-h-11 rounded-lg border border-hairline bg-surface px-4 py-2 text-sm font-medium hover:bg-raised print:hidden"
+          >
+            Print my route
+          </button>
         )}
       </header>
 
@@ -77,11 +84,13 @@ export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
         </p>
       )}
 
-      {actionError && (
+      {status.error && (
         <p role="alert" className="mb-6 rounded-lg bg-brick-soft px-4 py-3 text-sm text-brick">
-          {actionError}
+          {status.error}
         </p>
       )}
+
+      {data.demonstration && <DemonstrationBanner onCleared={refresh} />}
 
       <ObligationList obligations={obligationsAhead(data.obligations, new Date())} />
 
@@ -95,12 +104,16 @@ export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
         <RouteStepList
           steps={route.steps}
           guides={guides}
-          reopening={reopening}
-          onReopen={reopen}
+          printing={printing}
+          busy={status.busy}
+          onComplete={status.complete}
+          onReopen={status.reopen}
         />
       )}
 
-      {reroute && <RerouteSummary reroute={reroute} onClose={() => setReroute(null)} />}
+      {status.reroute && (
+        <RerouteSummary reroute={status.reroute} onClose={status.close} onUndo={status.undo} />
+      )}
     </div>
   );
 }

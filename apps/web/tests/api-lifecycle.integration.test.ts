@@ -28,7 +28,7 @@ vi.mock('@/auth', () => ({
   })),
 }));
 
-import { POST as seedDemo } from '../src/app/api/demo/seed/route';
+import { DELETE as clearDemo, POST as seedDemo } from '../src/app/api/demo/seed/route';
 import { GET as getFacts, POST as mutateFact } from '../src/app/api/facts/route';
 import { POST as completeAction } from '../src/app/api/actions/complete/route';
 import { POST as reopenAction } from '../src/app/api/actions/reopen/route';
@@ -43,6 +43,7 @@ import { POST as createV1Provenance } from '../src/app/v1/provenance/route';
 import { POST as validateV1Provenance } from '../src/app/v1/provenance/[provenanceId]/validate/route';
 import { POST as supersedeV1Fact } from '../src/app/v1/facts/[factId]/supersede/route';
 import { GET as getV1CurrentRoute } from '../src/app/v1/routes/current/route';
+import { GET as getV1Route } from '../src/app/v1/routes/[routeId]/route';
 import { POST as confirmV1Fact } from '../src/app/v1/facts/[factId]/confirm/route';
 import { POST as createV1Fact } from '../src/app/v1/facts/route';
 import { POST as extractCandidateFacts } from '../src/app/api/ai/extract/route';
@@ -169,6 +170,29 @@ integration('API lifecycle and history integration', () => {
       })),
     ]);
     expect(responses.map(response => response.status).sort()).toEqual([200, 409]);
+  });
+
+  it('says when a made-up person is loaded, clears them on request, and leaves a real Route alone', async () => {
+    const clear = () =>
+      clearDemo(new Request('http://localhost/api/demo/seed', { method: 'DELETE' }));
+    const current = async () => (await getRoute()).json();
+
+    expect((await seedDemo()).status).toBe(200);
+    expect((await current()).demonstration).toBe(true);
+    expect((await clear()).status).toBe(200);
+    expect(await current()).toMatchObject({ demonstration: false, confirmedCount: 0, route: { steps: [] } });
+
+    const proposed = await mutateFact(
+      jsonRequest('/api/facts', {
+        action: 'propose',
+        payload: { key: 'ACTION', value: { title: 'My own step', description: '', status: 'OPEN' } },
+        provenance: { source: 'user_input' },
+        idempotencyKey: 'own-step',
+      })
+    );
+    expect(proposed.status).toBe(200);
+    expect((await clear()).status).toBe(409);
+    expect(await current()).toMatchObject({ demonstration: false, proposedCount: 1 });
   });
 
   it('records each Reroute against its exact before-state', async () => {
@@ -402,6 +426,13 @@ integration('API lifecycle and history integration', () => {
       await getV1CurrentRoute(new Request('http://localhost/v1/routes/current'))
     ).json();
     expect(v1.route.route_version_id).toBe(first.route.id);
+    const byId = (routeId: string) =>
+      getV1Route(new Request('http://localhost/v1/routes/x'), {
+        params: Promise.resolve({ routeId }),
+      });
+    expect((await byId(first.route.id)).status).toBe(200);
+    expect((await byId('not-an-id')).status).toBe(404);
+    expect((await byId(`rt_${crypto.randomUUID()}`)).status).toBe(404);
     expect(v1.route.engine_version).toBe('release-1.0');
     expect(v1.route.rule_set_version).toBe('release-1.0');
     expect(v1.route.focus_action.action_id).toBe(first.route.focusActionId);

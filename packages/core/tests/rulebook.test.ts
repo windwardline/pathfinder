@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { VIRGINIA_ID, launchReady, overdueRules, reviewReport, type Rulebook } from '../src';
+import { VIRGINIA_ID, launchReady, overdueRules, reviewReport, type RuleMeta, type Rulebook } from '../src';
 
 const rules = [...VIRGINIA_ID.uses, ...VIRGINIA_ID.steps];
 
 function checkedOn(day: string): Rulebook {
-  const recheck = <T extends { source: { checkedOn: string } }>(rule: T): T => ({
+  const recheck = <T extends RuleMeta>(rule: T): T => ({
     ...rule,
     source: { ...rule.source, checkedOn: day },
+    also: rule.also?.map(source => ({ ...source, checkedOn: day })),
   });
   return {
     ...VIRGINIA_ID,
@@ -54,6 +55,13 @@ describe('Virginia ID rulebook', () => {
     const book = checkedOn('2027-01-01');
     expect(overdueRules(book, '2027-04-01')).toHaveLength(0);
     expect(overdueRules(book, '2027-04-02')).toHaveLength(rules.length);
+  });
+
+  it('comes due when a second source does, and the last resort for a number has one', () => {
+    const step = VIRGINIA_ID.steps.find(item => item.key === 'gather-ssn')!;
+    expect(step.also?.map(source => source.label)).toEqual(['Virginia SNAP Manual, Part VII.G']);
+    const stale = { ...step, also: [{ ...step.also![0], checkedOn: '2026-01-01' }] };
+    expect(overdueRules({ ...VIRGINIA_ID, uses: [], steps: [stale] }, '2027-01-02')).toHaveLength(1);
   });
 
   it('is ready to launch only when all six answers have a source and a date', () => {

@@ -4,11 +4,14 @@ import { auth } from '@/auth';
 import { apiError, apiSuccess, correlationId } from '@/lib/api-response';
 import { provenanceIntegrityHash } from '@/lib/provenance';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { refuseCrossSite } from '@/lib/same-origin';
 
 export async function POST(
   request: Request,
   context: { params: Promise<{ provenanceId: string }> }
 ) {
+  const refused = refuseCrossSite(request);
+  if (refused) return refused;
   const correlation = correlationId(request);
   const session = await auth();
   if (!session?.user?.id) {

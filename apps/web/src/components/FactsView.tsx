@@ -8,6 +8,7 @@ import { RerouteSummary } from './RerouteSummary';
 import { ErrorState } from './ErrorState';
 import { cn } from '@/lib/utils';
 import { affectedActionIds, buildFactCorrectionPayload, canLinkResolution } from '@/lib/fact-presentation';
+import { toLocalInput } from '@/lib/local-time';
 import { deriveDeadlineSeverity } from '@/lib/deadline-policy';
 
 /**
@@ -27,6 +28,7 @@ export function FactsView() {
   const [correctionTitle, setCorrectionTitle] = useState('');
   const [correctionDescription, setCorrectionDescription] = useState('');
   const [correctionResolver, setCorrectionResolver] = useState('');
+  const [correctionWhen, setCorrectionWhen] = useState('');
 
   const refresh = useCallback(async () => {
     try {
@@ -91,6 +93,8 @@ export function FactsView() {
     setCorrectionTitle(factTitle(fact));
     setCorrectionDescription(fact.payload?.value?.description ?? '');
     setCorrectionResolver(fact.payload?.value?.resolutionActionId ?? '');
+    const date = factInstant(fact);
+    setCorrectionWhen(date ? toLocalInput(date) : '');
     setNotice(null);
   };
 
@@ -100,13 +104,18 @@ export function FactsView() {
     try {
       const current = facts?.find(fact => fact.id === factId);
       if (!current?.payload) throw new Error('The current Fact could not be loaded.');
+      const date = factInstant(current);
       await api.supersedeFact(
         factId,
         buildFactCorrectionPayload(
           current.payload,
           correctionTitle,
           correctionDescription,
-          canLinkResolution(current.payload) ? correctionResolver : undefined
+          canLinkResolution(current.payload) ? correctionResolver : undefined,
+          // An untouched field keeps the stored instant, seconds included.
+          date && correctionWhen !== toLocalInput(date)
+            ? new Date(correctionWhen).toISOString()
+            : undefined
         )
       );
       await refresh();
@@ -312,6 +321,17 @@ export function FactsView() {
                         />
                       </>
                     )}
+                    {factInstant(fact) && (
+                      <label className="mt-3 block text-[13px] text-ink-soft">
+                        {fact.payload?.key === 'DEADLINE' ? 'Due date and time' : 'Date and time'}
+                        <input
+                          type="datetime-local"
+                          value={correctionWhen}
+                          onChange={event => setCorrectionWhen(event.target.value)}
+                          className="min-h-11 mt-1 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-base sm:text-sm focus:border-spruce"
+                        />
+                      </label>
+                    )}
                     {fact.payload && canLinkResolution(fact.payload) && (
                       <ResolverField
                         id={`correction-resolver-${fact.id}`}
@@ -323,7 +343,11 @@ export function FactsView() {
                     <div className="mt-3 flex gap-2">
                       <button
                         onClick={() => submitCorrection(fact.id)}
-                        disabled={busyFactId === fact.id || !correctionTitle.trim()}
+                        disabled={
+                          busyFactId === fact.id ||
+                          !correctionTitle.trim() ||
+                          (Boolean(factInstant(fact)) && !correctionWhen)
+                        }
                         className="min-h-11 rounded-lg bg-spruce px-3 py-2 text-[13px] font-medium text-paper disabled:opacity-50"
                       >
                         Save Proposed correction
@@ -384,6 +408,13 @@ function factTypeLabel(fact: FactRecord) {
 function factTitle(fact: FactRecord) {
   const value = fact.payload?.value;
   return value?.title ?? value?.description ?? `${factTypeLabel(fact)} Fact`;
+}
+
+/** The one date a Fact carries, if it has one that a person set. */
+function factInstant(fact: FactRecord): string | undefined {
+  const { key, value } = fact.payload ?? {};
+  if (key === 'DEADLINE') return value?.dueAt;
+  return key === 'OBLIGATION' ? value?.startAt : undefined;
 }
 
 /** When a Deadline is due or an Obligation starts, in the reader's own time. */
@@ -478,14 +509,14 @@ function ProposedFactCard({
               Correction
             </span>
           )}
-          <h3 className="mt-2.5 font-serif text-lg leading-snug">
+          <h3 className="mt-2.5 font-serif text-lg leading-snug [overflow-wrap:anywhere]">
             {factTitle(fact)}
           </h3>
           <p className="mt-1 text-xs font-medium uppercase tracking-wide text-ink-faint">
             {factTypeLabel(fact)}
           </p>
           {factDescription(fact) && factDescription(fact) !== factTitle(fact) && (
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft [overflow-wrap:anywhere]">
               {factDescription(fact)}
             </p>
           )}
