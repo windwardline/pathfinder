@@ -232,7 +232,7 @@ const scenarioFocusExpectations = [
   ['SD-001', 'Obtain a state identification card'],
   ['SD-002', 'Complete employment onboarding at Harbor Light Logistics'],
   ['SD-003', 'Call your supervision officer'],
-  ['SD-004', 'Complete the housing application'],
+  ['SD-004', 'Ask Riverside Commons to review the denial'],
   ['SD-005', 'Ask your manager to move the shift that clashes'],
   ['SD-006', 'Go to work orientation'],
   ['SD-007', 'Obtain a state identification card'],
