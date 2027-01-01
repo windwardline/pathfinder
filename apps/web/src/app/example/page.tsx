@@ -32,6 +32,7 @@ export default async function ExamplePage({
 }: {
   searchParams: Promise<{ e?: string | string[] }>;
 }) {
+  const signedIn = hasSessionCookie((await cookies()).getAll());
   const { events, open, done, changed } = playExample(readEvents((await searchParams).e));
   const last = events.at(-1);
   const jobOpen = open.some(step => step.actionId === 'employment-onboarding');
@@ -40,7 +41,7 @@ export default async function ExamplePage({
   const deadline = housingOpen && !events.includes('deadline');
 
   return (
-    <PublicFrame signedIn={hasSessionCookie((await cookies()).getAll())} wide>
+    <PublicFrame signedIn={signedIn} wide>
       <MoveFocus change={events.join()} to={changed ? 'what-changed' : 'route'} />
       <h1 className="font-serif text-[1.75rem] leading-tight sm:text-4xl">See a route change</h1>
       <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-soft">
@@ -87,7 +88,7 @@ export default async function ExamplePage({
                       <dd className="inline">{row.text}</dd>
                     </div>
                   ))}
-                  {changed.rows.length === 0 && <p>The order stays the same.</p>}
+                  {changed.rows.length === 0 && open.length > 0 && <p>The order stays the same.</p>}
                 </dl>
               </>
             )}
@@ -155,14 +156,14 @@ export default async function ExamplePage({
 
       <section aria-labelledby="own" className="mt-10 border-t border-hairline pt-6">
         <h2 id="own" className="font-serif text-xl">
-          Start your own
+          {signedIn ? 'Back to yours' : 'Start your own'}
         </h2>
         <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-soft">
           Add a court date, a job offer, or a supervision schedule. You check each one before it
           counts.
         </p>
-        <Link href="/signin" className={`${QUIET} mt-3`}>
-          Sign in or start an account
+        <Link href={signedIn ? '/' : '/signin'} className={`${QUIET} mt-3`}>
+          {signedIn ? 'Go to your Route' : 'Sign in or start an account'}
         </Link>
       </section>
     </PublicFrame>

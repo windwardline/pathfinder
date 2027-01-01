@@ -80,7 +80,12 @@ Today is the focused presentation of the current Route.
   finishing one offers Undo. A completed Action can also be reopened from the
   Route through `POST /api/actions/reopen`.
 - "Add an appointment" on Today proposes an Obligation and confirms it in one
-  step. The person typed it and pressed Save, which is the confirmation.
+  step. The person typed it and pressed Save, which is the confirmation. "Change"
+  on an appointment's card replaces it the same way, and keeps its length and links.
+  If the second half fails, the form says so, and pressing Save again confirms the
+  same Fact.
+- Today and the Route link to each open guide the Route has not used. They do not
+  while a demonstration is loaded.
 - The appointment forms refuse a day that is already over. Only the browser checks
   this, because only it knows the reader's time zone. The API accepts a past
   Obligation as a record of what happened.
@@ -92,10 +97,14 @@ Today is the focused presentation of the current Route.
   to `/signin` and one day. It holds only that guide's save path, and is read only
   after a link fails.
 - The Reroute dialog says what was done and what is next. It leaves out steps
-  that only changed number. Route History keeps the full Route Difference.
+  that only changed number.
+- Route History gives each Reroute one line: what happened, and what came next. The
+  rest of the Route Difference is folded under it. A finished step's change of
+  number is left out, because it no longer has a place in the order.
 - Printing the Route opens every step.
-- A guide's answer starts with a short list of its steps. Printed, it becomes a
-  sheet to carry: what to do and bring, with boxes to tick, and no questions.
+- A guide's answer shows one line for each step, with the first step open. Printed,
+  every step opens and it becomes a sheet to carry: what to do and bring, with boxes
+  to tick, and no questions. Changing an answer afterwards says the route is behind.
 - `/example` shows a made-up person's Route that anyone can change without an
   account. The Route Engine works out each answer on the server. What has happened
   is in the address, so nothing is stored and every change is a link.
@@ -152,7 +161,7 @@ The Fact Confirmation experience manages Proposed Facts.
 - Review source and Provenance
 - Confirm
 - Reject
-- Correct through supersession workflow
+- Change through supersession workflow. The new Proposed Fact is brought into view.
 - View confirmation status
 
 ### Safety requirements
@@ -186,6 +195,7 @@ Explanations communicate the deterministic basis for sequence.
 - Plain-language text must align with structured reason codes. `reason-codes.ts` holds one sentence for
   each code, and a test fails when the Route Engine adds a code without one. The codes themselves stay in the API.
 - The client must not invent or reinterpret reasons.
+- A blocked step shows what it waits on in place of this question.
 - Provenance links should be available where useful.
 - Deterministic fallback text must be supported.
 

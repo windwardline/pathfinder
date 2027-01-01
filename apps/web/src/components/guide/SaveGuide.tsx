@@ -7,7 +7,15 @@ import { signInPath } from '@/lib/after-sign-in';
 import { GUIDES } from '@/lib/guide/guides';
 
 /** Keeps the answers on this device and moves on to sign-in, which skips itself if signed in. */
-export function SaveGuide({ guide, keep }: { guide: GuideId; keep: () => void }) {
+export function SaveGuide({
+  guide,
+  keep,
+  signedIn = false,
+}: {
+  guide: GuideId;
+  keep: () => void;
+  signedIn?: boolean;
+}) {
   const router = useRouter();
   const [failed, setFailed] = useState(false);
 
@@ -25,8 +33,8 @@ export function SaveGuide({ guide, keep }: { guide: GuideId; keep: () => void })
     <div id="save-route" className="needs-js scroll-mt-4 rounded-xl bg-spruce-soft px-4 py-4 sm:px-6">
       <h3 className="font-serif text-lg text-spruce-ink">Come back to this route later</h3>
       <p className="mt-1 max-w-xl text-sm leading-relaxed">
-        Save it with your email. You can mark each step done and see what comes next. On a shared
-        computer, sign out when you finish.
+        {signedIn ? 'Add it to your Route.' : 'Save it with your email.'} You can mark each step done
+        and see what comes next. On a shared computer, sign out when you finish.
       </p>
       <button
         type="button"

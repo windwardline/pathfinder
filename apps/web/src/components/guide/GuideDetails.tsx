@@ -11,16 +11,19 @@ export function GuideDetails({
   why?: boolean;
 }) {
   const gathers = guide.stepKey.startsWith('gather-');
+  // Someone still inside asks for Medicaid now. The notice is about SNAP, after they get out.
+  const later = guide.stepKey === 'medicaid-inside';
+  const notice = guide.notice && (
+    <div className="mt-3 rounded-lg bg-amber-soft px-3.5 py-3 text-sm leading-relaxed">
+      <p className="font-medium">{later ? 'Before you apply for SNAP' : 'Before you do this'}</p>
+      <p className="mt-0.5">
+        <WithPhones text={guide.notice} />
+      </p>
+    </div>
+  );
   return (
     <>
-      {guide.notice && (
-        <div className="mt-3 rounded-lg bg-amber-soft px-3.5 py-3 text-sm leading-relaxed">
-          <p className="font-medium">Before you do this</p>
-          <p className="mt-0.5">
-            <WithPhones text={guide.notice} />
-          </p>
-        </div>
-      )}
+      {!later && notice}
       <dl className="mt-3 grid gap-x-5 gap-y-2.5 text-sm leading-relaxed sm:grid-cols-[6.5rem_1fr]">
       {why && (
         <Row term="Why" className="guide-why">
@@ -68,6 +71,7 @@ export function GuideDetails({
         <span className="block text-ink-soft">Checked {longDate(guide.source.checkedOn)}</span>
       </Row>
       </dl>
+      {later && notice}
     </>
   );
 }

@@ -2,10 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { playExample, readEvents } from '../src/lib/example-route';
 
-vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [] }) }));
+let jar: { name: string }[] = [];
+vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => jar }) }));
 import ExamplePage from '../src/app/example/page';
 
-const ONBOARDING = 'Complete employment onboarding at Harbor Light Logistics';
+const ONBOARDING = 'Finish the job paperwork at Harbor Light';
 const play = (...events: string[]) => playExample(readEvents(events));
 const render = async (e?: string | string[]) =>
   renderToStaticMarkup(await ExamplePage({ searchParams: Promise.resolve({ e }) }));
@@ -13,7 +14,7 @@ const render = async (e?: string | string[]) =>
 describe('the example anyone can change', () => {
   it('starts with the ID and nothing changed yet', () => {
     const { open, done, changed } = play();
-    expect(open[0].title).toBe('Obtain a state identification card');
+    expect(open[0].title).toBe('Get a state ID');
     expect(open).toHaveLength(5);
     expect(done).toEqual([]);
     expect(changed).toBeNull();
@@ -21,9 +22,9 @@ describe('the example anyone can change', () => {
 
   it('moves on when a step is finished', () => {
     const { open, done, changed } = play('state-id');
-    expect(done).toEqual(['Obtain a state identification card']);
+    expect(done).toEqual(['Get a state ID']);
     expect(open[0].title).toBe(ONBOARDING);
-    expect(changed?.title).toBe('Done: Obtain a state identification card');
+    expect(changed?.title).toBe('Done: Get a state ID');
   });
 
   it('goes round a lost ride, and back once it is fixed', () => {
@@ -42,7 +43,7 @@ describe('the example anyone can change', () => {
   });
 
   it('puts a step with a last day first', () => {
-    expect(play('state-id', 'deadline').open[0].title).toBe('Submit the housing application at Riverside Commons');
+    expect(play('state-id', 'deadline').open[0].title).toBe('Apply for housing at Riverside Commons');
   });
 
   it('ignores what it does not know, repeats, and steps that are still waiting', () => {
@@ -60,5 +61,24 @@ describe('the example anyone can change', () => {
     expect(next).toContain('href="/example?e=state-id&amp;e=ride&amp;e=restore-transportation"');
     expect(next).toContain('Waiting on: Find another ride to work');
     expect(next).toContain('href="/example"');
+  });
+
+  it('says why each ready step is where it is', () => {
+    expect(play('state-id').open[0].explanation).toBe('Several steps are ready. This one was added first.');
+  });
+
+  it('ends without talking about an order', async () => {
+    const all = ['state-id', 'employment-onboarding', 'housing-application', 'checking-account', 'supervision-checkin'];
+    const html = await render(all);
+    expect(html).toContain('Every step is done');
+    expect(html).not.toContain('The order stays the same');
+  });
+
+  it('offers a signed-in person their own Route, not a second sign-in', async () => {
+    jar = [{ name: 'authjs.session-token' }];
+    const html = await render();
+    jar = [];
+    expect(html).not.toContain('Sign in or start an account');
+    expect(html).toMatch(/href="\/"[^>]*>Go to your Route/);
   });
 });

@@ -11,6 +11,27 @@ export const FACT_TYPE_LABELS: Record<Exclude<FactPayload['key'], 'DEPENDENCY'>,
   BLOCKER: 'In the way',
 };
 
+/** What each kind of limit is called on screen. */
+export const CONSTRAINT_LABELS: Record<string, string> = {
+  TRANSPORTATION: 'Getting there',
+  TIME: 'Not enough time',
+  FINANCIAL: 'Money',
+  LOCATION: 'Where it is',
+  AVAILABILITY: 'When it is open',
+  ACCESSIBILITY: 'A disability or health need',
+  POLICY: 'A rule',
+};
+
+/** How much a goal matters, and the priority the Route Engine reads. */
+export const MATTERS = [
+  { value: 90, label: 'A lot' },
+  { value: 50, label: 'Some' },
+  { value: 10, label: 'A little' },
+];
+
+export const mattersLabel = (priority: number) =>
+  priority >= 67 ? 'A lot' : priority >= 34 ? 'Some' : 'A little';
+
 /** Preserve all route-affecting structure while changing only user-facing copy. */
 export function buildFactCorrectionPayload(
   payload: FactPayload,

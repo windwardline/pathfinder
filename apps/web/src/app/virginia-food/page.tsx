@@ -19,12 +19,13 @@ export const metadata: Metadata = {
 export default async function VirginiaFoodPage() {
   await connection();
   if (!foodGuideVisible()) notFound();
+  const signedIn = hasSessionCookie((await cookies()).getAll());
   return (
-    <PublicFrame signedIn={hasSessionCookie((await cookies()).getAll())}>
+    <PublicFrame signedIn={signedIn}>
       <h1 className="guide-intro font-serif text-3xl leading-tight sm:text-4xl">{foodText.title}</h1>
       <p className="guide-intro mt-3 max-w-xl text-[15px] leading-relaxed">{foodText.intro}</p>
       <p className="guide-intro mb-8 mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">{foodText.privacy}</p>
-      <FoodForm />
+      <FoodForm signedIn={signedIn} />
     </PublicFrame>
   );
 }

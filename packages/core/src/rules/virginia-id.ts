@@ -14,7 +14,7 @@ import type {
  * and move its `checkedOn` date in the same edit.
  */
 
-const OWNER = 'Michael Peacock';
+const OWNER = 'Windward Line';
 const CHECKED = '2026-12-31';
 
 const DMV_141: RuleSource = {

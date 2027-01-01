@@ -122,7 +122,9 @@ const PROVES = 'DMV needs it to prove who you are and that you are in the U.S. l
 const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepText> = {
   'birth-certificate-dmv': step => ({
     title: 'Get your birth certificate',
-    why: `${PROVES} What you have now is enough to order it.`,
+    why: step.flags.includes('form-over-120-days')
+      ? `${PROVES} Call before you go, because your prison form is over 120 days old.`
+      : `${PROVES} What you have now is enough to order it.`,
     goTo: 'Any DMV customer service center',
     bring: step.bring.map(paper => paperNames[paper].name),
     notes: [
@@ -202,9 +204,9 @@ function addressNeed(have: PaperId[]): string {
     return 'DMV asks for two proofs. You have one, so you need one more.';
   }
   if (have.length > 0) {
-    return 'DMV asks for two proofs. What you have can be only one of them, so you need one more from this list.';
+    return 'DMV asks for two proofs. What you have can be only one of them, so you need one more.';
   }
-  return 'DMV asks for two proofs from this list.';
+  return 'DMV asks for two proofs.';
 }
 
 function addressPapers(have: PaperId[]): string[] {

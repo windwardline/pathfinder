@@ -59,11 +59,13 @@ Each scripted demonstration shall:
 
 ## Release 1 Implementation Mapping
 
-The empty Today state exposes a selector for SD-001 through SD-010. Selecting a
+The empty Today state offers SD-001, SD-003, SD-004 and SD-006. The Account page
+offers all ten. Both describe each person's situation in plain words; the titles and
+objectives above are for testers and are not shown. Selecting a
 scenario sends its identifier to the authenticated demonstration seed endpoint,
 which replaces only the requesting user's fictional demonstration data.
 
-- Public labels and objectives: `apps/web/src/lib/demo-scenario-catalog.ts`
+- Public titles and descriptions: `apps/web/src/lib/demo-scenario-catalog.ts`
 - Server-side fictional fixtures: `apps/web/src/lib/demo-scenarios.ts`
 - Authenticated seed endpoint: `apps/web/src/app/api/demo/seed/route.ts`
 - Integration coverage: `apps/web/tests/api-lifecycle.integration.test.ts`

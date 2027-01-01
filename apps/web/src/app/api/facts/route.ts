@@ -599,7 +599,7 @@ export async function GET(request: Request) {
       .select()
       .from(factsTable)
       .where(eq(factsTable.userId, session.user.id))
-      .orderBy(desc(factsTable.createdAt));
+      .orderBy(desc(factsTable.createdAt), factsTable.id);
 
     const provenanceRows = rows.length
       ? await db

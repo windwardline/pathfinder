@@ -14,11 +14,13 @@ export function RerouteSummary({
   reroute,
   onClose,
   onUndo,
+  closeLabel = 'Back to your Route',
 }: {
   reroute: RerouteRecord;
   onClose: () => void;
   /** Offered when the change can be taken back in one tap. */
   onUndo?: () => void;
+  closeLabel?: string;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -85,7 +87,7 @@ export function RerouteSummary({
             onClick={onClose}
             className="min-h-11 mt-7 w-full rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
           >
-            Back to your Route
+            {closeLabel}
           </button>
           {onUndo && (
             <button

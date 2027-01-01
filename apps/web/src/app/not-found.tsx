@@ -5,7 +5,7 @@ export const metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (
-    <PublicFrame>
+    <PublicFrame account={false}>
       <h1 className="font-serif text-3xl">This page is not here</h1>
       <p className="mt-3 text-sm leading-relaxed text-ink-soft">
         The link may be old, or the address may have a typo.

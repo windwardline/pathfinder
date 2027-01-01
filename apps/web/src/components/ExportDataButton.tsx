@@ -42,8 +42,8 @@ export function ExportDataButton() {
       ) : (
         <div className="rounded-xl border border-hairline bg-raised p-4">
           <p className="text-sm leading-relaxed text-ink-soft">
-            This creates a JSON file containing your account, Facts, Provenance, current Route,
-            and Route History.
+            You get one JSON file with your account, your Facts and where each came from, your
+            Route, and its history.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
@@ -56,7 +56,7 @@ export function ExportDataButton() {
               ) : (
                 <Download className="h-4 w-4" aria-hidden="true" />
               )}
-              Confirm export
+              Download the file
             </button>
             <button
               onClick={() => setConfirming(false)}

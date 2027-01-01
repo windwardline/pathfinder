@@ -6,7 +6,7 @@ import type { RuleMeta, RuleSet, RuleSource } from './types';
  * reading that source again, and move its `checkedOn` date in the same edit.
  */
 
-const OWNER = 'Michael Peacock';
+const OWNER = 'Windward Line';
 const CHECKED = '2026-12-31';
 
 const source = (label: string, url: string, edition = 'Web page'): RuleSource => ({

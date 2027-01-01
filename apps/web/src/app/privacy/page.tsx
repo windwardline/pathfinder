@@ -75,8 +75,8 @@ export default async function PrivacyPage() {
           <section>
             <h2 className="font-serif text-2xl text-ink">Who runs Pathfinder</h2>
             <p className="mt-3">
-              {OWNER.name}, one person, not an agency. For a question or a mistake in a guide, write
-              from the contact page. Leave out anything private.
+              {OWNER.name}. It is not a government agency. For a question or a mistake in a guide,
+              write from the contact page. Leave out anything private.
             </p>
             <a
               href={OWNER.contact}

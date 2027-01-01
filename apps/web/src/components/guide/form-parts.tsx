@@ -34,6 +34,7 @@ export function useGuideForm<State extends FormState>(
   const [sent, setSent] = useState<State | null>(null);
   const [unreachable, setUnreachable] = useState(false);
   const [fixed, setFixed] = useState<readonly string[]>([]);
+  const [changed, setChanged] = useState(false);
   const [pending, startSending] = useTransition();
   const resultRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -46,6 +47,7 @@ export function useGuideForm<State extends FormState>(
     startSending(async () => {
       try {
         setSent(await build(state, form));
+        setChanged(false);
         setFixed([]);
       } catch {
         setUnreachable(true);
@@ -57,6 +59,7 @@ export function useGuideForm<State extends FormState>(
   const change = (event: FormEvent<HTMLFormElement>) => {
     const field = event.target;
     if (!(field instanceof HTMLInputElement)) return;
+    setChanged(true);
     setFixed(names => [...names, field.name]);
     if (field.type !== 'checkbox' || !field.checked) return;
     for (const other of event.currentTarget.querySelectorAll<HTMLInputElement>(
@@ -102,6 +105,12 @@ export function useGuideForm<State extends FormState>(
         <a href="#guide-result" className="inline-block py-3 text-sm text-spruce underline underline-offset-2">
           Your answer is below
         </a>
+      </p>
+    ),
+    /** Shown with the answer while the form above it says something else. */
+    outOfDate: changed && state.status === 'answered' && (
+      <p role="status" className="mt-3 rounded-lg bg-amber-soft px-4 py-3 text-sm leading-relaxed print:hidden">
+        You changed an answer. Press “Show my route” above to update this.
       </p>
     ),
     problemSending: unreachable && (

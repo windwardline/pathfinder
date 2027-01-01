@@ -30,7 +30,7 @@ export function describeAppointment({ title, previousTitle, previousStart, newSt
     .join('. ');
 }
 
-const and = (items: string[]) =>
+export const and = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
 const names = (steps: Array<{ title: string }> = []) => steps.map(step => step.title).join(', ');

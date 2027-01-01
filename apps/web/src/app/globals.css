@@ -265,7 +265,6 @@ body {
   body {
     font-size: 10.5pt;
   }
-  .guide-overview,
   .guide-why,
   .guide-unlocks {
     display: none !important;
@@ -276,6 +275,11 @@ body {
     border-top: 1px solid #999;
     border-radius: 0;
     padding: 0.6rem 0;
+  }
+  /* For a browser that runs no script before it prints. */
+  .guide-step > details::details-content {
+    display: block;
+    content-visibility: visible;
   }
   .guide-step h3::before {
     content: '\2610  ';

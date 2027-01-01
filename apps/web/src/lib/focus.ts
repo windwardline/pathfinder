@@ -14,3 +14,14 @@ export function keepFocus(id?: string) {
     })
   );
 }
+
+/** Brings an element that was just added into view and moves focus to it. */
+export function showAndFocus(id: string) {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      target?.scrollIntoView({ block: 'center' });
+      target?.focus({ preventScroll: true });
+    })
+  );
+}
