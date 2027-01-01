@@ -67,8 +67,8 @@ export default async function AccountPage() {
         <section className="py-6">
           <h2 className="font-serif text-xl">Download your data</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-            Download your Confirmed and Proposed Facts, your current Route, and your Route
-            History as a data file (JSON).
+            Download your Facts, your current Route, and your Route History as a data file
+            (JSON).
           </p>
           <div className="mt-4">
             <ExportDataButton />

@@ -102,7 +102,7 @@ test('AT-003 and AT-004: a Proposed Fact cannot affect the Route until confirmat
   await page.goto('/');
   await loadDemonstration(page, 'SD-003');
   await expect(page.getByRole('heading', { name: 'Call your supervision officer' })).toBeVisible();
-  await expect(page.getByText(/Proposed Facts don't affect your Route until you confirm them/)).toBeVisible();
+  await expect(page.getByText(/Your Route does not use it until you confirm it/)).toBeVisible();
 
   await page.getByRole('link', { name: 'Facts', exact: true }).click();
   const proposedCard = page.locator('li').filter({

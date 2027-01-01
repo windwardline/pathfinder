@@ -1,12 +1,12 @@
 import { cn } from '@/lib/utils';
 
 const STYLES: Record<string, { label: string; className: string }> = {
-  FOCUS: { label: 'Focus Action', className: 'bg-spruce-soft text-spruce-ink' },
+  FOCUS: { label: 'Do this next', className: 'bg-spruce-soft text-spruce-ink' },
   UPCOMING: { label: 'Upcoming', className: 'bg-raised text-ink-soft' },
   BLOCKED: { label: 'Waiting', className: 'bg-amber-soft text-amber' },
   COMPLETED: { label: 'Completed', className: 'bg-raised text-ink-faint' },
-  PROPOSED: { label: 'Proposed Fact', className: 'bg-amber-soft text-amber' },
-  CONFIRMED: { label: 'Confirmed Fact', className: 'bg-spruce-soft text-spruce-ink' },
+  PROPOSED: { label: 'Check this', className: 'bg-amber-soft text-amber' },
+  CONFIRMED: { label: 'You confirmed this', className: 'bg-spruce-soft text-spruce-ink' },
   REJECTED: { label: 'Rejected', className: 'bg-raised text-ink-faint' },
   SUPERSEDED: { label: 'Replaced', className: 'bg-raised text-ink-faint' },
   EXPIRED: { label: 'No longer current', className: 'bg-raised text-ink-faint' },

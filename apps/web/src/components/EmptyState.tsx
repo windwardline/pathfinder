@@ -126,15 +126,15 @@ export function EmptyState({
 
         {kind === 'no-confirmed-facts' && (
           <>
-            <h2 className="font-serif text-2xl">Your Proposed Facts are ready for review</h2>
+            <h2 className="font-serif text-2xl">You have Facts to check</h2>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
-              Check each one. Only Confirmed Facts shape what comes next.
+              Your Route uses only the ones you confirm.
             </p>
             <a
               href="/facts"
               className="min-h-11 mt-5 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
             >
-              Review Proposed Facts
+              Check your Facts
             </a>
           </>
         )}
