@@ -85,7 +85,7 @@ export async function GET(request?: Request) {
         status: 422,
         code: 'INVALID_ROUTE_INPUT',
         message:
-          'Your Route could not be recalculated because the Confirmed Facts conflict. Your last valid Route is unchanged.',
+          'Your Route could not be updated because some of the Facts you confirmed conflict. Your last valid Route is unchanged.',
         correlationId: correlation,
       });
     }

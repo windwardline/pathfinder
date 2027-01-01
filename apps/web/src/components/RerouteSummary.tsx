@@ -64,7 +64,7 @@ export function RerouteSummary({
             <button
               ref={closeRef}
               onClick={onClose}
-              aria-label="Close Reroute summary"
+              aria-label="Close"
               className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-ink-faint transition-colors hover:bg-raised hover:text-ink"
             >
               <X className="h-4 w-4" />

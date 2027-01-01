@@ -87,6 +87,7 @@ When documents conflict, the higher-authority source governs.
 | PD-002-route-dead-end-corrections.md | Corrects blocked steps, hidden Obligations, deadline dates, and permanent completion |
 | PD-003-virginia-id-guide.md | Opens the Virginia ID guide to anyone, with optional saving |
 | PD-004-virginia-food-guide.md | Adds a Virginia SNAP guide, its notice, and a second saved guide Route |
+| PD-005-plain-labels-on-screen.md | Shows plain words on screen for three defined terms |
 
 ## 06 — Development
 

@@ -73,9 +73,9 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
           className="mb-6 flex items-center justify-between rounded-xl border border-amber/30 bg-amber-soft px-5 py-3.5 text-sm text-amber transition-opacity hover:opacity-90"
         >
           <span>
-            {proposedCount} Proposed {proposedCount === 1 ? 'Fact' : 'Facts'}{' '}
-            awaiting your review.
-            Proposed Facts don&apos;t affect your Route until you confirm them.
+            {proposedCount} {proposedCount === 1 ? 'Fact' : 'Facts'} to check. Your Route does not
+            use {proposedCount === 1 ? 'it' : 'them'} until you confirm{' '}
+            {proposedCount === 1 ? 'it' : 'them'}.
           </span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </Link>

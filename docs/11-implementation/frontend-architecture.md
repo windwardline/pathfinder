@@ -319,7 +319,7 @@ Recommended component groups:
 - ConfirmationPrompt
 - AccessibleDialog
 
-Component names should remain implementation-specific while user-facing labels use canonical terminology.
+Component names should remain implementation-specific. Labels use the on-screen words in the glossary; the defined terms Focus Action, Proposed Fact, and Confirmed Fact do not appear on screen (PD-005).
 
 ### Public pages and the guide
 
@@ -507,7 +507,7 @@ Release 1 objectives:
 ### Unit tests
 
 - Component state behavior
-- Canonical label rendering
+- On-screen label rendering (`plain-labels.test.ts`)
 - Error and empty states
 - Explanation fallback rendering
 - Route Step state presentation

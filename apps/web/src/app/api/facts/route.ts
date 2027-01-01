@@ -155,7 +155,7 @@ export async function POST(request: Request) {
 
           if (req.action === 'supersede') {
             if (existing.status !== FactStatus.Confirmed) {
-              throw invalidState('Only a Confirmed Fact can be corrected.');
+              throw invalidState('Only a Fact you confirmed can be changed.');
             }
             if (existing.factType !== req.replacementPayload.key) {
               throw new FactMutationError(
@@ -275,7 +275,7 @@ export async function POST(request: Request) {
 
           if (req.action === 'expire') {
             if (existing.status !== FactStatus.Confirmed) {
-              throw invalidState('Only a Confirmed Fact can expire.');
+              throw invalidState('Only a Fact you confirmed can be taken off.');
             }
             const factsBefore = await loadConfirmedFacts(userId, tx);
             const routeBefore = buildRoute(factsBefore);
@@ -354,7 +354,7 @@ export async function POST(request: Request) {
           }
 
           if (existing.status !== FactStatus.Proposed) {
-            throw invalidState(`Only Proposed Facts can be ${req.action}ed.`);
+            throw invalidState('You already decided on this Fact. Reload the page to see it.');
           }
 
           if (req.action === 'reject') {

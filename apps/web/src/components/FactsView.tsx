@@ -190,8 +190,8 @@ export function FactsView() {
           What your Route is built from
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
-          Add what you know, or change what is wrong. Your Route follows the Confirmed Facts on this
-          page and nothing else.
+          Add what you know, or change what is wrong. Your Route follows what you confirm on
+          this page and nothing else.
         </p>
       </header>
 
@@ -253,10 +253,10 @@ export function FactsView() {
 
       <section aria-labelledby="confirmed-heading" className="mt-12">
         <h2 id="confirmed-heading" className="text-sm font-medium">
-          Confirmed Facts
+          What you confirmed
         </h2>
         {confirmed.length === 0 ? (
-          <p className="mt-3 text-sm text-ink-faint">No Confirmed Facts yet.</p>
+          <p className="mt-3 text-sm text-ink-faint">Nothing confirmed yet.</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {confirmed.map(fact => (
@@ -549,7 +549,7 @@ function ProposedFactCard({
           <StatusBadge status="PROPOSED" />
           {fact.supersedesFactId && (
             <span className="ml-2 text-[13px] font-medium text-ink-soft">
-              A change to a Confirmed Fact
+              A change to something you confirmed
             </span>
           )}
           <h3 className="mt-2.5 font-serif text-lg leading-snug [overflow-wrap:anywhere]">

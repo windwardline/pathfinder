@@ -144,6 +144,17 @@ moment.
 The highest-priority actionable item presented to the user based on the
 current Route.
 
+### Words on screen
+
+Three defined terms appear to the user in plain words (PD-005). The
+definitions above do not change.
+
+| Defined term | On screen |
+|---|---|
+| Focus Action | Do this next |
+| Proposed Fact | Check this |
+| Confirmed Fact | You confirmed this |
+
 ------------------------------------------------------------------------
 
 ## AI Boundary
