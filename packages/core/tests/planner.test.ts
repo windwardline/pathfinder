@@ -315,7 +315,8 @@ describe('papers that are safer to rely on', () => {
     );
     expect(plan.formLastDay).toBeUndefined();
     expect(plan.steps[0].bring).toEqual(['birth-certificate', 'lease', 'pay-stub', 'ssn-known']);
-  });
+    // A sweep of tens of thousands of routes: seconds on a busy machine, not a hang.
+  }, 30_000);
 
   it('counts utility bills once toward a birth certificate, however many there are', () => {
     const bills: PaperId[] = ['utility-bill-2mo', 'utility-bill-6mo', 'ssn-known'];

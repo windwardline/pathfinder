@@ -179,7 +179,8 @@ describe('RouteEngine - Golden Fixtures', () => {
       { ...actionFact('easy', 'Call the manager', 'OPEN', '', { effortCost: 1 }), createdAt: new Date(2) },
     ]).steps;
     expect(first.actionId).toBe('easy');
-    expect(first.explanation).not.toContain('less effort');
+    // Nobody compared the efforts, and this step was added second.
+    expect(first.explanation).toBe('Several steps are ready. You can do them in any order.');
   });
 
   it('gives the factor that decided, for every factor and with the earlier ones equal', () => {
