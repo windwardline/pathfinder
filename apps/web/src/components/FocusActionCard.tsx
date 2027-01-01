@@ -29,8 +29,13 @@ export function FocusActionCard({
   guides?: GuideId[];
 }) {
   const [now] = useState(() => Date.now());
+  // Where the step came from. Marking it done or putting it back is not a source.
   const provenanceSources = [
-    ...new Set(step.provenance.map(item => provenanceLabel(item.source))),
+    ...new Set(
+      step.provenance
+        .filter(item => !['user_completion', 'user_reopening'].includes(item.source))
+        .map(item => provenanceLabel(item.source))
+    ),
   ];
 
   return (
@@ -93,9 +98,9 @@ export function FocusActionCard({
         )}
       </button>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 border-t border-hairline pt-1 text-[13px] text-ink-soft">
+      <div className="mt-4 flex flex-wrap items-start gap-x-4 border-t border-hairline pt-1 text-[13px] text-ink-soft">
         {provenanceSources.length > 0 && (
-          <p className="py-2">From {provenanceSources.join(', ')}</p>
+          <p className="py-3">From {provenanceSources.join(', ')}</p>
         )}
         <Reasons codes={step.reasonCodes} />
       </div>
@@ -108,8 +113,6 @@ function provenanceLabel(source: string): string {
     ai_extraction: 'text you pasted',
     user_input: 'information you entered',
     user_confirmation: 'your confirmation',
-    user_completion: 'your completion update',
-    user_reopening: 'your reopening',
     verified_rule: 'an official rule',
     seed_demonstration: 'a made-up example',
   };

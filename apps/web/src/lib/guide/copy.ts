@@ -107,7 +107,9 @@ export const guideText = {
   callFirst:
     'These steps come from published state rules. No office has confirmed them to us, and a clerk may ask for something else. Call before you go.',
   probationOfficer:
-    'If you are on state probation or parole, ask your officer for an Offender Information Form. It is on the list of papers for a birth certificate.',
+    'If you are on state probation or parole, ask your officer for an Offender Information Form. It has the same name as the prison’s form, but this is a new one from your officer, not the one the prison gave you. It is on the list of papers for a birth certificate.',
+  refusedAndSaved:
+    'A route you saved before this still names the paper they refused. Do not go by it until you have one of the papers here.',
   stateIdUnlocks: 'Jobs, bank accounts, and housing that ask for ID',
 };
 

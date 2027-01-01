@@ -293,6 +293,7 @@ Each eligible Action receives a deterministic ranking tuple:
 (
   critical_deadline_rank,
   mandatory_obligation_rank,
+  office_time_limit_rank,
   hard_prerequisite_rank,
   unlock_rank,
   blocker_reduction_rank,
@@ -304,6 +305,10 @@ Each eligible Action receives a deterministic ranking tuple:
 ```
 
 The engine sorts using this tuple in documented order.
+
+`office_time_limit_rank` is for a step an office has set a date for when only its letter shows the
+date. It ranks after any step with a date or an appointment, and ahead of a step that only opens
+others, because help can stop or be refused when it is late.
 
 The final `stable_action_id` prevents nondeterministic ordering when all
 other factors are equal.
@@ -361,6 +366,7 @@ Every Route Step must include deterministic reason codes.
 
 -   `CRITICAL_DEADLINE`
 -   `MANDATORY_OBLIGATION`
+-   `OFFICE_TIME_LIMIT`
 -   `HARD_PREREQUISITE`
 -   `HIGH_UNLOCK_VALUE`
 -   `BLOCKER_REMOVAL`
@@ -514,6 +520,7 @@ The engine compares two immutable Route Versions.
 -   `removed_actions`
 -   `completed_actions`
 -   `reopened_actions`
+-   `corrected_actions`
 -   `deadline_changes`
 -   `blocker_changes`
 -   `appointment_changes`

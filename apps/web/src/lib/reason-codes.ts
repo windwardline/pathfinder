@@ -2,6 +2,7 @@
 export const REASON_TEXT: Record<string, string> = {
   CRITICAL_DEADLINE: 'Its due date is urgent.',
   MANDATORY_OBLIGATION: 'An appointment you must keep depends on it.',
+  OFFICE_TIME_LIMIT: 'An office can stop or refuse your help if it is late.',
   HARD_PREREQUISITE: 'Another step cannot start until it is done.',
   HIGH_UNLOCK_VALUE: 'It opens two or more steps.',
   BLOCKER_REMOVAL: 'It clears something in your way.',

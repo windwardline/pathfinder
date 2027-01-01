@@ -48,7 +48,9 @@ interface ScenarioObligation {
   factStatus?: 'PROPOSED' | 'CONFIRMED';
   title: string;
   status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
-  startsInHours: number;
+  /** Days from today, and the time in Virginia. */
+  startsInDays: number;
+  startsAt: string;
   durationHours?: number;
   conflictRefs?: string[];
   resolutionRef?: string;
@@ -57,7 +59,9 @@ interface ScenarioObligation {
 interface ScenarioDeadline {
   factStatus?: 'PROPOSED' | 'CONFIRMED';
   title: string;
-  dueInHours: number;
+  /** Days from today, and the time in Virginia. */
+  dueInDays: number;
+  dueAt: string;
   severity: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL';
   targetRef: string;
 }
@@ -257,7 +261,8 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
         factStatus: 'PROPOSED',
         title: 'Supervision check-in',
         status: 'ACTIVE',
-        startsInHours: 24,
+        startsInDays: 1,
+        startsAt: '10:00',
         durationHours: 1,
         conflictRefs: ['next-week-hours'],
         resolutionRef: 'schedule-conflict',
@@ -287,7 +292,8 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
       {
         factStatus: 'PROPOSED',
         title: 'Benefits paperwork due',
-        dueInHours: 48,
+        dueInDays: 2,
+        dueAt: '17:00',
         severity: 'CRITICAL',
         targetRef: 'deadline-paperwork',
       },

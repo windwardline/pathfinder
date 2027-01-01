@@ -2,7 +2,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { VIRGINIA_FOOD } from '@pathfinder/core';
-import { FoodToday } from '../src/components/guide/FoodToday';
+import { FoodToday, foodStillOpen } from '../src/components/guide/FoodToday';
+import type { RouteStep } from '../src/lib/client-api';
 
 describe('food today', () => {
   const words = renderToStaticMarkup(createElement(FoodToday));
@@ -17,6 +18,15 @@ describe('food today', () => {
     expect(rules).toHaveLength(2);
     expect(words).toContain('Checked December 31, 2026');
     for (const rule of rules) expect(words).toContain(rule.source.url);
+  });
+
+  it('stays on Today until the food steps are done', () => {
+    const at = (status: string, guide = 'va-food') =>
+      foodStillOpen([{ status, guide: { guide } }] as unknown as RouteStep[]);
+    expect(at('FOCUS')).toBe(true);
+    expect(at('BLOCKED')).toBe(true);
+    expect(at('COMPLETED')).toBe(false);
+    expect(at('FOCUS', 'va-id')).toBe(false);
   });
 
   it('does not promise what the sources leave out', () => {

@@ -1,12 +1,13 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FOOD_PAPERS, VIRGINIA_FOOD, type FoodAnswers } from '@pathfinder/core';
+import { FOOD_PAPERS, VIRGINIA_FOOD, routeForPlan, type FoodAnswers } from '@pathfinder/core';
 import { buildFoodGuide, previewFoodGuide } from '../src/app/virginia-food/actions';
 import { FoodRoute } from '../src/components/guide/FoodRoute';
 import { parseFoodAnswers } from '../src/lib/food/answers';
 import { foodAnswersSchema } from '../src/lib/food/answers-schema';
-import { foodResultFor } from '../src/lib/food/result';
+import { foodResultFor, planFoodRoute } from '../src/lib/food/result';
+import { planFor } from '../src/lib/guide/result';
 import { foodGuideVisible, openGuides } from '../src/lib/guide/visibility';
 
 vi.mock('next/navigation', () => ({
@@ -152,6 +153,42 @@ describe('what the food guide tells people', () => {
     expect(due('neither')).toContain('before it decides');
     expect(due('neither')).not.toContain('7-day');
     expect(due('under-150')).toContain('With 7-day service');
+  });
+
+  it('says to ask for Medicaid on the same trip as SNAP', () => {
+    expect(step(caseOne, 'apply-snap').todo).toContain(
+      'Ask for Medicaid too. The same office takes it, so one trip can do both.'
+    );
+  });
+
+  it('sends the papers an office has asked for before paying for a birth certificate', () => {
+    const options = { now: new Date(0), newId: (ref: string) => ref };
+    const food = planFoodRoute(caseOne, TODAY, options)!.facts;
+    const id = planFor(
+      { papers: ['prison-form', 'ssn-known'], born: 'virginia', formIssuedOn: '2026-12-20' },
+      TODAY,
+      options
+    );
+    if ('kind' in id) throw new Error('Expected a route.');
+    const done = ['apply-snap', 'ask-medicaid', 'interview'];
+    const facts = [...food, ...id.facts].map(fact =>
+      done.includes(fact.id)
+        ? { ...fact, payload: { ...fact.payload, value: { ...fact.payload.value, status: 'COMPLETED' } } }
+        : fact
+    ) as typeof food;
+    const [first] = routeForPlan(facts).steps;
+    expect(first.title).toBe('Send the papers they ask for');
+    expect(first.reasonCodes).toContain('OFFICE_TIME_LIMIT');
+  });
+
+  it('tells someone in treatment that it can lift the three-month limit', () => {
+    const inTreatment = { ...caseOne, staying: 'program', treatment: 'yes' } as const;
+    expect(step(inTreatment, 'three-months').why).toContain('Being in treatment can lift this limit');
+    expect(step(caseOne, 'three-months').why).not.toContain('treatment');
+  });
+
+  it('ties the Social Security step to the ID that needs the same number', () => {
+    expect(step({ ...caseOne, ssnKnown: false }, 'ask-ssn').alsoUnlocks).toContain('Virginia ID');
   });
 
   it('tells someone in treatment to do the interview with staff', () => {

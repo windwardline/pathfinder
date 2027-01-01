@@ -16,6 +16,7 @@ import { EmptyState } from './EmptyState';
 import { Loading } from './Loading';
 import { ErrorState } from './ErrorState';
 import { ObligationList } from './ObligationList';
+import { FoodToday, foodStillOpen } from './guide/FoodToday';
 import { MoreGuides } from './guide/MoreGuides';
 import { PendingGuide } from './guide/PendingGuide';
 
@@ -113,11 +114,11 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
               <h2 className="text-sm font-medium text-ink-soft">
                 Coming up
               </h2>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-2 divide-y divide-hairline">
                 {upNext.map(step => (
                   <li
                     key={step.actionId}
-                    className="rounded-lg border border-hairline bg-surface px-4 py-3 text-sm text-ink-soft"
+                    className="py-2.5 text-sm"
                   >
                     {step.title}
                   </li>
@@ -126,12 +127,18 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
             </section>
           )}
 
-          <p className="mt-8 text-sm text-ink-faint">
-            <Link href="/route" className="text-spruce underline underline-offset-2">
+          <p className="mt-4 text-sm">
+            <Link href="/route" className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2">
               See your complete Route
             </Link>
           </p>
         </>
+      )}
+
+      {foodStillOpen(route.steps) && (
+        <div className="mt-8">
+          <FoodToday />
+        </div>
       )}
 
       <AddAppointment appointments={data.obligations} onSaved={refresh} />

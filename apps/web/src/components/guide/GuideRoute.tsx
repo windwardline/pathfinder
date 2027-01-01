@@ -12,6 +12,7 @@ export function GuideRoute({
   result,
   foodOpen = false,
   relative,
+  refused = false,
   children,
 }: {
   result: GuideResult;
@@ -19,6 +20,8 @@ export function GuideRoute({
   foodOpen?: boolean;
   /** The answer about a relative, if that was asked. */
   relative?: string;
+  /** Whether an office just turned a paper away. */
+  refused?: boolean;
   children?: ReactNode;
 }) {
   if (result.kind === 'not-covered') {
@@ -49,6 +52,7 @@ export function GuideRoute({
           You need a birth certificate first, and we did not find a confirmed way to order one with
           what you have.
         </p>
+        {refused && <p>{guideText.refusedAndSaved}</p>}
         {foodOpen && result.two.includes(paperNames['medicaid-card'].name) && (
           <p>
             Start with food and Medicaid. You can apply for both with no ID, and a Medicaid card

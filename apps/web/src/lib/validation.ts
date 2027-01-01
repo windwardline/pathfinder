@@ -15,6 +15,7 @@ export const actionPayloadSchema = z.object({
         criticalDeadline: z.boolean().optional(),
         deadline: z.string().datetime().optional(),
         mandatoryObligation: z.boolean().optional(),
+        officeTimeLimit: z.boolean().optional(),
         blockerReduction: z.number().int().min(0).max(10_000).optional(),
         goalAlignment: z.number().int().min(0).max(100).optional(),
         userPriority: z.number().int().min(0).max(100).optional(),

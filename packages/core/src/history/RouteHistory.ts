@@ -52,6 +52,7 @@ function emptyBaselineDifference(next: RouteVersion): RouteDifference {
     newlyBlocked: [],
     completed: [],
     reopened: [],
+    corrected: [],
     moved: [],
     deadlineChanges: [],
     obligationChanges: [],

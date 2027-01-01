@@ -42,6 +42,8 @@ export interface StepDraft {
   dependsOn: string[];
   /** An office must act before the rest can. The engine puts that ahead of other ready steps. */
   officeFirst: boolean;
+  /** The office has set a date that only its letter shows. The engine puts that ahead of steps with no date. */
+  officeTimeLimit?: boolean;
 }
 
 export interface DeadlineDraft {
@@ -73,6 +75,10 @@ export function stepsToFacts(
 
   const actions = drafts.map(step => {
     const { title, ...text } = step.text;
+    const routing = {
+      ...(step.officeFirst ? { blockerReduction: 1 } : {}),
+      ...(step.officeTimeLimit ? { officeTimeLimit: true } : {}),
+    };
     const record: GuideRecord = {
       ...marker(step),
       stepKey: step.key,
@@ -86,7 +92,7 @@ export function stepsToFacts(
         title,
         description: '',
         status: 'OPEN',
-        ...(step.officeFirst ? { routing: { blockerReduction: 1 } } : {}),
+        ...(Object.keys(routing).length > 0 ? { routing } : {}),
       },
       guide: record,
     });
@@ -156,7 +162,12 @@ export function routeForPlan(facts: Fact[]): RouteVersion {
 
 /** 11:59 PM in Virginia on the given day, as an instant. */
 export function endOfDayInVirginia(day: string): string {
-  const wanted = Date.parse(`${day}T23:59:00Z`);
+  return instantInVirginia(day, '23:59');
+}
+
+/** A time of day in Virginia, such as `10:00`, as an instant. Correct from 7 AM on. */
+export function instantInVirginia(day: string, time: string): string {
+  const wanted = Date.parse(`${day}T${time}:00Z`);
   const offset = (instant: number) => {
     const parts = Object.fromEntries(
       new Intl.DateTimeFormat('en-US', {
@@ -176,6 +187,6 @@ export function endOfDayInVirginia(day: string): string {
       instant
     );
   };
-  // Clocks change at 2 AM, so the offset five hours later is the one in force at 11:59 PM.
+  // Clocks change at 2 AM, so the offset five hours later is the one in force at any time from 7 AM on.
   return new Date(wanted - offset(wanted + 5 * 3_600_000)).toISOString();
 }

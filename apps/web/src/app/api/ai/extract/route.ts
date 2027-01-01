@@ -173,7 +173,7 @@ export async function POST(request: Request) {
         status: 502,
         code: 'EXTRACTION_UNAVAILABLE',
         message:
-          'The extraction service is unavailable right now. You can add Facts manually while we recover.',
+          'We can’t read documents right now. Your text is still here. Try again later, or type it in yourself.',
         retryable: true,
         correlationId: correlation,
       });

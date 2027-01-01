@@ -42,6 +42,16 @@ describe('what a changed Route says', () => {
     ).toEqual([{ label: 'Now waiting on', text: 'Start the job waits for A and B', tone: 'amber' }]);
   });
 
+  it('says a corrected step was renamed, or that it was updated when its title stayed', () => {
+    const fixed = { ...ref('Apply for a pass'), previousTitle: 'Aply for a pass' };
+    expect(summary('FACT_CONFIRMED', { corrected: [fixed] }).rows).toEqual([
+      { label: 'Renamed', text: 'Aply for a pass is now Apply for a pass' },
+    ]);
+    expect(summary('FACT_CONFIRMED', { corrected: [ref('Apply for a pass')] }).rows).toEqual([
+      { label: 'Updated', text: 'Apply for a pass' },
+    ]);
+  });
+
   it('names what moved up when a date changes the order', () => {
     expect(
       summary('FACT_CONFIRMED', {

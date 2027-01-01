@@ -10,6 +10,7 @@ import {
   computeRouteDifference,
   FactLifecycle,
   appointmentChanges,
+  correctedActions,
 } from '../src/index';
 
 function actionFact(
@@ -26,6 +27,7 @@ function actionFact(
     userPriority?: number;
     conflictAvoidance?: number;
     effortCost?: number;
+    officeTimeLimit?: boolean;
   }
 ): Fact {
   return {
@@ -171,6 +173,63 @@ describe('RouteEngine - Golden Fixtures', () => {
     expect(
       why(ready('a', 'Call the clinic', 1, { goalAlignment: 50 }), ready('b', 'Open an account', 2, { goalAlignment: 50 }))
     ).toBe('Several steps are ready. This one was added first.');
+  });
+
+  it('puts a step an office has a time limit on ahead of one that only opens more steps', () => {
+    const facts = [
+      actionFact('papers', 'Send the papers they ask for', 'OPEN', '', { officeTimeLimit: true }),
+      actionFact('certificate', 'Get your birth certificate', 'OPEN', '', { blockerReduction: 1 }),
+      actionFact('id', 'Apply for your state ID'),
+      dependencyFact('d1', 'certificate', 'id'),
+    ];
+    const [first] = buildRoute(facts).steps;
+    expect(first.actionId).toBe('papers');
+    expect(first.reasonCodes).toContain('OFFICE_TIME_LIMIT');
+    expect(first.explanation).toBe(
+      'This comes next because the office can stop or refuse your help if it is late.'
+    );
+    // A date on record still wins.
+    const dated = [...facts, actionFact('court', 'Go to court', 'OPEN', '', { deadline: '2027-01-05T15:00:00.000Z' })];
+    expect(buildRoute(dated).steps[0].actionId).toBe('court');
+  });
+
+  it('reads corrections from the Fact each replacement came from', () => {
+    const old = actionFact('old', 'Aply for a pass');
+    const fixed = {
+      ...actionFact('new', 'Apply for a pass'),
+      provenanceHistory: [{ source: 'user_entry' as const, derivedFromFactId: 'old' }],
+    };
+    expect(correctedActions([old], [fixed])).toEqual(new Map([['old', 'new']]));
+    expect(correctedActions([old], [actionFact('new', 'Apply for a pass')]).size).toBe(0);
+  });
+
+  it('keeps a correction that leaves the title alone, so the new step is published', () => {
+    const before = buildRoute([actionFact('old', 'Call the clinic')]);
+    const after = buildRoute([actionFact('new', 'Call the clinic', 'OPEN', 'Ask for Ana')]);
+    const difference = computeRouteDifference(before, after, [], new Map([['old', 'new']]));
+    expect(difference.focusActionChanged).toBe(false);
+    expect(difference.corrected).toEqual([expect.objectContaining({ actionId: 'new' })]);
+    expect(difference.corrected[0]).not.toHaveProperty('previousTitle');
+    expect(difference.isMeaningful).toBe(true);
+  });
+
+  it('does not say a waiting step waits on something new when its prerequisite was renamed', () => {
+    const link = (id: string) => dependencyFact('d', id, 'last');
+    const last = actionFact('last', 'Get the pass');
+    const before = buildRoute([actionFact('old', 'Aply'), last, link('old')]);
+    const after = buildRoute([actionFact('new', 'Apply'), last, link('new')]);
+    expect(computeRouteDifference(before, after, [], new Map([['old', 'new']])).blockerChanges).toEqual([]);
+  });
+
+  it('follows a step that was corrected instead of calling it removed and added', () => {
+    const before = buildRoute([actionFact('old', 'Aply for a pass'), actionFact('other', 'Call the clinic')]);
+    const after = buildRoute([actionFact('new', 'Apply for a pass'), actionFact('other', 'Call the clinic')]);
+    const difference = computeRouteDifference(before, after, [], new Map([['old', 'new']]));
+    expect([difference.added, difference.removed, difference.newlyAvailable, difference.newlyBlocked]).toEqual([[], [], [], []]);
+    expect(difference.corrected).toEqual([
+      expect.objectContaining({ actionId: 'new', title: 'Apply for a pass', previousTitle: 'Aply for a pass' }),
+    ]);
+    expect(difference.isMeaningful).toBe(true);
   });
 
   it('does not take a step with no stated effort for an easy one', () => {

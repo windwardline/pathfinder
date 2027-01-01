@@ -1,3 +1,4 @@
+import type { Fact } from '../domain/Fact';
 import type { AppointmentChange } from './AppointmentChange';
 import { RouteVersion, RouteStepStatus } from './RouteVersion';
 
@@ -10,6 +11,12 @@ export interface RouteStepRef {
 export interface MovedStep extends RouteStepRef {
   fromRank: number;
   toRank: number;
+}
+
+/** A step whose Fact was replaced by a correction. It is the same step, so it is never added or removed. */
+export interface CorrectedStep extends RouteStepRef {
+  /** Present when the title changed. */
+  previousTitle?: string;
 }
 
 export interface DeadlineChange extends RouteStepRef {
@@ -48,6 +55,7 @@ export interface RouteDifference {
   completed: RouteStepRef[];
   /** Actions whose completion was withdrawn. */
   reopened: RouteStepRef[];
+  corrected: CorrectedStep[];
   moved: MovedStep[];
   deadlineChanges: DeadlineChange[];
   obligationChanges: ObligationChange[];
@@ -61,12 +69,34 @@ export interface RouteDifference {
 
 const ACTIONABLE = new Set([RouteStepStatus.FOCUS, RouteStepStatus.UPCOMING]);
 
+/** Which Action each corrected Action became, read from what its replacement was derived from. */
+export function correctedActions(before: Fact[], after: Fact[]): Map<string, string> {
+  const actionIds = (facts: Fact[]) =>
+    new Set(facts.filter(fact => fact.payload.key === 'ACTION').map(fact => fact.id));
+  const was = actionIds(before);
+  const is = actionIds(after);
+  const corrections = new Map<string, string>();
+  for (const fact of after) {
+    if (!is.has(fact.id) || was.has(fact.id)) continue;
+    const history = fact.provenanceHistory ?? (fact.provenance ? [fact.provenance] : []);
+    for (const { derivedFromFactId } of history) {
+      if (derivedFromFactId && was.has(derivedFromFactId) && !is.has(derivedFromFactId)) {
+        corrections.set(derivedFromFactId, fact.id);
+      }
+    }
+  }
+  return corrections;
+}
+
+/** `corrections` maps an Action to the one that replaced it, so a corrected step is still one step. */
 export function computeRouteDifference(
   prev: RouteVersion,
   next: RouteVersion,
-  appointmentChanges: AppointmentChange[] = []
+  appointmentChanges: AppointmentChange[] = [],
+  corrections: ReadonlyMap<string, string> = new Map()
 ): RouteDifference {
-  const prevMap = new Map(prev.steps.map(s => [s.actionId, s]));
+  const currentId = (id: string) => corrections.get(id) ?? id;
+  const prevMap = new Map(prev.steps.map(s => [currentId(s.actionId), s]));
   const nextMap = new Map(next.steps.map(s => [s.actionId, s]));
 
   const ref = (s: { actionId: string; title: string; reasonCodes: string[] }): RouteStepRef => ({
@@ -76,7 +106,7 @@ export function computeRouteDifference(
   });
 
   const added = next.steps.filter(s => !prevMap.has(s.actionId)).map(ref);
-  const removed = prev.steps.filter(s => !nextMap.has(s.actionId)).map(ref);
+  const removed = prev.steps.filter(s => !nextMap.has(currentId(s.actionId))).map(ref);
 
   const newlyAvailable: RouteStepRef[] = next.steps
     .filter(s => !prevMap.has(s.actionId) && ACTIONABLE.has(s.status))
@@ -86,6 +116,12 @@ export function computeRouteDifference(
     .map(ref);
   const completed: RouteStepRef[] = [];
   const reopened: RouteStepRef[] = [];
+  const corrected: CorrectedStep[] = next.steps.flatMap(step => {
+    const was = prevMap.get(step.actionId);
+    if (!was || was.actionId === step.actionId) return [];
+    return [{ ...ref(step), ...(was.title !== step.title ? { previousTitle: was.title } : {}) }];
+  });
+  const newTitles = new Map(corrected.map(step => [step.previousTitle, step.title]));
   const moved: MovedStep[] = [];
   const deadlineChanges: DeadlineChange[] = [];
   const obligationChanges: ObligationChange[] = [];
@@ -129,7 +165,9 @@ export function computeRouteDifference(
     if (
       prevStep.status === RouteStepStatus.BLOCKED &&
       nextStep.status === RouteStepStatus.BLOCKED &&
-      JSON.stringify(prevStep.blockedBy) !== JSON.stringify(nextStep.blockedBy)
+      // A renamed prerequisite is the same wait, and may sort into another place.
+      JSON.stringify(prevStep.blockedBy.map(title => newTitles.get(title) ?? title).sort()) !==
+        JSON.stringify([...nextStep.blockedBy].sort())
     ) {
       blockerChanges.push({
         ...ref(nextStep),
@@ -158,8 +196,9 @@ export function computeRouteDifference(
     }
   }
 
-  const focusActionChanged = prev.focusActionId !== next.focusActionId;
-  const prevFocusStep = prev.focusActionId ? prevMap.get(prev.focusActionId) : undefined;
+  const previousFocusId = prev.focusActionId && currentId(prev.focusActionId);
+  const focusActionChanged = previousFocusId !== next.focusActionId;
+  const prevFocusStep = previousFocusId ? prevMap.get(previousFocusId) : undefined;
   const nextFocusStep = next.focusActionId ? nextMap.get(next.focusActionId) : undefined;
 
   const isMeaningful =
@@ -170,6 +209,7 @@ export function computeRouteDifference(
     newlyBlocked.length > 0 ||
     completed.length > 0 ||
     reopened.length > 0 ||
+    corrected.length > 0 ||
     moved.length > 0 ||
     deadlineChanges.length > 0 ||
     obligationChanges.length > 0 ||
@@ -187,6 +227,7 @@ export function computeRouteDifference(
     newlyBlocked,
     completed,
     reopened,
+    corrected,
     moved,
     deadlineChanges,
     obligationChanges,

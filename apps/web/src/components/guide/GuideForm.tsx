@@ -173,6 +173,7 @@ export function GuideForm({ foodOpen, signedIn }: { foodOpen: boolean; signedIn:
               result={state.result}
               foodOpen={foodOpen}
               relative={values.relative?.[0]}
+              refused={state.refused.length > 0}
             >
               <div className="guide-actions mt-5 space-y-4">
                 {state.result.kind === 'route' && (

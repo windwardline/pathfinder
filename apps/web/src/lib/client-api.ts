@@ -77,6 +77,8 @@ export interface RouteDifference {
   completed: StepRef[];
   /** Absent on Reroutes stored before Actions could be reopened. */
   reopened?: StepRef[];
+  /** Absent on Reroutes stored before corrections were followed. */
+  corrected?: Array<StepRef & { previousTitle?: string }>;
   moved: Array<StepRef & { fromRank: number; toRank: number }>;
   deadlineChanges: Array<
     StepRef & { previousDeadline?: string; newDeadline?: string }

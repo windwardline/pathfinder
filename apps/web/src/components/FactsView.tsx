@@ -576,7 +576,9 @@ function ProposedFactCard({
       <p className="mt-3 text-[13px] text-ink-soft">
         {source === 'ai_extraction'
           ? 'Found by AI in the text you pasted. Check it against the original.'
-          : 'Added by you'}
+          : source === 'seed_demonstration'
+            ? 'Part of a made-up example'
+            : 'Added by you'}
       </p>
       <ProvenanceDetails fact={fact} />
 

@@ -49,6 +49,7 @@ export function DeleteAccountSection() {
             value={confirmation}
             onChange={event => setConfirmation(event.target.value)}
             autoComplete="off"
+            autoFocus
             className="min-h-11 mt-2 w-full rounded-lg border border-field bg-paper px-3 py-2 text-base sm:text-sm focus:border-brick"
           />
           <div className="mt-3 flex flex-wrap gap-2">

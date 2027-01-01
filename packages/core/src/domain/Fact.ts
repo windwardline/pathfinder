@@ -23,6 +23,8 @@ export interface ActionFactPayload {
       criticalDeadline?: boolean;
       deadline?: string;
       mandatoryObligation?: boolean;
+      /** An office can stop or refuse help when this is late, and only its letter has the date. */
+      officeTimeLimit?: boolean;
       blockerReduction?: number;
       goalAlignment?: number;
       userPriority?: number;
