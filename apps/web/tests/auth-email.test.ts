@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAGIC_LINK_FROM, magicLinkEmail } from '../src/lib/auth-email';
+import { OWNER } from '../src/lib/site';
 
 // House standard shared with LevelFlow: sender is
 // "{App} <login@windwardline.com>", subject is "Your {App} sign-in link",
@@ -11,6 +12,13 @@ describe('magic link email (house standard)', () => {
 
   it('sends from the shared login identity', () => {
     expect(MAGIC_LINK_FROM).toBe('Pathfinder <login@windwardline.com>');
+  });
+
+  // Owner-approved 2026-12-31: every product answers at help@. Only the owner changes this.
+  it('sends replies to the help address the site shows', () => {
+    expect(OWNER.email).toBe('help@windwardline.com');
+    expect(OWNER.mailto).toBe('mailto:help@windwardline.com?subject=%5BPathfinder%5D%20Help');
+    expect(email.replyTo).toBe(OWNER.email);
   });
 
   it('uses the house subject pattern', () => {

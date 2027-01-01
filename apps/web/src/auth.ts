@@ -66,14 +66,14 @@ export const resendProvider = Resend({
 
       // Email scanners only ever see the inert /verify landing page; the real
       // callback stays behind the user's form submission.
-      const { subject, html, text } = magicLinkEmail(toScannerSafeVerificationUrl(url))
+      const { subject, replyTo, html, text } = magicLinkEmail(toScannerSafeVerificationUrl(url))
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${provider.apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ from: provider.from, to: identifier, subject, html, text }),
+        body: JSON.stringify({ from: provider.from, to: identifier, reply_to: replyTo, subject, html, text }),
       })
       if (!res.ok) {
         const problem = await res.json().catch(() => null)

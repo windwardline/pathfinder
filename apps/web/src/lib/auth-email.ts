@@ -1,3 +1,5 @@
+import { OWNER } from './site';
+
 // House-standard magic-link email, shared with LevelFlow:
 // "{App} <login@windwardline.com>" sender, "Your {App} sign-in link" subject,
 // headline / expiry sentence / brand button / ignore-line body. Only the app
@@ -14,11 +16,13 @@ const BRAND = '#17594e'; // spruce, from globals.css
 // so the head carries the scheme meta tags as well.
 export function magicLinkEmail(url: string): {
   subject: string;
+  replyTo: string;
   html: string;
   text: string;
 } {
   return {
     subject: 'Your Pathfinder sign-in link',
+    replyTo: OWNER.email,
     html: `<!doctype html>
 <html lang="en">
   <head>
