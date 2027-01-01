@@ -66,12 +66,7 @@ export function AppShell({
       {/* Mobile top bar */}
       <div className="print:hidden fixed inset-x-0 top-0 z-20 flex items-center justify-between border-b border-hairline bg-paper/95 px-4 py-1 backdrop-blur md:hidden">
         <Link href="/" className="flex min-h-11 items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-spruce text-paper"
-          >
-            <Compass className="h-3.5 w-3.5" />
-          </span>
+          <Compass className="h-5 w-5 text-spruce" aria-hidden="true" />
           <span className="font-serif text-lg tracking-tight">Pathfinder</span>
         </Link>
       </div>

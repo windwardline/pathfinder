@@ -27,12 +27,12 @@ export function parseAnswers(
   const readChoices = (field: 'papers' | 'address'): PaperId[] => {
     const ticked = form.getAll(field).map(String);
     if (ticked.length === 0) {
-      errors[field] = 'Tick what you have, or tick "None of these".';
+      errors[field] = 'Tick what you have, or tick “None of these”.';
       return [];
     }
     if (ticked.includes('none')) {
       if (ticked.length > 1) {
-        errors[field] = 'You ticked "None of these" and a paper. Which is right?';
+        errors[field] = 'You ticked “None of these” and a paper. Which is right?';
       }
       return [];
     }

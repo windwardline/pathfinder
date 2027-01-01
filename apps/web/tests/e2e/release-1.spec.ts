@@ -225,7 +225,7 @@ test('seeded demonstration catalog selects the completed Route scenario', async 
   await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
 
   await expect(
-    page.getByRole('heading', { name: 'Every Action on your Route is complete' })
+    page.getByRole('heading', { name: 'Every step on your Route is done' })
   ).toBeVisible();
 });
 
@@ -283,7 +283,7 @@ test('demonstration mode requires an explicit replacement confirmation', async (
   await expect(load).toBeDisabled();
   await page.getByLabel(/I understand this replaces my current Route data/).check();
   await load.click();
-  await expect(page.getByRole('heading', { name: 'Every Action on your Route is complete' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Every step on your Route is done' })).toBeVisible();
 
   // The made-up person is named for as long as they are loaded, and can be cleared.
   const banner = page.getByRole('complementary', { name: 'Made-up person' });

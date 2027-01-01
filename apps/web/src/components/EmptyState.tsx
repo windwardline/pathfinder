@@ -49,7 +49,7 @@ export function EmptyState({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-hairline bg-surface px-4 py-8 text-center sm:px-8 sm:py-12">
+    <div className="relative overflow-hidden rounded-2xl border border-hairline bg-surface px-4 py-5 sm:px-8 sm:py-7">
       <div className="relative">
         {kind === 'no-facts' && (
           <>
@@ -60,11 +60,11 @@ export function EmptyState({
                   ? 'Start with your ID, or with what you know'
                   : 'Your Route starts with a fact'}
             </h2>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
               Add what you know, such as a court date, a job offer, or a supervision schedule, and
               confirm it. Pathfinder shows what comes next, why it comes next, and what it unlocks.
             </p>
-            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-wrap gap-3">
               {food && (
                 <a
                   href="/virginia-food"
@@ -94,7 +94,7 @@ export function EmptyState({
                 Add your first facts
               </a>
             </div>
-            <details className="mx-auto mt-8 max-w-md border-t border-hairline pt-2 text-left">
+            <details className="mt-6 max-w-md border-t border-hairline pt-2">
               <summary className="min-h-11 cursor-pointer py-3 text-sm text-ink-soft">
                 Try it with a made-up person first
               </summary>
@@ -133,13 +133,12 @@ export function EmptyState({
         {kind === 'no-confirmed-facts' && (
           <>
             <h2 className="font-serif text-2xl">Your Proposed Facts are ready for review</h2>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
-              Your Route stays empty until you decide which Proposed Facts are accurate. Review
-              them first; only Confirmed Facts can shape what comes next.
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
+              Check each one. Only Confirmed Facts shape what comes next.
             </p>
             <a
               href="/facts"
-              className="min-h-11 mt-8 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+              className="min-h-11 mt-5 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
             >
               Review Proposed Facts
             </a>
@@ -148,14 +147,13 @@ export function EmptyState({
 
         {kind === 'route-completed' && (
           <>
-            <h2 className="font-serif text-2xl">Every Action on your Route is complete</h2>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
-              When circumstances change, add and confirm new facts — your Route will
-              recalculate and explain what changed.
+            <h2 className="font-serif text-2xl">Every step on your Route is done</h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
+              When something changes, add it. Your Route will show what comes next.
             </p>
             <a
               href="/facts"
-              className="min-h-11 mt-8 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+              className="min-h-11 mt-5 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
             >
               Add new facts
             </a>
@@ -165,11 +163,11 @@ export function EmptyState({
         {kind === 'route-blocked' && (
           <>
             <h2 className="font-serif text-2xl">Every step is waiting on something</h2>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
               Nothing on your Route can be done yet. Here is what each step needs.
             </p>
             {blockedSteps.length > 0 && (
-              <ul className="mx-auto mt-6 max-w-xl space-y-3 text-left">
+              <ul className="mt-5 max-w-xl space-y-3">
                 {blockedSteps.map(step => (
                   <li key={step.actionId} className="rounded-xl border border-hairline bg-paper/80 px-4 py-3">
                     <p className="text-sm font-medium text-ink">{step.title}</p>
@@ -186,7 +184,7 @@ export function EmptyState({
             )}
             <a
               href="/facts"
-              className="min-h-11 mt-8 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+              className="min-h-11 mt-5 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
             >
               Update your Facts
             </a>
