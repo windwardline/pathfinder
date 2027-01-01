@@ -35,6 +35,15 @@ describe('requests that change something', () => {
     }
   });
 
+  it('goes by what the browser says when there is no origin', async () => {
+    const { file, method } = writers[0];
+    for (const site of ['cross-site', 'same-site']) {
+      expect((await call(file, method, { 'sec-fetch-site': site })).status).toBe(403);
+    }
+    expect((await call(file, method, { 'sec-fetch-site': 'same-origin' })).status).not.toBe(403);
+    expect((await call(file, method, {})).status).not.toBe(403);
+  });
+
   it.each(writers)('$method $file accepts its own pages', async ({ file, method }) => {
     const response = await call(file, method, { origin: 'https://pathfinder.example' });
     expect(response.status).not.toBe(403);
