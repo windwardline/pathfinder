@@ -1,73 +1,50 @@
 # Pathfinder
 
-Pathfinder builds and continuously updates a user's Reentry Route. It shows what comes next, why it comes next, and what it unlocks.
+Someone comes home from prison with no ID, no food, and a list of appointments. Most of those tasks wait on each other. Pathfinder puts them in order. It shows what comes next, why it comes next, and what it unlocks.
 
-An independent product, built end-to-end and run in production.
+**[pathfinder.windwardline.com](https://pathfinder.windwardline.com)** · [Change a made-up person's route](https://pathfinder.windwardline.com/example), no account needed
 
-Live: **[pathfinder.windwardline.com](https://pathfinder.windwardline.com)**
-
-![Pathfinder's front door: "Your reentry route: what comes next, why it comes next, and what it unlocks" beside passwordless sign-in](docs/readme-hero.png)
-
-## Repository Status
-
-- Product baseline: Version 2 Design Freeze
-- Implementation scope: Release 1
-- Current phase: Release 1.2 production release
-- Live product: [pathfinder.windwardline.com](https://pathfinder.windwardline.com)
-- Canonical source: Markdown documentation in [`docs/`](docs/)
-- Demo Day film: [`docs/demo/`](docs/demo/)
+![Pathfinder’s home page: “Home from prison or jail? See what to do first,” with guides to food and a Virginia ID beside one person’s route](docs/readme-hero.png)
 
 [![CI](https://github.com/windwardline/pathfinder/actions/workflows/ci.yml/badge.svg)](https://github.com/windwardline/pathfinder/actions/workflows/ci.yml)
 [![Security analysis](https://github.com/windwardline/pathfinder/actions/workflows/security.yml/badge.svg)](https://github.com/windwardline/pathfinder/actions/workflows/security.yml)
-[![Documentation validation](https://github.com/windwardline/pathfinder/actions/workflows/documentation.yml/badge.svg)](https://github.com/windwardline/pathfinder/actions/workflows/documentation.yml)
 [![Production health](https://github.com/windwardline/pathfinder/actions/workflows/production-health.yml/badge.svg)](https://github.com/windwardline/pathfinder/actions/workflows/production-health.yml)
 
-Instructor publications are derived artifacts. They do not supersede the canonical Markdown corpus.
+## What it does
 
-## Product and Architecture Invariants
+- **Virginia ID guide.** Virginia wants a birth certificate for an ID, and an ID for a birth certificate. The guide asks up to six questions and finds the way through with the papers a person has. Each step says where to go, what to bring, and what it costs. Each rule links to its official source and the date it was read. When there is no confirmed way, it says so and gives the phone number.
+- **Virginia food guide.** It starts with where to find food today. Then it puts the SNAP application in order: apply with no ID, get through the interview, and keep the benefit after three months. It never says whether someone will qualify.
+- **A personal Route.** People add a court date, a job offer, or a supervision schedule, or paste a letter and let AI pick out the steps. Nothing AI finds counts until they confirm it. When a fact changes, the order is worked out again and the change is explained.
+- **Works on paper and without JavaScript.** The guides answer from the server and print as checklists. They ask for no name, and answers are not stored unless the person saves the route.
 
-Pathfinder follows this canonical authority flow:
+## How it works
 
 ```text
-Confirmed Facts → Dependency Graph → Route Engine → Route → Adaptive Route View
+Confirmed Facts → Dependency Graph → Route Engine → Route
 ```
 
-- The Route is the primary product artifact.
-- Reroute is the governed response to confirmed change.
-- The Route Engine is the sole sequencing authority.
-- The Dependency Graph is infrastructure.
-- Only Confirmed Facts may affect routing.
-- Proposed Facts have no routing effect until explicitly confirmed.
-- Provenance is required for route-affecting Facts.
-- AI may interpret, extract, summarize, and explain; it may not sequence or prioritize Actions.
+The Route Engine is deterministic and is the only part that decides order. AI reads documents and proposes facts. It never confirms one and never orders a step. Every fact that affects a route keeps a record of where it came from, and every route version is kept so a change can be explained later.
 
-## Start Here
+State rules live in versioned rulebooks. A weekly check opens an issue when a rule is more than 90 days past its last reading.
 
-Read these documents before implementation:
+The decisions are written down: [deterministic routing](docs/05-decisions/ADR-002-deterministic-route-engine.md), [what AI may not do](docs/05-decisions/ADR-003-ai-trust-boundary.md), [confirmed facts](docs/05-decisions/ADR-004-confirmed-fact-trust-model.md), [verified rules](docs/05-decisions/ADR-007-verified-rules-and-planner.md).
 
-1. [Documentation Constitution](docs/00-governance/documentation-constitution.md)
-2. [Documentation Index](docs/00-governance/documentation-index.md)
-3. [Vision Lock](docs/00-governance/vision-lock.md)
-4. [Glossary](docs/00-governance/glossary.md)
-5. [Product Principles](docs/00-governance/product-principles.md)
-6. [Version 2 Design Freeze](docs/00-governance/version-2-design-freeze.md)
-7. [Release 1](docs/01-product/release-1.md)
-8. [System Overview](docs/02-architecture/system-overview.md)
-9. [Architecture Decision Records and Product Decisions](docs/05-decisions/)
-10. [Definition of Done](docs/06-development/definition-of-done.md)
-11. [Requirements Traceability](docs/11-implementation/requirements-traceability.md)
-12. [Release 1 Validation Study](docs/03-research/release-1-validation-study.md)
+## Running in production
 
-## Local Development
+- Sign-in is by single-use email link, built so mail scanners cannot spend it.
+- Each pull request runs unit, integration and browser tests, CodeQL, Semgrep, a secret scan, a dependency scan and a license check.
+- Production is checked every 15 minutes. A weekly drill backs up a test database, restores it, and confirms that a deleted account stays deleted.
+
+## Stack
+
+TypeScript, Next.js, Postgres on Neon with Drizzle, Auth.js, Resend, Groq, Vercel, Vitest, Playwright. A pnpm workspace: `apps/web` is the site, `packages/core` is the engine, rulebooks and database, and `docs/` is the specification.
+
+## Run it
 
 ```bash
 pnpm install
-pnpm dev        # starts apps/web on http://localhost:3000
-pnpm typecheck  # tsc --noEmit across packages
-pnpm test       # unit, adversarial, integration, and performance suites
-pnpm --filter web eval  # live-model extraction evals; needs GROQ_API_KEY
-pnpm lint
-pnpm build
+pnpm --filter @pathfinder/core db:migrate
+pnpm dev
 ```
 
 Required environment variables (set in `apps/web`'s environment or a root
@@ -84,29 +61,7 @@ the repository):
 | `GROQ_API_KEY` | AI fact extraction (optional — the app degrades gracefully) |
 | `GROQ_MODEL` | Optional model override (default `openai/gpt-oss-120b`) |
 
-Apply versioned database migrations with
-`pnpm --filter @pathfinder/core db:migrate`. A signed-in user can load the
-seeded demonstration scenario (SD-001) from the empty state on Today.
-
-## Repository Layout
-
-```text
-docs/            Canonical product and engineering documentation
-apps/            User-facing applications; no routing authority
-services/        Backend business capabilities and Route Engine ownership
-packages/        Shared domain models, validation, types, and utilities
-tests/           Unit, integration, regression, fixture, adversarial, and performance tests
-scripts/         Developer automation without business logic
-infrastructure/  Deployment and environment automation
-tools/           Internal engineering utilities
-.github/         Repository automation and contribution support
-```
-
-## Contribution Governance
-
-Documentation leads implementation. Product changes require an approved Product Decision, architectural changes require an ADR, and all contributions must preserve protected terminology and the Version 2 Design Freeze.
-
-See the canonical [Contributing Guide](docs/06-development/contributing.md) and [Repository Governance](docs/00-governance/repository-governance.md).
+`pnpm typecheck`, `pnpm lint` and `pnpm test` are the local gates. Start with the [documentation index](docs/00-governance/documentation-index.md) and the [contributing guide](docs/06-development/contributing.md) before changing anything.
 
 ## License
 
