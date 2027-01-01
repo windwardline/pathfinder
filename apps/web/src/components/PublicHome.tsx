@@ -9,7 +9,7 @@ import { PublicFrame } from './guide/PublicFrame';
 const EXAMPLE: GuideAnswers = { papers: ['probation-form', 'ssn-known'], born: 'virginia' };
 
 const LIGHT_BUTTON =
-  'mt-5 inline-flex min-h-11 items-center rounded-lg bg-paper px-5 py-2.5 text-sm font-medium text-spruce hover:opacity-90';
+  'mt-5 inline-flex min-h-11 items-center rounded-lg bg-panel-ink px-5 py-2.5 text-sm font-medium text-[#17594e] hover:opacity-90';
 
 const DARK_BUTTON =
   'inline-flex min-h-11 items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper hover:opacity-90';
@@ -17,13 +17,15 @@ const DARK_BUTTON =
 /** What a signed-out visitor sees first. Nothing here mentions a guide that is hidden. */
 export function PublicHome({ guides }: { guides: GuideId[] }) {
   return (
-    <PublicFrame>
+    <PublicFrame wide>
       <h1 className="max-w-2xl font-serif text-[1.75rem] leading-tight sm:text-[2.6rem]">
         Home from prison or jail? See what to do first.
       </h1>
       <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
         Pathfinder builds your reentry route by showing what comes next, why it comes next, and what
         it unlocks.
+        {guides.length > 0 &&
+          ' Answer a few questions. Get the steps in order, what to bring, and what each one costs.'}
       </p>
       {guides.length > 0 ? <GuideFirst guides={guides} /> : <RouteFirst />}
     </PublicFrame>
@@ -36,9 +38,11 @@ function GuideFirst({ guides }: { guides: GuideId[] }) {
   const example = id ? resultFor(EXAMPLE, virginiaToday()) : null;
   return (
     <>
+      <div className="gap-10 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div>
       {food && (
         <Panel id="food-guide" title="Get food">
-          <p className="mt-2 max-w-lg text-sm leading-relaxed text-paper/85">
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-panel-ink/85">
             You can apply for SNAP, or food stamps, the day you get home, with no ID. Answer up to six
             questions and get the steps in order. It is free, and you do not need an account.
           </p>
@@ -68,7 +72,7 @@ function GuideFirst({ guides }: { guides: GuideId[] }) {
 
       {id && !food && (
         <Panel id="id-guide" title="Start with your ID">
-          <p className="mt-2 max-w-lg text-sm leading-relaxed text-paper/85">
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-panel-ink/85">
             Jobs, bank accounts, and housing ask for one. Answer up to six questions and get the steps in
             order, with what to bring and what each one costs. It is free, and you do not need an
             account.
@@ -78,6 +82,8 @@ function GuideFirst({ guides }: { guides: GuideId[] }) {
           </Link>
         </Panel>
       )}
+
+      </div>
 
       {example?.kind === 'route' && (
         <Example
@@ -90,6 +96,7 @@ function GuideFirst({ guides }: { guides: GuideId[] }) {
           }))}
         />
       )}
+      </div>
 
       <section aria-labelledby="keep-going" className="mt-10">
         <h2 id="keep-going" className="font-serif text-xl sm:text-2xl">
@@ -99,6 +106,7 @@ function GuideFirst({ guides }: { guides: GuideId[] }) {
           Sign in with your email to save your route and add the rest: court dates, supervision,
           work, housing. When something changes, the order updates and shows you what moved.
         </p>
+        <SeeItChange />
         <NotShared />
         <Link
           href="/signin"
@@ -114,15 +122,16 @@ function GuideFirst({ guides }: { guides: GuideId[] }) {
 function RouteFirst() {
   return (
     <>
+      <div className="gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
       <Panel id="start" title="One thing to do next">
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-paper/85">
+        <p className="mt-2 max-w-lg text-sm leading-relaxed text-panel-ink/85">
           Add what you know: a court date, a job offer, a supervision schedule. You check each one
           before it counts. Then you see what to do first, and why.
         </p>
         <Link href="/signin" className={LIGHT_BUTTON}>
           Start your Route
         </Link>
-        <p className="mt-3 text-[13px] leading-relaxed text-paper/85">
+        <p className="mt-3 text-[13px] leading-relaxed text-panel-ink/85">
           All you need is an email address. There is no password.
         </p>
       </Panel>
@@ -136,6 +145,7 @@ function RouteFirst() {
           why: step.explanation,
         }))}
       />
+      </div>
 
       <section aria-labelledby="changes" className="mt-10">
         <h2 id="changes" className="font-serif text-xl sm:text-2xl">
@@ -145,6 +155,7 @@ function RouteFirst() {
           Finish a step, lose a ride, get a new court date. The order updates and shows you what
           moved and why.
         </p>
+        <SeeItChange />
         <NotShared />
       </section>
     </>
@@ -155,7 +166,7 @@ function Panel({ id, title, children }: { id: string; title: string; children: R
   return (
     <section
       aria-labelledby={id}
-      className="mt-8 rounded-2xl bg-spruce px-5 py-6 text-paper sm:px-8 sm:py-8"
+      className="mt-8 rounded-2xl bg-panel px-5 py-6 text-panel-ink sm:px-8 sm:py-8"
     >
       <h2 id={id} className="font-serif text-2xl">
         {title}
@@ -175,7 +186,7 @@ function Example({
   steps: { id: string; title: string; why: string }[];
 }) {
   return (
-    <section aria-labelledby="example" className="mt-10">
+    <section aria-labelledby="example" className="mt-10 lg:mt-8">
       <h2 id="example" className="font-serif text-xl sm:text-2xl">
         {title}
       </h2>
@@ -195,9 +206,17 @@ function Example({
   );
 }
 
+function SeeItChange() {
+  return (
+    <Link href="/example" className="inline-block py-3 text-sm text-spruce underline underline-offset-2">
+      See a made-up person’s route change
+    </Link>
+  );
+}
+
 function NotShared() {
   return (
-    <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
+    <p className="max-w-xl text-sm leading-relaxed text-ink-soft">
       Your route is not shared with employers, service organizations, or public agencies.
     </p>
   );

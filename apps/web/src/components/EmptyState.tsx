@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { TopoBackdrop } from './TopoBackdrop';
 import { UnresolvedHint } from './UnresolvedHint';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/client-api';
@@ -51,7 +50,6 @@ export function EmptyState({
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-hairline bg-surface px-4 py-8 text-center sm:px-8 sm:py-12">
-      <TopoBackdrop className="pointer-events-none absolute inset-0 h-full w-full text-spruce" />
       <div className="relative">
         {kind === 'no-facts' && (
           <>

@@ -1,12 +1,10 @@
 import { Compass } from 'lucide-react';
-import { TopoBackdrop } from '@/components/TopoBackdrop';
 
 export const metadata = { title: 'Check your email' };
 
 export default function CheckEmailPage() {
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-paper px-6">
-      <TopoBackdrop className="pointer-events-none absolute inset-0 h-full w-full text-spruce" />
       <div className="relative max-w-md text-center">
         <span
           aria-hidden="true"

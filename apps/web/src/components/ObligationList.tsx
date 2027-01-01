@@ -11,7 +11,7 @@ export function ObligationList({ obligations }: { obligations: RouteObligation[]
     <section aria-labelledby="obligations-heading" className="mb-8">
       <h2
         id="obligations-heading"
-        className="text-xs font-medium uppercase tracking-widest text-ink-faint"
+        className="text-sm font-medium text-ink-soft"
       >
         Your Obligations
       </h2>

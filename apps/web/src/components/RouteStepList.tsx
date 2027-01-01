@@ -89,7 +89,7 @@ function RouteStepItem({
         className={cn(
           'absolute top-1.5 flex items-center justify-center rounded-full border-2',
           isFocus
-            ? 'focus-marker -left-[34px] sm:-left-[42px] h-5 w-5 border-spruce bg-spruce'
+            ? '-left-[34px] sm:-left-[42px] h-5 w-5 border-spruce bg-spruce'
             : isBlocked
               ? '-left-[31px] h-3.5 w-3.5 border-hairline bg-paper sm:-left-[39px]'
               : '-left-[31px] h-3.5 w-3.5 border-spruce bg-paper sm:-left-[39px]'

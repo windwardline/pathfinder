@@ -3,43 +3,133 @@ import {
   GraphVersion,
   RouteEngine,
   RoutingSnapshot,
+  computeRouteDifference,
   type Fact,
   type RouteStep,
+  type RouteVersion,
 } from '@pathfinder/core';
 import { DEMONSTRATION_SCENARIOS } from './demo-scenarios';
+import { summarizeReroute, type SummaryRow } from './reroute-summary';
 
-/** The open steps of the first demonstration scenario, ordered by the Route Engine. */
-export function exampleRoute(): RouteStep[] {
-  const scenario = DEMONSTRATION_SCENARIOS[0];
-  const day = new Date(0);
-  const fact = (id: string, payload: Fact['payload']): Fact => ({
+const SCENARIO = DEMONSTRATION_SCENARIOS[0];
+const RIDE = {
+  ref: 'restore-transportation',
+  title: 'Find another ride to work',
+  description: 'Ask the employer, a friend, or a transit agency.',
+  actionStatus: 'OPEN' as const,
+};
+const OPEN_STEPS = [...SCENARIO.actions.filter(action => action.actionStatus === 'OPEN'), RIDE].map(
+  action => action.ref
+);
+const DAY = new Date(0);
+
+/** Something that happens to the example person: `ride`, `deadline`, or a step they finish. */
+export type ExampleEvent = string;
+const EVENTS = new Set<ExampleEvent>([...OPEN_STEPS, 'ride', 'deadline']);
+
+/** Reads events from the address. Anything unknown or repeated is dropped. */
+export function readEvents(value: string | string[] | undefined): ExampleEvent[] {
+  return [...new Set([value ?? []].flat())].filter(event => EVENTS.has(event));
+}
+
+function fact(id: string, payload: Fact['payload']): Fact {
+  return {
     id,
     payload,
     status: FactStatus.Confirmed,
-    createdAt: day,
-    updatedAt: day,
+    createdAt: DAY,
+    updatedAt: DAY,
     provenance: { source: 'demonstration' },
-  });
+  };
+}
+
+function routeAfter(events: ExampleEvent[]): RouteVersion {
+  const lostRide = events.includes('ride');
   const facts = [
-    ...scenario.actions.map(action =>
+    ...[...SCENARIO.actions, ...(lostRide ? [RIDE] : [])].map(action =>
       fact(action.ref, {
         key: 'ACTION',
         value: {
           title: action.title,
           description: action.description,
-          status: action.actionStatus,
+          status: events.includes(action.ref) ? 'COMPLETED' : action.actionStatus,
         },
       })
     ),
-    ...scenario.dependencies.map((link, index) =>
+    ...SCENARIO.dependencies.map((link, index) =>
       fact(`link-${index}`, {
         key: 'DEPENDENCY',
         value: { sourceId: link.prerequisiteRef, targetId: link.dependentRef, type: 'BLOCKS' },
       })
     ),
+    ...(lostRide
+      ? [
+          fact('ride', {
+            key: 'CONSTRAINT',
+            value: {
+              constraintType: 'TRANSPORTATION',
+              description: 'Their ride to work fell through.',
+              status: 'ACTIVE',
+              targetActionIds: ['employment-onboarding'],
+              resolutionActionId: RIDE.ref,
+            },
+          }),
+        ]
+      : []),
+    ...(events.includes('deadline')
+      ? [
+          fact('deadline', {
+            key: 'DEADLINE',
+            value: {
+              title: 'Housing application due',
+              dueAt: new Date(DAY.getTime() + 2 * 24 * 60 * 60_000).toISOString(),
+              severity: 'CRITICAL',
+              targetActionId: 'housing-application',
+            },
+          }),
+        ]
+      : []),
   ];
-  const graph = new GraphVersion('example', facts);
-  return RouteEngine.generateRoute(new RoutingSnapshot('example', graph, facts)).steps.filter(
-    step => step.status !== 'COMPLETED'
+  return RouteEngine.generateRoute(
+    new RoutingSnapshot('example', new GraphVersion('example', facts), facts)
   );
+}
+
+const open = (route: RouteVersion) => route.steps.filter(step => step.status !== 'COMPLETED');
+
+/** The open steps of the first demonstration scenario, ordered by the Route Engine. */
+export const exampleRoute = (): RouteStep[] => open(routeAfter([]));
+
+/** Plays events in order. A step that is still waiting cannot be finished, so that event is dropped. */
+export function playExample(events: ExampleEvent[]): {
+  events: ExampleEvent[];
+  open: RouteStep[];
+  done: string[];
+  changed: { title: string; rows: SummaryRow[] } | null;
+} {
+  const played: ExampleEvent[] = [];
+  let route = routeAfter([]);
+  let changed = null;
+  for (const event of events) {
+    const finishes = event !== 'ride' && event !== 'deadline';
+    if (finishes && !open(route).some(step => step.actionId === event && step.status !== 'BLOCKED')) {
+      continue;
+    }
+    played.push(event);
+    const next = routeAfter(played);
+    changed = summarizeReroute({
+      eventId: event,
+      reason: finishes ? 'ACTION_COMPLETED' : 'FACT_CONFIRMED',
+      difference: computeRouteDifference(route, next),
+    });
+    route = next;
+  }
+  return {
+    events: played,
+    open: open(route),
+    done: played
+      .map(event => route.steps.find(step => step.actionId === event)?.title)
+      .filter((title): title is string => title !== undefined),
+    changed,
+  };
 }

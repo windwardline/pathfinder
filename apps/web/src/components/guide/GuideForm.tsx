@@ -9,6 +9,7 @@ import { storePending } from '@/lib/guide/pending-answers';
 import type { GuideState, GuideValues } from '@/lib/guide/result';
 import { Choice, Problem, Question, primaryButton, quietButton, useGuideForm } from './form-parts';
 import { GuideRoute, resultHeading } from './GuideRoute';
+import { GuideShortcuts } from './GuideShortcuts';
 import { SaveGuide } from './SaveGuide';
 
 const PAPERS: PaperId[] = [
@@ -170,7 +171,8 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
               Without: {state.refused.map(refusalLabel).join('; ')}.
             </p>
           )}
-          <div className="mt-5">
+          {state.result.kind === 'route' && <GuideShortcuts />}
+          <div className="mt-3">
             <GuideRoute
               result={state.result}
               foodOpen={foodOpen}

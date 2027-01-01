@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Sparkles, Plus, Check, X, Pencil, CalendarX } from 'lucide-react';
+import { FileText, Loader2, Plus, Check, X, Pencil, CalendarX } from 'lucide-react';
 import { api, FactPayload, FactRecord, RerouteRecord } from '@/lib/client-api';
 import { StatusBadge } from './StatusBadge';
 import { RerouteSummary } from './RerouteSummary';
@@ -166,8 +166,7 @@ export function FactsView() {
   return (
     <div>
       <header className="mb-5 md:mb-8">
-        <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">Facts</p>
-        <h1 className="mt-1.5 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">
+        <h1 className="font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">
           What your Route is built from
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
@@ -236,7 +235,7 @@ export function FactsView() {
                     <span className="block text-sm [overflow-wrap:anywhere]">
                       {factTitle(fact)}
                     </span>
-                    <span className="mt-0.5 block text-xs font-medium uppercase tracking-wide text-ink-faint">
+                    <span className="mt-0.5 block text-[13px] font-medium text-ink-soft">
                       {factTypeLabel(fact)}
                     </span>
                     {factDate(fact) && (
@@ -505,14 +504,14 @@ function ProposedFactCard({
         <div className="min-w-0">
           <StatusBadge status="PROPOSED" />
           {fact.supersedesFactId && (
-            <span className="ml-2 text-xs font-medium uppercase tracking-wide text-ink-faint">
+            <span className="ml-2 text-[13px] font-medium text-ink-soft">
               Correction
             </span>
           )}
           <h3 className="mt-2.5 font-serif text-lg leading-snug [overflow-wrap:anywhere]">
             {factTitle(fact)}
           </h3>
-          <p className="mt-1 text-xs font-medium uppercase tracking-wide text-ink-faint">
+          <p className="mt-1 text-[13px] font-medium text-ink-soft">
             {factTypeLabel(fact)}
           </p>
           {factDescription(fact) && factDescription(fact) !== factTitle(fact) && (
@@ -786,7 +785,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           active={mode === 'paste'}
           onClick={() => setMode('paste')}
         >
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
           Paste a document
         </TabButton>
         <TabButton
@@ -833,7 +832,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
         >
           {guidedIntake && (
             <div className="rounded-xl bg-raised px-4 py-3">
-              <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">
+              <p className="text-sm font-medium text-ink-soft">
                 Guided intake · Step {manualStep} of 3
               </p>
               <p className="mt-1 text-sm text-ink-soft">

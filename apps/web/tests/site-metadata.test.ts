@@ -38,7 +38,7 @@ describe('what other sites and apps see', () => {
 
   it('lists the ID guide only while it is open', () => {
     vi.stubEnv('ID_GUIDE', '');
-    expect(sitemap().map(page => page.url)).toEqual([`${ORIGIN}/`, `${ORIGIN}/privacy`]);
+    expect(sitemap().map(page => page.url)).toEqual([`${ORIGIN}/`, `${ORIGIN}/example`, `${ORIGIN}/privacy`]);
     vi.stubEnv('ID_GUIDE', 'on');
     expect(sitemap().map(page => page.url)).toContain(`${ORIGIN}/virginia-id`);
     expect(sitemap().map(page => page.url)).not.toContain(`${ORIGIN}/virginia-food`);

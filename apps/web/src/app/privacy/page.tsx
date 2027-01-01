@@ -16,8 +16,7 @@ export default function PrivacyPage() {
           <Compass className="h-5 w-5" aria-hidden="true" />
           <span className="font-serif text-xl text-ink">Pathfinder</span>
         </Link>
-        <p className="mt-6 text-xs font-medium md:mt-12 uppercase tracking-widest text-ink-faint">Privacy and trust</p>
-        <h1 className="mt-2 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">Your Route begins with your control.</h1>
+        <h1 className="mt-6 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">Your Route begins with your control.</h1>
         <p className="mt-4 text-[15px] leading-relaxed md:text-base text-ink-soft">
           Pathfinder is for people home from prison or jail. It puts your next steps in order and
           says why. It does not give legal advice, score you, or let anyone else look at your

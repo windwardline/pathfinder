@@ -17,7 +17,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wide',
+        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
         style.className,
         className
       )}

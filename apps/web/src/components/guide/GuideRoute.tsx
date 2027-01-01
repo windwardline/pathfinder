@@ -107,14 +107,34 @@ export function GuideSteps({
   finish: (stepKey: string) => string;
 }) {
   return (
+    <>
+      <nav aria-label="Your steps" className="guide-overview mb-5">
+        <ol className="divide-y divide-hairline border-y border-hairline">
+          {steps.map((step, index) => (
+            <li key={step.guide.stepKey}>
+              <a
+                href={`#step-${step.guide.stepKey}`}
+                className="flex min-h-11 items-center gap-3 py-2 text-[15px] leading-snug hover:text-spruce"
+              >
+                <span className="w-4 shrink-0 font-serif text-lg text-spruce">{index + 1}</span>
+                <span className="min-w-0 flex-1">{step.title}</span>
+                {step.guide.cost && (
+                  <span className="shrink-0 text-[13px] text-ink-soft">{step.guide.cost.match(/^\$\d+/)?.[0]}</span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
     <ol className="space-y-3">
       {steps.map((step, index) => {
         const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : finish(step.guide.stepKey);
         return (
           <li
             key={step.guide.stepKey}
+            id={`step-${step.guide.stepKey}`}
             data-step={step.guide.stepKey}
-            className="guide-step rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-6 sm:py-5"
+            className="guide-step scroll-mt-4 rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-6 sm:py-5"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h3 className="font-serif text-xl leading-snug">
@@ -137,7 +157,7 @@ export function GuideSteps({
               </span>
             </div>
             <GuideDetails guide={step.guide} />
-            <p className="mt-2.5 text-sm">
+            <p className="guide-unlocks mt-2.5 text-sm">
               <span className="font-medium text-ink-soft">Unlocks: </span>
               {unlocks}
             </p>
@@ -145,6 +165,7 @@ export function GuideSteps({
         );
       })}
     </ol>
+    </>
   );
 }
 

@@ -22,7 +22,11 @@ export function GuideDetails({
         </div>
       )}
       <dl className="mt-3 grid gap-x-5 gap-y-2.5 text-sm leading-relaxed sm:grid-cols-[6.5rem_1fr]">
-      {why && <Row term="Why">{guide.why}</Row>}
+      {why && (
+        <Row term="Why" className="guide-why">
+          {guide.why}
+        </Row>
+      )}
       {(guide.goTo || guide.link) && (
         <Row term="Go to">
           <WithPhones text={guide.goTo ?? ''} />
@@ -95,7 +99,7 @@ function Lines({ items }: { items: string[] }) {
 
 function Bullets({ items }: { items: string[] }) {
   return (
-    <ul className="list-disc space-y-0.5 pl-4">
+    <ul className="guide-tick list-disc space-y-0.5 pl-4">
       {items.map(item => (
         <li key={item}>{item}</li>
       ))}
@@ -122,9 +126,17 @@ function WithPhones({ text }: { text: string }) {
   );
 }
 
-function Row({ term, children }: { term: string; children: React.ReactNode }) {
+function Row({
+  term,
+  className = '',
+  children,
+}: {
+  term: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="contents">
+    <div className={`contents ${className}`}>
       <dt className="font-medium text-ink-soft max-sm:-mb-2">{term}</dt>
       <dd className="min-w-0 [overflow-wrap:anywhere]">{children}</dd>
     </div>

@@ -32,6 +32,7 @@ describe('the home page', () => {
       'Pathfinder builds your reentry route by showing what comes next, why it comes next, and what it unlocks.'
     );
     expect(html).toMatch(/href="\/virginia-id"[^>]*>Get your Virginia ID/);
+    expect(html).toContain('href="/example"');
     expect(html).toContain('href="/signin"');
   });
 

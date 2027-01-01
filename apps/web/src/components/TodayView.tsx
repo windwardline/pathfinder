@@ -44,8 +44,7 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
   return (
     <div>
       <header className="mb-5 md:mb-8">
-        <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">Today</p>
-        <h1 className="mt-1.5 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">
+        <h1 className="font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">
           {focus ? 'What comes next' : 'Your Route'}
         </h1>
       </header>
@@ -107,7 +106,7 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
 
           {upNext.length > 0 && (
             <section aria-label="Coming up" className="mt-10">
-              <h2 className="text-xs font-medium uppercase tracking-widest text-ink-faint">
+              <h2 className="text-sm font-medium text-ink-soft">
                 Coming up
               </h2>
               <ul className="mt-3 space-y-2">
@@ -126,8 +125,7 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
           <p className="mt-8 text-sm text-ink-faint">
             <Link href="/route" className="text-spruce underline underline-offset-2">
               See your complete Route
-            </Link>{' '}
-            — every step, what&apos;s blocked, and why.
+            </Link>
           </p>
         </>
       )}

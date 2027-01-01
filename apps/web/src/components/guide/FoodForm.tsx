@@ -7,6 +7,7 @@ import { foodPaperNames } from '@/lib/food/copy';
 import { pendingFood } from '@/lib/food/pending';
 import type { FoodState } from '@/lib/food/result';
 import { FoodRoute, foodHeading } from './FoodRoute';
+import { GuideShortcuts } from './GuideShortcuts';
 import { SaveGuide } from './SaveGuide';
 import { Choice, Problem, Question, primaryButton, quietButton, useGuideForm } from './form-parts';
 
@@ -125,7 +126,8 @@ export function FoodForm() {
           >
             {foodHeading(state.result)}
           </h2>
-          <div className="mt-5">
+          {state.result.kind === 'route' && <GuideShortcuts />}
+          <div className="mt-3">
             <FoodRoute result={state.result}>
               <div className="guide-actions mt-5 space-y-4">
                 <SaveGuide

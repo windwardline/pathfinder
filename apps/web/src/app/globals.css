@@ -21,6 +21,10 @@
   --color-brick: var(--brick);
   --color-brick-soft: var(--brick-soft);
 
+  /* A filled panel with light text on it, in either theme. */
+  --color-panel: var(--panel);
+  --color-panel-ink: #fafaf7;
+
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
@@ -39,6 +43,7 @@
   --spruce: #17594e;
   --spruce-soft: #e3efec;
   --spruce-ink: #0f3d36;
+  --panel: #17594e;
   --amber: #795416;
   --amber-soft: #f6ecd9;
   --brick: #a6432f;
@@ -59,6 +64,7 @@
     --spruce: #4ca893;
     --spruce-soft: #1a2f29;
     --spruce-ink: #7cc7b5;
+    --panel: #17453c;
     --amber: #d3a256;
     --amber-soft: #33291a;
     --brick: #cf7460;
@@ -81,6 +87,7 @@
   --spruce: #17594e;
   --spruce-soft: #e3efec;
   --spruce-ink: #0f3d36;
+  --panel: #17594e;
   --amber: #795416;
   --amber-soft: #f6ecd9;
   --brick: #a6432f;
@@ -98,6 +105,7 @@
   --spruce: #4ca893;
   --spruce-soft: #1a2f29;
   --spruce-ink: #7cc7b5;
+  --panel: #17453c;
   --amber: #d3a256;
   --amber-soft: #33291a;
   --brick: #cf7460;
@@ -157,20 +165,6 @@ body {
     var(--spruce) 55%,
     var(--hairline) 100%
   );
-}
-
-@keyframes you-are-here {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--spruce) 45%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--spruce) 12%, transparent);
-  }
-}
-
-.focus-marker {
-  animation: you-are-here 2.4s ease-in-out infinite;
 }
 
 /*
@@ -264,8 +258,27 @@ body {
   section[aria-labelledby='guide-documents'] {
     display: none !important;
   }
+  /* The sheet to carry: what to do and bring, with boxes to tick. */
+  body {
+    font-size: 10.5pt;
+  }
+  .guide-overview,
+  .guide-why,
+  .guide-unlocks {
+    display: none !important;
+  }
   .guide-step {
     break-inside: avoid;
+    border: 0;
+    border-top: 1px solid #999;
+    border-radius: 0;
+    padding: 0.6rem 0;
+  }
+  .guide-step h3::before {
+    content: '\2610  ';
+  }
+  .guide-tick {
+    list-style: '\2610  ';
   }
   .guide-source::after {
     content: ' (' attr(href) ')';

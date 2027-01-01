@@ -6,14 +6,17 @@ import { guideText } from '@/lib/guide/copy';
 export function PublicFrame({
   children,
   signedIn = false,
+  wide = false,
 }: {
   children: React.ReactNode;
   /** From `hasSessionCookie`: changes the link's wording only. */
   signedIn?: boolean;
+  /** Room for a second column on a large screen. */
+  wide?: boolean;
 }) {
   return (
     <div className="min-h-dvh bg-paper px-4 sm:px-6">
-      <div className="mx-auto max-w-3xl">
+      <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
         <header className="public-chrome flex items-center justify-between py-3 sm:py-5">
           <Link href="/" className="flex min-h-11 items-center gap-2">
             <Compass className="h-5 w-5 text-spruce" aria-hidden="true" />

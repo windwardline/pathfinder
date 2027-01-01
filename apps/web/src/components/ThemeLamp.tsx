@@ -53,7 +53,7 @@ export function ThemeLamp({ className }: { className?: string }) {
           aria-pressed={choice === value}
           onClick={() => pick(value)}
           className={cn(
-            "px-2 py-1 min-h-11 text-xs uppercase tracking-[0.12em] transition-colors",
+            "px-2 py-1 min-h-11 text-[13px] transition-colors",
             choice === value ? "font-medium text-spruce" : "text-ink-faint hover:text-ink-soft"
           )}
         >
