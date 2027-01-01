@@ -25,7 +25,7 @@ const { resendProvider } = await import('../src/auth');
 // therefore drive the real @auth/core request pipeline.
 const ORIGIN = 'https://pathfinder.example';
 
-type SentEmail = { to: string; subject: string; html: string; text: string };
+type SentEmail = { to: string; reply_to: string; subject: string; html: string; text: string };
 
 const adapter = {
   getUserByEmail: async () => null,
@@ -186,7 +186,8 @@ describe('magic link delivery', () => {
   it('sends the house template, not the stock Auth.js one', async () => {
     const email = await sendOneEmail();
 
-    expect(email.subject).toBe('Your Pathfinder sign-in link');
+    expect(email.subject).toMatch(/^Your Pathfinder sign-in link \([0-9a-f]{4}\)$/);
+    expect(email.reply_to).toBe('help@windwardline.com');
     expect(email.html).toContain('Sign in to Pathfinder');
   });
 
