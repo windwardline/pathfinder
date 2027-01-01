@@ -119,7 +119,7 @@ export function GuideSteps({
                 <span className="w-4 shrink-0 font-serif text-lg text-spruce">{index + 1}</span>
                 <span className="min-w-0 flex-1">{step.title}</span>
                 {step.guide.cost && (
-                  <span className="shrink-0 text-[13px] text-ink-soft">{step.guide.cost.match(/^\$\d+/)?.[0]}</span>
+                  <span className="shrink-0 text-[13px] text-ink-soft">{step.guide.cost.match(/^\$\d+(?: to \$\d+)?/)?.[0]}</span>
                 )}
               </a>
             </li>

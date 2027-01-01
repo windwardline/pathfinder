@@ -14,6 +14,10 @@ describe('a guide route at a glance', () => {
     );
     const links = [...html.matchAll(/href="#step-([a-z-]+)"/g)].map(match => match[1]);
     expect(links).toEqual(result.steps.map(step => step.guide.stepKey));
+    const cost = result.steps.find(step => step.guide.stepKey === 'state-id')?.guide.cost ?? '';
+    const range = cost.match(/^\$\d+ to \$\d+/)?.[0];
+    expect(range).toBeDefined();
+    expect(html.slice(0, html.indexOf('id="step-'))).toContain(range);
     for (const key of links) expect(html.split(`id="step-${key}"`)).toHaveLength(2);
   });
 });

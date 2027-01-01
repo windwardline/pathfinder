@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
 import { guideText } from '@/lib/guide/copy';
+import { OWNER } from '@/lib/site';
 
 /** The frame for pages anyone can open. It reads no session. */
 export function PublicFrame({
@@ -34,12 +35,23 @@ export function PublicFrame({
         </main>
         <footer className="border-t border-hairline py-5 text-[13px] leading-relaxed text-ink-soft">
           <p>{guideText.disclaimer}</p>
-          <Link
-            href="/privacy"
-            className="public-chrome inline-flex min-h-11 items-center text-spruce underline underline-offset-2"
-          >
-            Privacy and trust
-          </Link>
+          <p className="public-chrome mt-1 flex flex-wrap items-center gap-x-5">
+            <Link
+              href="/privacy"
+              className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2"
+            >
+              Privacy and trust
+            </Link>
+            <span>
+              Made by{' '}
+              <a
+                href={OWNER.contact}
+                className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2"
+              >
+                {OWNER.name}
+              </a>
+            </span>
+          </p>
         </footer>
       </div>
     </div>

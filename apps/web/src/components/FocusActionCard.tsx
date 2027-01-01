@@ -7,6 +7,7 @@ import { RouteStep } from '@/lib/client-api';
 import { formatLocalDateTime } from '@/lib/local-time';
 import { GuideDetails } from './guide/GuideDetails';
 import { SavedGuideNote } from './guide/SavedGuideNote';
+import { Reasons } from './Reasons';
 import { StatusBadge } from './StatusBadge';
 
 /**
@@ -27,7 +28,6 @@ export function FocusActionCard({
   guides?: GuideId[];
 }) {
   const [now] = useState(() => Date.now());
-  const [showReasons, setShowReasons] = useState(false);
   const provenanceSources = [
     ...new Set(step.provenance.map(item => provenanceLabel(item.source))),
   ];
@@ -57,13 +57,13 @@ export function FocusActionCard({
       )}
       {step.deadline && (
         <p className="mt-2 text-sm leading-relaxed">
-          <span className="font-medium text-ink-soft">Confirmed Deadline:</span>{' '}
+          <span className="font-medium text-ink-soft">Due:</span>{' '}
           <time dateTime={step.deadline}>{formatLocalDateTime(step.deadline)}</time>
         </p>
       )}
       {step.mandatoryObligation && (
         <p className="mt-2 text-sm text-ink-soft">
-          A Confirmed mandatory Obligation influenced this placement.
+          An appointment you must keep depends on this step.
         </p>
       )}
       {step.guide && <GuideDetails guide={step.guide} why={false} />}
@@ -93,20 +93,9 @@ export function FocusActionCard({
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 border-t border-hairline pt-1 text-[13px] text-ink-soft">
         {provenanceSources.length > 0 && (
-          <p className="py-2">Supported by: {provenanceSources.join(' · ')}</p>
+          <p className="py-2">From {provenanceSources.join(', ')}</p>
         )}
-        <button
-          onClick={() => setShowReasons(v => !v)}
-          aria-expanded={showReasons}
-          className="min-h-11 underline-offset-2 hover:underline"
-        >
-          {showReasons ? 'Hide reason codes' : 'Show reason codes'}
-        </button>
-        {showReasons && (
-          <p className="w-full pb-2 font-mono text-xs [overflow-wrap:anywhere]">
-            {step.reasonCodes.join(' · ')}
-          </p>
-        )}
+        <Reasons codes={step.reasonCodes} />
       </div>
     </article>
   );
@@ -114,13 +103,13 @@ export function FocusActionCard({
 
 function provenanceLabel(source: string): string {
   const labels: Record<string, string> = {
-    ai_extraction: 'document extraction you confirmed',
+    ai_extraction: 'text you pasted',
     user_input: 'information you entered',
     user_confirmation: 'your confirmation',
     user_completion: 'your completion update',
     user_reopening: 'your reopening',
     verified_rule: 'an official rule',
-    seed_demonstration: 'demonstration scenario source',
+    seed_demonstration: 'a made-up example',
   };
   return labels[source] ?? source.replaceAll('_', ' ');
 }

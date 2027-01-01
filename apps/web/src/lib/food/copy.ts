@@ -32,7 +32,7 @@ const FORM = {
 export const foodText = {
   title: 'Get food with SNAP',
   intro:
-    'For adults in Virginia who are home from prison or jail and need food. SNAP is what used to be called food stamps. Answer up to six questions. You get the steps in order, starting with one you can do today.',
+    'For adults in Virginia who are home from prison or jail and need food. SNAP is what used to be called food stamps. Answer up to six questions. You get the steps in order.',
   privacy:
     'We do not ask for your name, your Social Security number, exact amounts of money, or your record. Your answers are used to work out your route and are not kept.',
   callFirst:
@@ -189,7 +189,7 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
         title: 'Ask Social Security for your number',
         why: 'SNAP needs your number, or proof that you asked for one.',
         goTo: 'A Social Security office',
-        todo: ['Ask for form SS-5.', 'Ask for a paper that shows you applied.'],
+        todo: ['Ask for form SS-5, the application for a Social Security number.', 'Ask for a paper that shows you applied.'],
         bring: [],
         notes: [
           applicant?.money === 'neither'

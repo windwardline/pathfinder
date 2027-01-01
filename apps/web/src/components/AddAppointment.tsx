@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/client-api';
-import { obligationsThisWeek } from '@/lib/obligations';
+import { keepFocus } from '@/lib/focus';
+import { dayHasPassed, obligationsThisWeek } from '@/lib/obligations';
 
 const input =
   'mt-1 min-h-11 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-base focus:border-spruce sm:text-sm';
@@ -15,6 +16,11 @@ export function AddAppointment({ onSaved }: { onSaved: () => Promise<void> }) {
   const [saved, setSaved] = useState<'soon' | 'later' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
+  const close = () => {
+    setOpen(false);
+    keepFocus('add-appointment');
+  };
+
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -22,6 +28,10 @@ export function AddAppointment({ onSaved }: { onSaved: () => Promise<void> }) {
     const when = new Date(String(form.get('when')));
     if (!title || Number.isNaN(when.getTime())) {
       setProblem('Say what it is, and pick a date and time.');
+      return;
+    }
+    if (dayHasPassed(when, new Date())) {
+      setProblem('This date has passed. Check it.');
       return;
     }
     setBusy(true);
@@ -38,7 +48,7 @@ export function AddAppointment({ onSaved }: { onSaved: () => Promise<void> }) {
       await onSaved();
       const shown = obligationsThisWeek([{ id: fact.id, title, startAt, endAt: null }], new Date());
       setSaved(shown.length > 0 ? 'soon' : 'later');
-      setOpen(false);
+      close();
     } catch (e) {
       setProblem(
         proposed
@@ -57,6 +67,7 @@ export function AddAppointment({ onSaved }: { onSaved: () => Promise<void> }) {
       {!open && (
         <button
           type="button"
+          id="add-appointment"
           onClick={() => {
             setOpen(true);
             setSaved(null);
@@ -111,7 +122,7 @@ export function AddAppointment({ onSaved }: { onSaved: () => Promise<void> }) {
             </button>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={close}
               className="min-h-11 rounded-lg px-4 py-2 text-sm text-ink-soft hover:bg-raised"
             >
               Cancel

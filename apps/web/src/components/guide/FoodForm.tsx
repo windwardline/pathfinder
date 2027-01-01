@@ -9,7 +9,7 @@ import type { FoodState } from '@/lib/food/result';
 import { FoodRoute, foodHeading } from './FoodRoute';
 import { GuideShortcuts } from './GuideShortcuts';
 import { SaveGuide } from './SaveGuide';
-import { Choice, Problem, Question, primaryButton, quietButton, useGuideForm } from './form-parts';
+import { Choice, Question, primaryButton, quietButton, useGuideForm } from './form-parts';
 
 export function FoodForm() {
   const {
@@ -30,7 +30,6 @@ export function FoodForm() {
       invalid={Boolean(errors[name])}
     />
   );
-  const problem = (name: FoodField) => <Problem name={name} text={errors[name]} />;
 
   return (
     <>
@@ -45,13 +44,12 @@ export function FoodForm() {
         className="guide-form food-form space-y-6"
       >
         {answerBelow}
-        <Question legend="Are you a U.S. citizen?">
+        <Question name="citizen" problem={errors.citizen} legend="Are you a U.S. citizen?">
           {choice('citizen', 'yes', 'Yes')}
           {choice('citizen', 'no', 'No, or not sure')}
-          {problem('citizen')}
         </Question>
 
-        <Question legend="Where are you staying?" className="food-staying">
+        <Question name="staying" problem={errors.staying} legend="Where are you staying?" className="food-staying">
           {choice('staying', 'housed', 'On my own, or with someone')}
           {choice('staying', 'no-address', 'A shelter, a halfway house, or no fixed place')}
           {choice(
@@ -61,20 +59,18 @@ export function FoodForm() {
             'More than half of three meals a day. Not a shelter.'
           )}
           {choice('staying', 'inside', 'Still in prison or jail')}
-          {problem('staying')}
         </Question>
 
-        <Question legend="Is it a drug or alcohol treatment program?" className="food-treatment">
+        <Question name="treatment" problem={errors.treatment} legend="Is it a drug or alcohol treatment program?" className="food-treatment">
           <p className="no-js-only mb-1 text-sm text-ink-soft">
             Skip this unless a program gives you most of your meals.
           </p>
           {choice('treatment', 'yes', 'Yes')}
           {choice('treatment', 'no', 'No')}
           {choice('treatment', 'unsure', 'Not sure')}
-          {problem('treatment')}
         </Question>
 
-        <Question legend="Which is true this month?" className="food-applicant">
+        <Question name="money" problem={errors.money} legend="Which is true this month?" className="food-applicant">
           <p className="no-js-only mb-1 text-sm text-ink-soft">
             Skip this and the rest if you are still in prison or jail.
           </p>
@@ -87,10 +83,9 @@ export function FoodForm() {
           {choice('money', 'rent-over', 'Rent and utilities cost more than all the money I have')}
           {choice('money', 'neither', 'Neither of these')}
           {choice('money', 'unsure', 'Not sure')}
-          {problem('money')}
         </Question>
 
-        <Question legend="Which of these do you have?" className="food-applicant">
+        <Question name="identity" problem={errors.identity} legend="Which of these do you have?" className="food-applicant">
           <p className="mb-1 text-sm text-ink-soft">
             You can apply without any of them. They help at the interview.
           </p>
@@ -100,14 +95,12 @@ export function FoodForm() {
             )}
             {choice('identity', 'none', 'None of these', undefined, 'checkbox')}
           </div>
-          {problem('identity')}
         </Question>
 
-        <Question legend="Do you know your Social Security number?" className="food-applicant">
+        <Question name="ssn" problem={errors.ssn} legend="Do you know your Social Security number?" className="food-applicant">
           <p className="mb-1 text-sm text-ink-soft">Do not tell us the number.</p>
           {choice('ssn', 'yes', 'Yes, all nine digits')}
           {choice('ssn', 'no', 'No')}
-          {problem('ssn')}
         </Question>
 
         <button type="submit" disabled={pending} className={`food-submit ${primaryButton} w-full sm:w-auto`}>

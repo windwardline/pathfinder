@@ -62,8 +62,8 @@ export function parseAnswers(
     releasedOn = readDay('releasedOn');
     if (!errors.formIssuedOn && unknown === Boolean(formIssuedOn)) {
       errors.formIssuedOn = unknown
-        ? 'You entered a date and ticked "I don\'t know". Which is right?'
-        : 'Enter the date printed on the form, or tick "I don\'t know".';
+        ? 'You entered a date and ticked “I don’t know the date”. Which is right?'
+        : 'Enter the date printed on the form, or tick “I don’t know the date”.';
     }
   }
 

@@ -57,7 +57,7 @@ export default async function AccountPage() {
               AI proposes Facts from text you paste. It never confirms a Fact or orders your Route, and
               it receives only the text you choose to send.
             </li>
-            <li>Every route-affecting fact keeps a traceable record of where it came from.</li>
+            <li>Each Fact on your Route shows where it came from.</li>
           </ul>
           <Link href="/privacy" className="mt-2 inline-flex min-h-11 items-center text-sm text-spruce underline-offset-2 hover:underline">
             Read the full privacy and trust notice

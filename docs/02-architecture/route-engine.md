@@ -413,13 +413,27 @@ other title is quoted whole, so the sentence never runs two verbs together:
 
 > This comes next because it is required before “\[downstream Action\].”
 
+When it opens more than one Action, the sentence names the one due soonest and
+says so:
+
+> This comes next because it is required before “\[downstream Action\],” which
+> has a due date.
+
+Only the Focus Action "comes next". Any other available Action says:
+
+> You can do this now. It is required before “\[downstream Action\].”
+
+### Nothing waiting
+
+> You can do this now. No other step is waiting for it.
+
 ### Waiting on another Action
 
 > You can do this after “\[prerequisite Action\].”
 
 ### Deadline
 
-> This comes next because it protects a confirmed deadline.
+> This comes next because of its due date.
 
 The engine does not know the reader's time zone, so the sentence names no date.
 The Route Step carries the exact deadline and the view shows it in local time.
@@ -490,6 +504,7 @@ The engine compares two immutable Route Versions.
 -   `reopened_actions`
 -   `deadline_changes`
 -   `blocker_changes`
+-   `appointment_changes`
 -   `trigger_reference`
 
 ### Reroute explanation

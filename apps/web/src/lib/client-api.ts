@@ -1,7 +1,7 @@
 // Typed client for the Pathfinder APIs. Errors always surface — the UI never
 // treats a failed request as an empty result.
 
-import type { FoodAnswers, GuideAnswers, GuideRecord } from '@pathfinder/core';
+import type { AppointmentChange, FoodAnswers, GuideAnswers, GuideRecord } from '@pathfinder/core';
 
 export type StepStatus = 'FOCUS' | 'UPCOMING' | 'BLOCKED' | 'COMPLETED';
 export type RouteStatus = 'ACTIVE' | 'BLOCKED' | 'COMPLETED' | 'EMPTY';
@@ -89,6 +89,8 @@ export interface RouteDifference {
   blockerChanges?: Array<
     StepRef & { previousBlockedBy: string[]; newBlockedBy: string[] }
   >;
+  /** Absent on Reroutes stored before appointment changes were recorded. */
+  appointmentChanges?: AppointmentChange[];
   isMeaningful: boolean;
 }
 

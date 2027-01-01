@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { api, HistoryEntry } from '@/lib/client-api';
+import { describeAppointment } from '@/lib/reroute-summary';
 import { ErrorState } from './ErrorState';
 
 const REASON_LABELS: Record<string, string> = {
@@ -11,9 +12,9 @@ const REASON_LABELS: Record<string, string> = {
   FACT_REJECTED: 'Fact rejected',
   ACTION_COMPLETED: 'Action completed',
   ACTION_REOPENED: 'Action reopened',
-  DEADLINE_CHANGED: 'Deadline changed',
+  DEADLINE_CHANGED: 'Due date changed',
   MANUAL_REFRESH: 'Route refreshed',
-  FACT_EXPIRED: 'Fact expired',
+  FACT_EXPIRED: 'Fact no longer current',
 };
 
 /**
@@ -76,8 +77,7 @@ export function HistoryView() {
           How your Route has changed
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
-          Every Reroute is recorded: what triggered it and exactly what moved, unlocked, or
-          became blocked.
+          Each change to your steps and appointments, newest first.
         </p>
       </header>
 
@@ -109,6 +109,11 @@ export function HistoryView() {
 
               {entry.difference ? (
                 <ul className="mt-2.5 space-y-1 text-sm text-ink-soft">
+                  {entry.difference.appointmentChanges?.map(change => (
+                    <li key={change.title}>
+                      <span className="text-ink">{change.title}</span>: {describeAppointment(change)}
+                    </li>
+                  ))}
                   {entry.difference.focusActionChanged && entry.difference.newFocus && (
                     <li>
                       Focus Action changed to{' '}
@@ -129,12 +134,12 @@ export function HistoryView() {
                   )}
                   {entry.difference.newlyBlocked.length > 0 && (
                     <li className="text-amber">
-                      Became blocked: {entry.difference.newlyBlocked.map(s => s.title).join(', ')}
+                      Now waiting: {entry.difference.newlyBlocked.map(s => s.title).join(', ')}
                     </li>
                   )}
                   {entry.difference.blockerChanges?.map(change => (
                     <li key={change.actionId} className="text-amber">
-                      {change.title} is now waiting on: {change.newBlockedBy.join(', ')}
+                      {change.title} now waits for: {change.newBlockedBy.join(', ')}
                     </li>
                   ))}
                   {entry.difference.added.length > 0 && (
@@ -153,18 +158,18 @@ export function HistoryView() {
                   )}
                   {entry.difference.deadlineChanges?.length > 0 && (
                     <li>
-                      Deadline changed: {entry.difference.deadlineChanges.map(item => item.title).join(', ')}
+                      Due date changed: {entry.difference.deadlineChanges.map(item => item.title).join(', ')}
                     </li>
                   )}
                   {entry.difference.obligationChanges?.length > 0 && (
                     <li>
-                      Mandatory obligation changed:{' '}
+                      Affected by an appointment:{' '}
                       {entry.difference.obligationChanges.map(item => item.title).join(', ')}
                     </li>
                   )}
                   {entry.difference.constraintChanges?.length > 0 && (
                     <li>
-                      Confirmed constraint changed:{' '}
+                      Limit changed:{' '}
                       {entry.difference.constraintChanges.map(item => item.title).join(', ')}
                     </li>
                   )}

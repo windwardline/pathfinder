@@ -1056,6 +1056,42 @@ integration('Route dead ends, Obligations, and reopening', () => {
     });
   });
 
+  it('records an appointment added, moved and taken off, though no step changes', async () => {
+    const court = (startAt: string) => ({
+      key: 'OBLIGATION',
+      value: { title: 'Court', status: 'ACTIVE', startAt },
+    });
+    const jan20 = '2027-01-20T14:00:00.000Z';
+    const jan3 = '2027-01-03T14:00:00.000Z';
+    await confirmed(action('Call the clinic'));
+    const first = await confirmed(court(jan20));
+    const moved = await confirm(await correct(first, court(jan3)));
+    const { fact, reroute } = await moved.json();
+    expect(reroute.difference.appointmentChanges).toEqual([
+      { title: 'Court', previousStart: jan20, newStart: jan3 },
+    ]);
+    const expired = await mutateFact(
+      jsonRequest('/api/facts', {
+        action: 'expire',
+        factId: fact.id,
+        reasonCode: 'NO_LONGER_CURRENT',
+        idempotencyKey: crypto.randomUUID(),
+      })
+    );
+    expect(expired.status).toBe(200);
+
+    const { history } = await (await getHistory()).json();
+    expect(
+      history
+        .slice(0, 3)
+        .map((entry: { difference: { appointmentChanges: unknown } }) => entry.difference.appointmentChanges)
+    ).toEqual([
+      [{ title: 'Court', previousStart: jan3 }],
+      [{ title: 'Court', previousStart: jan20, newStart: jan3 }],
+      [{ title: 'Court', newStart: jan20 }],
+    ]);
+  });
+
   it('reopens a completed Action, blocks what depended on it, and records the Reroute', async () => {
     const job = await confirmed(action('Start the job'));
     const stateId = await confirmed(action('Get your state ID'));

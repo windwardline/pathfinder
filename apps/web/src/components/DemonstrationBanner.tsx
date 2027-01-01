@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api } from '@/lib/client-api';
+import { keepFocus } from '@/lib/focus';
 
 /** Shown for as long as a made-up person's Route is loaded, with the way out. */
 export function DemonstrationBanner({ onCleared }: { onCleared: () => Promise<void> }) {
@@ -9,12 +10,18 @@ export function DemonstrationBanner({ onCleared }: { onCleared: () => Promise<vo
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
+  const ask = (on: boolean) => {
+    setAsking(on);
+    keepFocus('made-up-person');
+  };
+
   const clear = async () => {
     setBusy(true);
     setProblem(null);
     try {
       await api.clearDemo();
       await onCleared();
+      keepFocus();
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'It could not be cleared. Please try again.');
       setBusy(false);
@@ -24,6 +31,7 @@ export function DemonstrationBanner({ onCleared }: { onCleared: () => Promise<vo
   const button = 'min-h-11 rounded-lg px-3 py-2 text-sm font-medium underline underline-offset-2';
   return (
     <aside
+      id="made-up-person"
       aria-label="Made-up person"
       className="mb-6 rounded-xl bg-amber-soft px-4 py-2 text-sm leading-relaxed sm:px-5 print:hidden"
     >
@@ -37,7 +45,7 @@ export function DemonstrationBanner({ onCleared }: { onCleared: () => Promise<vo
             <button type="button" onClick={clear} disabled={busy} className={button}>
               {busy ? 'Clearing…' : 'Clear everything'}
             </button>
-            <button type="button" onClick={() => setAsking(false)} disabled={busy} className={button}>
+            <button type="button" onClick={() => ask(false)} disabled={busy} className={button}>
               Keep it
             </button>
           </div>
@@ -45,7 +53,7 @@ export function DemonstrationBanner({ onCleared }: { onCleared: () => Promise<vo
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <p>This Route belongs to a made-up person.</p>
-          <button type="button" onClick={() => setAsking(true)} className={`${button} -ml-3`}>
+          <button type="button" onClick={() => ask(true)} className={`${button} -ml-3`}>
             Clear it and start mine
           </button>
         </div>

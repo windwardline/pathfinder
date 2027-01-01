@@ -28,7 +28,7 @@ export function DeleteAccountSection() {
     <section className="py-6">
       <h2 className="font-serif text-xl">Delete account</h2>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-        Permanently remove your account, Facts, Provenance, Route Versions, and active sessions.
+        This removes your account, your Facts, your Route, and its history for good.
         This cannot be undone.
       </p>
       {!open ? (

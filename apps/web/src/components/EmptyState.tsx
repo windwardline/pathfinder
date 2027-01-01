@@ -164,10 +164,9 @@ export function EmptyState({
 
         {kind === 'route-blocked' && (
           <>
-            <h2 className="font-serif text-2xl">Your Route is blocked right now</h2>
+            <h2 className="font-serif text-2xl">Every step is waiting on something</h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
-              No Action is currently available. These confirmed conditions need attention before
-              your Route can move forward.
+              Nothing on your Route can be done yet. Here is what each step needs.
             </p>
             {blockedSteps.length > 0 && (
               <ul className="mx-auto mt-6 max-w-xl space-y-3 text-left">
@@ -177,15 +176,10 @@ export function EmptyState({
                     <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{step.explanation}</p>
                     {step.blockedBy.length > 0 && (
                       <p className="mt-2 text-[13px] text-amber">
-                        Next resolvable condition: {step.blockedBy.join(', ')}
+                        Waiting on: {step.blockedBy.join(', ')}
                       </p>
                     )}
                     <UnresolvedHint step={step} />
-                    {step.provenance.length > 0 && (
-                      <p className="mt-2 text-[13px] text-ink-faint">
-                        Supported by {step.provenance.map(item => item.source.replaceAll('_', ' ')).join(', ')}
-                      </p>
-                    )}
                   </li>
                 ))}
               </ul>
@@ -194,7 +188,7 @@ export function EmptyState({
               href="/facts"
               className="min-h-11 mt-8 inline-flex items-center rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
             >
-              Review or update Confirmed Facts
+              Update your Facts
             </a>
           </>
         )}

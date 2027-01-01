@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { RerouteRecord } from '@/lib/client-api';
+import { keepFocus } from '@/lib/focus';
 import { summarizeReroute } from '@/lib/reroute-summary';
 import { X } from 'lucide-react';
 
@@ -31,6 +32,7 @@ export function RerouteSummary({
     return () => {
       if (dialog?.open) dialog.close();
       previouslyFocused?.focus();
+      keepFocus();
     };
   }, []);
 

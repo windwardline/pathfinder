@@ -1,4 +1,6 @@
+import type { AppointmentChange } from '@pathfinder/core';
 import type { RerouteRecord } from './client-api';
+import { formatLocalDateTime } from './local-time';
 
 const TITLES: Record<string, string> = {
   FACT_CONFIRMED: 'You confirmed a fact',
@@ -15,6 +17,22 @@ export interface SummaryRow {
   tone?: 'spruce' | 'amber';
 }
 
+/** One appointment's change, in the reader's own time. Call only in the browser. */
+export function describeAppointment({ title, previousTitle, previousStart, newStart }: AppointmentChange) {
+  const day = (iso: string) => formatLocalDateTime(iso, { weekday: true });
+  if (!newStart) return 'Taken off';
+  if (!previousStart) return `Added for ${day(newStart)}`;
+  return [
+    previousTitle && previousTitle !== title ? `Was called ${previousTitle}` : '',
+    previousStart !== newStart ? `Moved from ${day(previousStart)} to ${day(newStart)}` : '',
+  ]
+    .filter(Boolean)
+    .join('. ');
+}
+
+const and = (items: string[]) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+
 const names = (steps: Array<{ title: string }> = []) => steps.map(step => step.title).join(', ');
 
 /** What a Reroute means for the reader. Route History keeps the complete record. */
@@ -24,12 +42,14 @@ export function summarizeReroute({ reason, difference }: RerouteRecord): {
 } {
   const { completed, added, removed, newFocus } = difference;
   const reopened = difference.reopened ?? [];
+  const appointments = difference.appointmentChanges ?? [];
   const finished = reason === 'ACTION_COMPLETED' && completed.length > 0;
   const undone = reason === 'ACTION_REOPENED' && reopened.length > 0;
   // A step that comes or goes renumbers the rest. Only a change of order is news.
   const sameSteps = [completed, added, removed, reopened].every(list => list.length === 0);
 
   const rows: Array<SummaryRow | false> = [
+    ...appointments.map(change => ({ label: change.title, text: describeAppointment(change) })),
     { label: 'Next', text: difference.focusActionChanged && newFocus ? newFocus.title : '' },
     { label: 'Completed', text: finished ? '' : names(completed) },
     { label: 'Back on your Route', text: undone ? '' : names(reopened) },
@@ -43,7 +63,7 @@ export function summarizeReroute({ reason, difference }: RerouteRecord): {
       label: 'Now waiting on',
       text: (difference.blockerChanges ?? [])
         .filter(change => change.newBlockedBy.some(name => !change.previousBlockedBy.includes(name)))
-        .map(change => `${change.title}: ${change.newBlockedBy.join(', ')}`)
+        .map(change => `${change.title} waits for ${and(change.newBlockedBy)}`)
         .join('; '),
       tone: 'amber',
     },
@@ -53,8 +73,17 @@ export function summarizeReroute({ reason, difference }: RerouteRecord): {
       label: 'Moved up',
       text: names(difference.moved.filter(step => step.toRank < step.fromRank)),
     },
-    { label: 'Deadline changed', text: names(difference.deadlineChanges), tone: 'amber' },
-    { label: 'Obligation changed', text: names(difference.obligationChanges), tone: 'amber' },
+    {
+      label: 'Due date',
+      text: difference.deadlineChanges
+        .map(
+          ({ title, newDeadline }) =>
+            `${title}: ${newDeadline ? formatLocalDateTime(newDeadline) : 'none now'}`
+        )
+        .join('; '),
+      tone: 'amber',
+    },
+    { label: 'Affected by an appointment', text: names(difference.obligationChanges), tone: 'amber' },
     { label: 'Limit changed', text: names(difference.constraintChanges), tone: 'amber' },
   ];
 
@@ -63,7 +92,9 @@ export function summarizeReroute({ reason, difference }: RerouteRecord): {
       ? `Done: ${names(completed)}`
       : undone
         ? `Back on your Route: ${names(reopened)}`
-        : (TITLES[reason] ?? 'Your circumstances changed'),
+        : appointments.some(change => change.previousStart && change.newStart)
+          ? 'Your appointment changed'
+          : (TITLES[reason] ?? 'Your circumstances changed'),
     rows: rows.filter((row): row is SummaryRow => row !== false && row.text !== ''),
   };
 }

@@ -13,7 +13,7 @@ export function ObligationList({ obligations }: { obligations: RouteObligation[]
         id="obligations-heading"
         className="text-sm font-medium text-ink-soft"
       >
-        Your Obligations
+        Your appointments
       </h2>
       <ul className="mt-3 space-y-2">
         {obligations.map(item => (

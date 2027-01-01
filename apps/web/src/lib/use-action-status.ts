@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api, type RerouteRecord } from './client-api';
+import { keepFocus } from './focus';
 
 /** Marks steps done or not done, and holds what changed so the screen can say so. */
 export function useActionStatus(refresh: () => Promise<void>) {
@@ -26,6 +27,7 @@ export function useActionStatus(refresh: () => Promise<void>) {
       setError(e instanceof Error ? e.message : problem);
     } finally {
       setBusy(null);
+      keepFocus();
     }
   };
 

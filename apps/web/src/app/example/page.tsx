@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { PublicFrame } from '@/components/guide/PublicFrame';
+import { MoveFocus } from '@/components/MoveFocus';
 import { playExample, readEvents, type ExampleEvent } from '@/lib/example-route';
 import { hasSessionCookie } from '@/lib/session-cookie';
 import { SITE_ORIGIN } from '@/lib/site';
@@ -40,6 +41,7 @@ export default async function ExamplePage({
 
   return (
     <PublicFrame signedIn={hasSessionCookie((await cookies()).getAll())} wide>
+      <MoveFocus change={events.join()} to={changed ? 'what-changed' : 'route'} />
       <h1 className="font-serif text-[1.75rem] leading-tight sm:text-4xl">See a route change</h1>
       <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-soft">
         This is a made-up person with a job offer and a housing application. Finish a step for them,
@@ -68,7 +70,8 @@ export default async function ExamplePage({
             </section>
           )}
           <section
-            aria-live="polite"
+            id="what-changed"
+            tabIndex={-1}
             aria-label="What changed"
             className={changed ? 'mt-5 rounded-xl bg-spruce-soft px-4 py-4 text-sm leading-relaxed sm:px-5' : undefined}
           >
@@ -110,7 +113,7 @@ export default async function ExamplePage({
         </div>
 
         <section aria-labelledby="route">
-          <h2 id="route" className="font-serif text-xl">
+          <h2 id="route" tabIndex={-1} className="font-serif text-xl">
             {open.length > 0 ? 'Their route now' : 'Every step is done'}
           </h2>
           <ol className="mt-3 divide-y divide-hairline rounded-xl border border-hairline bg-surface">
@@ -128,6 +131,7 @@ export default async function ExamplePage({
                     <p className="mt-0.5 leading-relaxed text-ink-soft">
                       {waiting ? `Waiting on: ${step.blockedBy.join(', ')}` : step.explanation}
                     </p>
+                    {step.deadline && <p className="mt-0.5 font-medium">Due in two days</p>}
                     {!waiting && (
                       <Link
                         href={address([...events, step.actionId])}

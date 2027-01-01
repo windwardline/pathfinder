@@ -7,6 +7,7 @@ import { RouteStep } from '@/lib/client-api';
 import { formatLocalDateTime } from '@/lib/local-time';
 import { GuideDetails } from './guide/GuideDetails';
 import { SavedGuideNote } from './guide/SavedGuideNote';
+import { Reasons } from './Reasons';
 import { StatusBadge } from './StatusBadge';
 import { UnresolvedHint } from './UnresolvedHint';
 import { cn } from '@/lib/utils';
@@ -148,7 +149,7 @@ function RouteStepItem({
             )}
             {step.deadline && (
               <p className="mt-2 text-sm text-ink-soft">
-                Confirmed Deadline:{' '}
+                Due:{' '}
                 <time dateTime={step.deadline} className="text-ink">
                   {formatLocalDateTime(step.deadline)}
                 </time>
@@ -176,12 +177,7 @@ function RouteStepItem({
                 {busy === step.actionId ? 'Saving…' : 'I did this'}
               </button>
             )}
-            <details className="mt-1 text-[13px] text-ink-faint print:hidden">
-              <summary className="min-h-11 cursor-pointer py-3">Reason codes</summary>
-              <p className="font-mono text-xs tracking-wide [overflow-wrap:anywhere]">
-                {step.reasonCodes.join(' · ')}
-              </p>
-            </details>
+            <Reasons codes={step.reasonCodes} />
           </div>
         )}
       </div>

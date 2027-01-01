@@ -30,12 +30,7 @@ export function AppShell({
       <aside className="print:hidden hidden md:sticky md:top-0 md:flex md:h-dvh w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-hairline">
         <div>
           <Link href="/" className="flex items-center gap-2.5 px-6 pt-7 pb-8">
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-spruce text-paper"
-            >
-              <Compass className="h-4 w-4" />
-            </span>
+            <Compass className="h-5 w-5 text-spruce" aria-hidden="true" />
             <span className="font-serif text-xl tracking-tight">Pathfinder</span>
           </Link>
 

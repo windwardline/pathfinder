@@ -180,7 +180,8 @@ Explanations communicate the deterministic basis for sequence.
 
 ### Requirements
 
-- Plain-language text must align with structured reason codes.
+- Plain-language text must align with structured reason codes. `reason-codes.ts` holds one sentence for
+  each code, and a test fails when the Route Engine adds a code without one. The codes themselves stay in the API.
 - The client must not invent or reinterpret reasons.
 - Provenance links should be available where useful.
 - Deterministic fallback text must be supported.
@@ -203,6 +204,7 @@ The Reroute experience explains the difference between two immutable Route Versi
 - Do not infer Route differences in the client.
 - Distinguish completed, removed, moved, newly blocked, and newly available Actions.
 - Provide a clear path back to the current Route.
+- Return keyboard focus to the control the person used, or to the page heading when that control is gone (`lib/focus.ts`).
 - Avoid punitive or alarming language.
 
 ## Navigation Model
