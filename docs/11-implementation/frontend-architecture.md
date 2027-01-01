@@ -74,13 +74,16 @@ Today is the focused presentation of the current Route.
 - Today must not reorder the Route locally.
 - Today reflects the latest published Route Version.
 - Confirmed active Obligations appear for today and the next seven local days. They
-  come from current Facts, because an Obligation that changes no step publishes
-  no Route Version. The Route surface lists every one that has not passed.
+  come from current Facts, not from the Route, because an Obligation is not a
+  step. The Route surface lists every one that has not passed.
 - Any Action that is not blocked can be finished from Today or the Route, and
   finishing one offers Undo. A completed Action can also be reopened from the
   Route through `POST /api/actions/reopen`.
 - "Add an appointment" on Today proposes an Obligation and confirms it in one
   step. The person typed it and pressed Save, which is the confirmation.
+- The appointment forms refuse a day that is already over. Only the browser checks
+  this, because only it knows the reader's time zone. The API accepts a past
+  Obligation as a record of what happened.
 - While a demonstration is loaded, Today and the Route say so and offer to clear
   it. A Route with only the person's own Facts is never offered a demonstration.
   Clearing removes everything on that Route, including Facts the person added to

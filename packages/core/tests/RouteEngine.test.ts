@@ -669,6 +669,23 @@ describe('computeRouteDifference', () => {
     expect(route.steps[0].deadline).toBe('2026-12-31T04:59:00.000Z');
   });
 
+  it('puts any step with a due date first and says why, critical or not', () => {
+    const route = buildRoute([
+      actionFact('f-other', 'Call the clinic'),
+      actionFact('f-form', 'Submit the form'),
+      domainFact('f-deadline', 'DEADLINE', {
+        title: 'Form deadline',
+        dueAt: '2026-12-31T04:59:00.000Z',
+        severity: 'LOW',
+        targetActionId: 'f-form',
+      }),
+    ]);
+
+    expect(route.focusActionId).toBe('f-form');
+    expect(route.steps[0].reasonCodes).not.toContain('CRITICAL_DEADLINE');
+    expect(route.steps[0].explanation).toBe('This comes next because of its due date.');
+  });
+
   it('names the step with the due date when a prerequisite opens more than one', () => {
     const facts = [
       actionFact('id', 'Get your state ID'),

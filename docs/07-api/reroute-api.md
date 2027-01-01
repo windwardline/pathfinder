@@ -179,6 +179,10 @@ Action, so it has no `action_id`. Includes `title`, `previous_title`,
 appointment, and `new_start` is null for one taken off. A change to an
 appointment is recorded in Route History even when no Action moves.
 
+A change made before 2027 that moved no Action was not recorded, so its absence
+from Route History does not mean the appointment never changed. The list is also
+empty when a Reroute's stored snapshots cannot be replayed.
+
 ### Newly Available Action
 
 Includes `action_id`, `title`, and `reason_codes`.
