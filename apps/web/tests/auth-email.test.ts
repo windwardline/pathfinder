@@ -21,8 +21,11 @@ describe('magic link email (house standard)', () => {
     expect(email.replyTo).toBe(OWNER.email);
   });
 
-  it('uses the house subject pattern', () => {
-    expect(email.subject).toBe('Your Pathfinder sign-in link');
+  // Gmail folds the repeated body of emails that share a subject, which hid the button.
+  it('gives each email its own subject, unrelated to the link', () => {
+    expect(email.subject).toMatch(/^Your Pathfinder sign-in link \([0-9a-f]{4}\)$/);
+    const subjects = new Set(Array.from({ length: 20 }, () => magicLinkEmail(url).subject));
+    expect(subjects.size).toBeGreaterThan(10);
   });
 
   it('renders headline, expiry copy, brand button, and ignore-line', () => {
