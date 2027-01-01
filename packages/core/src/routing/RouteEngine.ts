@@ -133,7 +133,31 @@ export class RouteEngine {
       }
     }
 
-    const focusActionId = order.find(id => initiallyAvailable.has(id));
+    const [focusActionId, runnerUpId] = order.filter(id => initiallyAvailable.has(id));
+
+    /**
+     * What put the Focus Action ahead of the next ready one, when neither has a
+     * date, an appointment, or a waiting step. Follows `compare` from there on.
+     */
+    const reasonAhead = (id: string, other: string): string => {
+      const first = byId.get(id)!;
+      const second = byId.get(other)!;
+      const ahead = (factor: 'blockerReduction' | 'goalAlignment' | 'userPriority' | 'conflictAvoidance') =>
+        numberRank(first.routing?.[factor]) - numberRank(second.routing?.[factor]);
+      if (ahead('blockerReduction')) return 'Several steps are ready. This one is best done first.';
+      if (ahead('goalAlignment') || ahead('userPriority')) {
+        return 'This comes next because of a goal you set.';
+      }
+      if (ahead('conflictAvoidance')) {
+        return 'This comes next because it clears up a clash with an appointment.';
+      }
+      if (numberRank(first.routing?.effortCost) !== numberRank(second.routing?.effortCost)) {
+        return 'This comes next because it takes less effort than the other steps that are ready.';
+      }
+      return createdAtRank(first.createdAt) < createdAtRank(second.createdAt)
+        ? 'Several steps are ready. This one was added first.'
+        : 'Several steps are ready. You can do them in any order.';
+    };
 
     const openUnlocks = (id: string) =>
       (childrenOf.get(id) || [])
@@ -217,6 +241,8 @@ export class RouteEngine {
             : `You can do this now. It is ${required}`;
         } else if (initiallyAvailable.size === 1) {
           explanation = 'This comes next because it is the only step you can do now.';
+        } else if (comesNext) {
+          explanation = reasonAhead(id, runnerUpId);
         } else {
           explanation = 'You can do this now. No other step is waiting for it.';
         }

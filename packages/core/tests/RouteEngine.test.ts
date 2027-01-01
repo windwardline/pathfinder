@@ -146,6 +146,33 @@ describe('RouteEngine - Golden Fixtures', () => {
     expect(why('bank')).toBe('You can do this after “Find your lease” and “Obtain a state ID.”');
   });
 
+  it('says what put the first of several ready steps first', () => {
+    const ready = (
+      id: string,
+      title: string,
+      minute: number,
+      routing?: Parameters<typeof actionFact>[4]
+    ): Fact => ({ ...actionFact(id, title, 'OPEN', '', routing), createdAt: new Date(minute * 60_000) });
+    const why = (...facts: Fact[]) => buildRoute(facts).steps[0].explanation;
+
+    expect(why(ready('a', 'Call the clinic', 2), ready('b', 'Open an account', 1))).toBe(
+      'Several steps are ready. This one was added first.'
+    );
+    expect(why(ready('a', 'Call the clinic', 1), ready('b', 'Open an account', 1))).toBe(
+      'Several steps are ready. You can do them in any order.'
+    );
+    expect(
+      why(ready('a', 'Call the clinic', 1, { effortCost: 5 }), ready('b', 'Open an account', 2, { effortCost: 1 }))
+    ).toBe('This comes next because it takes less effort than the other steps that are ready.');
+    expect(
+      why(ready('a', 'Call the clinic', 1), ready('b', 'Open an account', 2, { goalAlignment: 50 }))
+    ).toBe('This comes next because of a goal you set.');
+    // Both serve the goal equally, so the goal did not decide it.
+    expect(
+      why(ready('a', 'Call the clinic', 1, { goalAlignment: 50 }), ready('b', 'Open an account', 2, { goalAlignment: 50 }))
+    ).toBe('Several steps are ready. This one was added first.');
+  });
+
   it('GF-001 metamorphic: reordering input facts produces an identical Route', () => {
     const a = buildRoute(gf001Facts());
     const b = buildRoute([...gf001Facts()].reverse());

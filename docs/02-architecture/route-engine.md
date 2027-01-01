@@ -427,6 +427,16 @@ Only the Focus Action "comes next". Any other available Action says:
 
 > You can do this now. No other step is waiting for it.
 
+### Several steps ready
+
+When the Focus Action has no due date, no appointment, and no step waiting on it,
+the sentence says what put it ahead of the next ready Action: a goal, a clash with
+an appointment, or less effort. With none of those, it says so:
+
+> Several steps are ready. This one was added first.
+
+> Several steps are ready. You can do them in any order.
+
 ### Waiting on another Action
 
 > You can do this after “\[prerequisite Action\].”
