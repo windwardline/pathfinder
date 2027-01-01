@@ -21,9 +21,9 @@ export default async function VirginiaFoodPage() {
   if (!foodGuideVisible()) notFound();
   return (
     <PublicFrame signedIn={hasSessionCookie((await cookies()).getAll())}>
-      <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{foodText.title}</h1>
-      <p className="mt-3 max-w-xl text-[15px] leading-relaxed">{foodText.intro}</p>
-      <p className="mb-8 mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">{foodText.privacy}</p>
+      <h1 className="guide-intro font-serif text-3xl leading-tight sm:text-4xl">{foodText.title}</h1>
+      <p className="guide-intro mt-3 max-w-xl text-[15px] leading-relaxed">{foodText.intro}</p>
+      <p className="guide-intro mb-8 mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">{foodText.privacy}</p>
       <FoodForm />
     </PublicFrame>
   );

@@ -259,6 +259,9 @@ body {
     display: none !important;
   }
   /* The sheet to carry: what to do and bring, with boxes to tick. */
+  main:has(#guide-result) .guide-intro {
+    display: none;
+  }
   body {
     font-size: 10.5pt;
   }

@@ -50,8 +50,8 @@ export function GuideRoute({
         {foodOpen && result.two.includes(paperNames['medicaid-card'].name) && (
           <p>
             Start with food and Medicaid. You can apply for both with no ID, and a Medicaid card
-            counts as one of two papers that open the way.{' '}
-            <Link href={GUIDES['va-food'].path} className="inline-block py-3 text-spruce underline underline-offset-2">
+            counts as one of two papers that open the way.
+            <Link href={GUIDES['va-food'].path} className="block w-fit py-3 text-spruce underline underline-offset-2">
               Get food in Virginia
             </Link>
           </p>

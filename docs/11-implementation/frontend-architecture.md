@@ -91,6 +91,11 @@ Today is the focused presentation of the current Route.
 - The Reroute dialog says what was done and what is next. It leaves out steps
   that only changed number. Route History keeps the full Route Difference.
 - Printing the Route opens every step.
+- A guide's answer starts with a short list of its steps. Printed, it becomes a
+  sheet to carry: what to do and bring, with boxes to tick, and no questions.
+- `/example` shows a made-up person's Route that anyone can change without an
+  account. The Route Engine works out each answer on the server. What has happened
+  is in the address, so nothing is stored and every change is a link.
 - Deadlines and Obligations are shown in the reader's time zone.
 - The Focus Action shown must match the Route API.
 

@@ -161,17 +161,9 @@ function RouteStepItem({
             )}
             <UnresolvedHint step={step} />
             {step.unlocks.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="text-[13px] font-medium text-ink-soft">Unlocks:</span>
-                {step.unlocks.map(title => (
-                  <span
-                    key={title}
-                    className="rounded-full bg-spruce-soft px-2.5 py-0.5 text-xs text-spruce-ink"
-                  >
-                    {title}
-                  </span>
-                ))}
-              </div>
+              <p className="mt-2 text-sm leading-relaxed">
+                <span className="font-medium text-ink-soft">Unlocks:</span> {step.unlocks.join(', ')}
+              </p>
             )}
             {!isBlocked && (
               <button
