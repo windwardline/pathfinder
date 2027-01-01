@@ -80,7 +80,6 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
       )}
 
       <ObligationList obligations={obligationsThisWeek(data.obligations, new Date())} />
-      <AddAppointment onSaved={refresh} />
 
       {route.status === 'EMPTY' && (
         <EmptyState
@@ -132,6 +131,8 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
           </p>
         </>
       )}
+
+      <AddAppointment onSaved={refresh} />
 
       {status.reroute && (
         <RerouteSummary reroute={status.reroute} onClose={status.close} onUndo={status.undo} />

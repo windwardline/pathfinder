@@ -53,7 +53,7 @@ export function AddAppointment({ onSaved }: { onSaved: () => Promise<void> }) {
   };
 
   return (
-    <div className="mb-6 print:hidden">
+    <div className="mt-6 print:hidden">
       {!open && (
         <button
           type="button"
