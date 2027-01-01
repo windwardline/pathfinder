@@ -186,7 +186,7 @@ describe('magic link delivery', () => {
   it('sends the house template, not the stock Auth.js one', async () => {
     const email = await sendOneEmail();
 
-    expect(email.subject).toMatch(/^Your Pathfinder sign-in link \([0-9a-f]{4}\)$/);
+    expect(email.subject).toBe('Your Pathfinder sign-in link');
     expect(email.reply_to).toBe('help@windwardline.com');
     expect(email.html).toContain('Sign in to Pathfinder');
   });
