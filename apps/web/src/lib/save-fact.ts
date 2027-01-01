@@ -1,5 +1,8 @@
 import { api, type FactPayload, type RerouteRecord } from './client-api';
 
+/** The Fact is stored as Proposed. Saving it again would add a second one. */
+export class NotConfirmed extends Error {}
+
 /**
  * Confirms a Fact the person just typed and saved. Saving is their confirmation, so they
  * are not asked twice. Facts that AI finds in a document never come through here.
@@ -13,7 +16,7 @@ export async function confirmSaved(factId: string, unconfirmed: string): Promise
       .getFacts()
       .then(({ facts }) => facts.find(fact => fact.id === factId)?.status)
       .catch(() => undefined);
-    if (status !== 'CONFIRMED') throw new Error(unconfirmed);
+    if (status !== 'CONFIRMED') throw new NotConfirmed(unconfirmed);
     return null;
   }
 }

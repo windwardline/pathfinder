@@ -21,7 +21,7 @@ import { keepFocus } from '@/lib/focus';
 import { dayHasPassed } from '@/lib/obligations';
 import { toLocalInput } from '@/lib/local-time';
 import { deriveDeadlineSeverity } from '@/lib/deadline-policy';
-import { saveFact, saveFactChange } from '@/lib/save-fact';
+import { NotConfirmed, saveFact, saveFactChange } from '@/lib/save-fact';
 
 /**
  * Fact Confirmation: the trust boundary made visible. Proposed Facts are
@@ -141,8 +141,11 @@ export function FactsView() {
       if (change) setReroute(change);
       else setNotice('Saved. Your Route is unchanged.');
     } catch (e) {
-      // A change that saved but did not confirm is waiting in the list above.
-      await refresh();
+      // A change that saved but did not confirm is waiting in the review list.
+      if (e instanceof NotConfirmed) {
+        await refresh();
+        setCorrectingFactId(null);
+      }
       setNotice(e instanceof Error ? e.message : 'The change could not be saved.');
     } finally {
       setBusyFactId(null);
@@ -778,6 +781,16 @@ function CaptureBox({
     };
   };
 
+  const clearManual = () => {
+    setTitle('');
+    setDescription('');
+    setTargetActionId('');
+    setResolutionActionId('');
+    setGoalId('');
+    setDateTime('');
+    setGuidedIntake(false);
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (mode === 'manual' && kind === 'OBLIGATION' && dayHasPassed(new Date(dateTime), new Date())) {
@@ -803,18 +816,14 @@ function CaptureBox({
       } else {
         const change = await saveFact(buildManualPayload());
         await onCaptured();
-        setTitle('');
-        setDescription('');
-        setTargetActionId('');
-        setResolutionActionId('');
-        setGoalId('');
-        setDateTime('');
-        setGuidedIntake(false);
+        clearManual();
         onSaved(change, kind === 'GOAL');
       }
     } catch (e) {
-      // A Fact that saved but did not confirm is waiting in the list below.
-      if (mode === 'manual') await onCaptured();
+      if (e instanceof NotConfirmed) {
+        await onCaptured();
+        clearManual();
+      }
       setIsError(true);
       setMessage(e instanceof Error ? e.message : 'That did not work. Please try again.');
     } finally {

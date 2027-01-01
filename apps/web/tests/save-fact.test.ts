@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, type FactPayload, type FactRecord } from '../src/lib/client-api';
-import { saveFact, saveFactChange } from '../src/lib/save-fact';
+import { NotConfirmed, saveFact, saveFactChange } from '../src/lib/save-fact';
 
 const payload: FactPayload = { key: 'ACTION', value: { title: 'Call the clinic', description: '', status: 'OPEN' } };
 const fact = { id: 'new', status: 'PROPOSED', payload } as unknown as FactRecord;
@@ -27,7 +27,16 @@ describe('saving a Fact a person typed', () => {
     vi.spyOn(api, 'proposeFact').mockResolvedValue({ fact });
     vi.spyOn(api, 'confirmFact').mockRejectedValue(new Error('offline'));
     vi.spyOn(api, 'getFacts').mockResolvedValue({ facts: [fact] });
-    await expect(saveFact(payload)).rejects.toThrow('It was saved but not confirmed. Confirm it below.');
+    const failed = await saveFact(payload).catch((e: unknown) => e);
+    // The page clears its form on this error, so a second press cannot add it twice.
+    expect(failed).toBeInstanceOf(NotConfirmed);
+    expect((failed as Error).message).toBe('It was saved but not confirmed. Confirm it below.');
+  });
+
+  it('keeps the form when nothing was saved', async () => {
+    vi.spyOn(api, 'proposeFact').mockRejectedValue(new Error('offline'));
+    const failed = await saveFact(payload).catch((e: unknown) => e);
+    expect(failed).not.toBeInstanceOf(NotConfirmed);
   });
 
   it('counts a confirmation whose answer was lost', async () => {
