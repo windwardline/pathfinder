@@ -1,3 +1,4 @@
+import type { AppointmentChange } from './AppointmentChange';
 import { RouteVersion, RouteStepStatus } from './RouteVersion';
 
 export interface RouteStepRef {
@@ -53,6 +54,8 @@ export interface RouteDifference {
   constraintChanges: ConstraintChange[];
   /** Actions still blocked, but now waiting on something else. */
   blockerChanges: BlockerChange[];
+  /** Appointments are not steps, so they are compared from Facts and passed in. */
+  appointmentChanges: AppointmentChange[];
   isMeaningful: boolean;
 }
 
@@ -60,7 +63,8 @@ const ACTIONABLE = new Set([RouteStepStatus.FOCUS, RouteStepStatus.UPCOMING]);
 
 export function computeRouteDifference(
   prev: RouteVersion,
-  next: RouteVersion
+  next: RouteVersion,
+  appointmentChanges: AppointmentChange[] = []
 ): RouteDifference {
   const prevMap = new Map(prev.steps.map(s => [s.actionId, s]));
   const nextMap = new Map(next.steps.map(s => [s.actionId, s]));
@@ -170,7 +174,8 @@ export function computeRouteDifference(
     deadlineChanges.length > 0 ||
     obligationChanges.length > 0 ||
     constraintChanges.length > 0 ||
-    blockerChanges.length > 0;
+    blockerChanges.length > 0 ||
+    appointmentChanges.length > 0;
 
   return {
     focusActionChanged,
@@ -187,6 +192,7 @@ export function computeRouteDifference(
     obligationChanges,
     constraintChanges,
     blockerChanges,
+    appointmentChanges,
     isMeaningful,
   };
 }

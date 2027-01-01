@@ -12,6 +12,7 @@ export * from './routing/RoutingSnapshot';
 export * from './routing/RouteVersion';
 export * from './routing/RouteEngine';
 export * from './routing/RouteDiff';
+export * from './routing/AppointmentChange';
 
 export * from './rules/types';
 export * from './rules/dates';

@@ -9,6 +9,7 @@ import {
   RouteStatus,
   computeRouteDifference,
   FactLifecycle,
+  appointmentChanges,
 } from '../src/index';
 
 function actionFact(
@@ -97,10 +98,8 @@ describe('RouteEngine - Golden Fixtures', () => {
     const supervision = route.steps.find(s => s.actionId === 'f-supervision')!;
     expect(supervision.status).toBe(RouteStepStatus.UPCOMING);
 
-    // Two steps are open and nothing ranks this one: say so in plain words.
-    expect(supervision.explanation).toBe(
-      'You can do this now. Nothing else has to come first.'
-    );
+    // Nothing waits on this one, which is why it sits below the one that unlocks others.
+    expect(supervision.explanation).toBe('You can do this now. No other step is waiting for it.');
 
     const onboarding = route.steps.find(s => s.actionId === 'f-onboard')!;
     expect(onboarding.status).toBe(RouteStepStatus.BLOCKED);
@@ -143,7 +142,7 @@ describe('RouteEngine - Golden Fixtures', () => {
       dependencyFact('d2', 'lease', 'bank'),
     ]);
     const why = (id: string) => route.steps.find(step => step.actionId === id)!.explanation;
-    expect(why('id')).toBe('This comes next because it is required before “Open a checking account.”');
+    expect(why('id')).toBe('You can do this now. It is required before “Open a checking account.”');
     expect(why('bank')).toBe('You can do this after “Find your lease” and “Obtain a state ID.”');
   });
 
@@ -665,8 +664,88 @@ describe('computeRouteDifference', () => {
     ]);
 
     expect(route.steps[0].explanation).toBe(
-      'This comes next because it protects a confirmed deadline.'
+      'This comes next because of its due date.'
     );
     expect(route.steps[0].deadline).toBe('2026-12-31T04:59:00.000Z');
+  });
+
+  it('names the step with the due date when a prerequisite opens more than one', () => {
+    const facts = [
+      actionFact('id', 'Get your state ID'),
+      actionFact('a-job', 'Complete the job paperwork'),
+      actionFact('home', 'Submit the housing application'),
+      dependencyFact('d1', 'id', 'a-job'),
+      dependencyFact('d2', 'id', 'home'),
+    ];
+    expect(buildRoute(facts).steps[0].explanation).toBe(
+      'This comes next because it is required before you can complete the job paperwork.'
+    );
+    const due = domainFact('due', 'DEADLINE', {
+      title: 'Housing',
+      dueAt: '2026-12-31T04:59:00.000Z',
+      severity: 'CRITICAL',
+      targetActionId: 'home',
+    });
+    expect(buildRoute([...facts, due]).steps[0].explanation).toBe(
+      'This comes next because it is required before “Submit the housing application,” which has a due date.'
+    );
+  });
+
+  it('says only the Focus Action comes next', () => {
+    const route = buildRoute([
+      actionFact('a', 'First'),
+      actionFact('b', 'Second'),
+      actionFact('c', 'Third'),
+      actionFact('d', 'Fourth'),
+      dependencyFact('d1', 'a', 'b'),
+      dependencyFact('d2', 'c', 'd'),
+    ]);
+    const available = route.steps.filter(step => step.status !== RouteStepStatus.BLOCKED);
+    expect(available.map(step => step.explanation)).toEqual([
+      'This comes next because it is required before “Second.”',
+      'You can do this now. It is required before “Fourth.”',
+    ]);
+  });
+});
+
+describe('appointmentChanges', () => {
+  const appointment = (id: string, title: string, startAt: string, status = 'ACTIVE') =>
+    domainFact(id, 'OBLIGATION', { title, status, startAt });
+  const jan20 = '2027-01-20T14:00:00.000Z';
+  const jan3 = '2027-01-03T14:00:00.000Z';
+
+  it('reports an appointment added, taken off, and left alone', () => {
+    const court = appointment('court', 'Court', jan20);
+    expect(appointmentChanges([], [court])).toEqual([{ title: 'Court', newStart: jan20 }]);
+    expect(appointmentChanges([court], [])).toEqual([{ title: 'Court', previousStart: jan20 }]);
+    expect(appointmentChanges([court], [court])).toEqual([]);
+  });
+
+  it('reads a correction, which replaces the Fact, as one appointment that moved', () => {
+    expect(
+      appointmentChanges([appointment('old', 'Court', jan20)], [appointment('new', 'Court', jan3)])
+    ).toEqual([{ title: 'Court', previousStart: jan20, newStart: jan3 }]);
+  });
+
+  it('ignores a correction that changes neither its name nor its time', () => {
+    expect(
+      appointmentChanges([appointment('old', 'Court', jan20)], [appointment('new', 'Court', jan20)])
+    ).toEqual([]);
+    expect(
+      appointmentChanges([appointment('old', 'Cort', jan20)], [appointment('new', 'Court', jan20)])
+    ).toEqual([{ title: 'Court', previousTitle: 'Cort', previousStart: jan20, newStart: jan20 }]);
+  });
+
+  it('counts only active appointments', () => {
+    expect(appointmentChanges([], [appointment('x', 'Court', jan20, 'CANCELLED')])).toEqual([]);
+  });
+
+  it('makes a Route Difference meaningful even when no step moved', () => {
+    const route = buildRoute([actionFact('a', 'First')]);
+    const change = { title: 'Court', previousStart: jan20, newStart: jan3 };
+    const difference = computeRouteDifference(route, route, [change]);
+    expect(difference.isMeaningful).toBe(true);
+    expect(difference.appointmentChanges).toEqual([change]);
+    expect(computeRouteDifference(route, route).isMeaningful).toBe(false);
   });
 });

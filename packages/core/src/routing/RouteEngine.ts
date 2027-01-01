@@ -141,6 +141,17 @@ export class RouteEngine {
         .sort(stableCompare)
         .map(childId => byId.get(childId)!.title);
 
+    /** The waiting step to name: the one due soonest, then the first in stable order. */
+    const mostPressingUnlock = (id: string) => {
+      const waiting = (childrenOf.get(id) || [])
+        .filter(childId => !isCompleted(childId))
+        .sort(stableCompare)
+        .map(childId => byId.get(childId)!);
+      return waiting.reduce((first, next) =>
+        deadlineRank(next.routing?.deadline) < deadlineRank(first.routing?.deadline) ? next : first
+      );
+    };
+
     const openBlockers = (id: string) =>
       [
         ...(parentsOf.get(id) || [])
@@ -188,18 +199,26 @@ export class RouteEngine {
           reasonCodes.push('STABLE_TIE_BREAK');
         }
 
-        if (action.routing?.criticalDeadline && action.routing.deadline) {
+        const comesNext = id === focusActionId;
+        if (action.routing?.deadline) {
           // The engine has no reader time zone, so it never names a date. The step
           // carries the exact deadline and the view renders it in local time.
-          explanation = 'This comes next because it protects a confirmed deadline.';
+          explanation = comesNext
+            ? 'This comes next because of its due date.'
+            : 'You can do this now. It has a due date.';
         } else if (action.routing?.mandatoryObligation) {
-          explanation = 'This comes next because it protects a confirmed mandatory Obligation.';
+          explanation = comesNext
+            ? 'This comes next because of an appointment you must keep.'
+            : 'You can do this now. An appointment you must keep depends on it.';
         } else if (unlocks.length >= 1) {
-          explanation = `This comes next because it is required before ${beforeStep(unlocks[0])}`;
+          const required = `required before ${beforeStep(mostPressingUnlock(id))}`;
+          explanation = comesNext
+            ? `This comes next because it is ${required}`
+            : `You can do this now. It is ${required}`;
         } else if (initiallyAvailable.size === 1) {
-          explanation = 'This comes next because it is the only Action currently available.';
+          explanation = 'This comes next because it is the only step you can do now.';
         } else {
-          explanation = 'You can do this now. Nothing else has to come first.';
+          explanation = 'You can do this now. No other step is waiting for it.';
         }
       } else {
         status = RouteStepStatus.BLOCKED;
@@ -295,7 +314,13 @@ function quoteTitles(titles: string[]): string {
  * would run two verbs together. "Complete X" drops its verb, which is the
  * canonical copy. Any other title is quoted whole.
  */
-function beforeStep(title: string): string {
+function beforeStep({ title, routing }: { title: string; routing?: { deadline?: string } }): string {
   const match = title.match(/^complete\s+(.*)$/i);
-  return match ? `you can complete ${match[1].replace(/\.$/, '')}.` : quoteTitles([title]);
+  if (!routing?.deadline) {
+    return match ? `you can complete ${match[1].replace(/\.$/, '')}.` : quoteTitles([title]);
+  }
+  const named = title.replace(/\.$/, '');
+  return match
+    ? `you can complete ${match[1].replace(/\.$/, '')}, which has a due date.`
+    : `“${named}${/[!?]$/.test(named) ? '' : ','}” which has a due date.`;
 }
