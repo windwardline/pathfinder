@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Loader2, Route } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { api } from '@/lib/client-api';
 import {
   DEMONSTRATION_SCENARIO_CATALOG,
@@ -33,19 +33,11 @@ export function DemonstrationScenarioPanel() {
   };
 
   return (
-    <section className="rounded-2xl border border-spruce/20 bg-surface p-4 sm:p-6">
-      <div className="flex items-start gap-3">
-        <span className="rounded-lg bg-spruce-soft p-2 text-spruce">
-          <Route className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div>
-          <h2 className="text-sm font-medium">Demonstration mode</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-            Explore a fictional reentry scenario from a known starting point. No real participant
-            information is included.
-          </p>
-        </div>
-      </div>
+    <section className="py-6">
+      <h2 className="font-serif text-xl">Try a made-up person</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+        Load a fictional reentry scenario and change it. No real person’s information is in it.
+      </p>
 
       <label htmlFor="account-demonstration-scenario" className="mt-5 block text-[13px] font-medium text-ink-soft">
         Scenario
@@ -63,7 +55,7 @@ export function DemonstrationScenarioPanel() {
       >
         {DEMONSTRATION_SCENARIO_CATALOG.map(item => (
           <option key={item.id} value={item.id}>
-            {item.id} — {item.title}
+            {item.title}
           </option>
         ))}
       </select>

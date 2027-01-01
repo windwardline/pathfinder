@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import { PublicFrame } from '@/components/guide/PublicFrame';
 
 export const metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-xl px-6 py-16">
+    <PublicFrame>
       <h1 className="font-serif text-3xl">This page is not here</h1>
       <p className="mt-3 text-sm leading-relaxed text-ink-soft">
         The link may be old, or the address may have a typo.
@@ -15,6 +16,6 @@ export default function NotFound() {
       >
         Go to Pathfinder
       </Link>
-    </main>
+    </PublicFrame>
   );
 }

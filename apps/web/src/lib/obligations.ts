@@ -26,8 +26,12 @@ export function activeObligations(confirmedFacts: StoredFact[]): RouteObligation
  * knows the reader's time zone.
  */
 export function obligationsAhead(obligations: RouteObligation[], now: Date): RouteObligation[] {
-  const today = startOfLocalDay(now);
-  return obligations.filter(item => Date.parse(item.endAt ?? item.startAt) >= today.getTime());
+  return obligations.filter(item => !dayHasPassed(new Date(item.endAt ?? item.startAt), now));
+}
+
+/** Whether a moment is on a local day that is already over. */
+export function dayHasPassed(when: Date, now: Date): boolean {
+  return when.getTime() < startOfLocalDay(now).getTime();
 }
 
 /** Obligations for today and the next seven local days. */

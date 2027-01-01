@@ -1,23 +1,20 @@
-import Link from 'next/link';
-import { Compass } from 'lucide-react';
+import { cookies } from 'next/headers';
+import { PublicFrame } from '@/components/guide/PublicFrame';
 import { openGuides } from '@/lib/guide/visibility';
+import { hasSessionCookie } from '@/lib/session-cookie';
+import { OWNER } from '@/lib/site';
 
 export const metadata = { title: 'Privacy and trust' };
 
 const GUIDE_HEADINGS = { 'va-food': 'The Virginia food guide', 'va-id': 'The Virginia ID guide' };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
   const guides = openGuides();
   const food = guides.includes('va-food');
   return (
-    <main id="main-content" className="min-h-dvh bg-paper px-4 py-5 sm:px-6 md:py-20">
-      <article className="mx-auto max-w-2xl">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-spruce">
-          <Compass className="h-5 w-5" aria-hidden="true" />
-          <span className="font-serif text-xl text-ink">Pathfinder</span>
-        </Link>
-        <p className="mt-6 text-xs font-medium md:mt-12 uppercase tracking-widest text-ink-faint">Privacy and trust</p>
-        <h1 className="mt-2 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">Your Route begins with your control.</h1>
+    <PublicFrame signedIn={hasSessionCookie((await cookies()).getAll())}>
+      <article className="max-w-2xl">
+        <h1 className="font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">What Pathfinder keeps, and what you control</h1>
         <p className="mt-4 text-[15px] leading-relaxed md:text-base text-ink-soft">
           Pathfinder is for people home from prison or jail. It puts your next steps in order and
           says why. It does not give legal advice, score you, or let anyone else look at your
@@ -26,7 +23,7 @@ export default function PrivacyPage() {
 
         <div className="mt-8 space-y-7 text-sm md:mt-12 md:space-y-10 leading-relaxed text-ink-soft">
           <section>
-            <h2 className="font-serif text-2xl text-ink">What Pathfinder keeps</h2>
+            <h2 className="font-serif text-2xl text-ink">What we keep</h2>
             <p className="mt-3">
               Your email address, what you add, where each item came from, and earlier versions of
               your Route, so you can see what changed. We use it only to run Pathfinder for you.
@@ -76,6 +73,19 @@ export default function PrivacyPage() {
             </p>
           </section>
           <section>
+            <h2 className="font-serif text-2xl text-ink">Who runs Pathfinder</h2>
+            <p className="mt-3">
+              {OWNER.name}, one person, not an agency. For a question or a mistake in a guide, write
+              from the contact page. Leave out anything private.
+            </p>
+            <a
+              href={OWNER.contact}
+              className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2"
+            >
+              Contact {OWNER.name}
+            </a>
+          </section>
+          <section>
             <h2 className="font-serif text-2xl text-ink">Found a security problem?</h2>
             <p className="mt-3">
               Report it privately. Only the people who run Pathfinder can see it. You need a free
@@ -90,10 +100,7 @@ export default function PrivacyPage() {
           </section>
         </div>
 
-        <Link href="/" className="mt-8 inline-flex min-h-11 items-center rounded-xl bg-spruce px-5 py-3 text-sm font-medium text-paper">
-          Back to Pathfinder
-        </Link>
       </article>
-    </main>
+    </PublicFrame>
   );
 }

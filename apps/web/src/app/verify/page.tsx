@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Compass } from 'lucide-react';
+import { PublicFrame } from '@/components/guide/PublicFrame';
 import { VERIFICATION_CALLBACK_PATH, parseVerificationCallback } from '@/lib/magic-link';
 
 export const metadata: Metadata = {
@@ -18,18 +18,14 @@ export default async function VerifyPage({
   const callback = parseVerificationCallback(callbackUrl);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-paper px-6 py-16">
-      <div className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-8 shadow-sm">
-        <div className="flex items-center gap-2.5 text-spruce">
-          <Compass className="h-5 w-5" aria-hidden="true" />
-          <span className="font-serif text-xl text-ink">Pathfinder</span>
-        </div>
-        <h1 className="mt-8 font-serif text-3xl tracking-tight">Continue signing in</h1>
+    <PublicFrame>
+      <div className="max-w-md">
+        <h1 className="font-serif text-[1.75rem] leading-tight sm:text-4xl">Continue signing in</h1>
         {callback ? (
           <>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-              Select continue to finish signing in. This extra step keeps email scanners from using
-              your link before you do.
+              Press the button to finish. This extra step keeps email scanners from using your link
+              before you do.
             </p>
             {/* A plain GET form, deliberately: the browser itself must make this
                 request. A server action would have Next.js resolve the redirect
@@ -41,7 +37,7 @@ export default async function VerifyPage({
               <input type="hidden" name="email" value={callback.email} />
               <button
                 type="submit"
-                className="w-full rounded-xl bg-spruce px-5 py-3 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+                className="min-h-11 w-full rounded-lg bg-spruce px-5 py-3 text-sm font-medium text-paper transition-opacity hover:opacity-90"
               >
                 Continue to Pathfinder
               </button>
@@ -61,6 +57,6 @@ export default async function VerifyPage({
           </>
         )}
       </div>
-    </main>
+    </PublicFrame>
   );
 }

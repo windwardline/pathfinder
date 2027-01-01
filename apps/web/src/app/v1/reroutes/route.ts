@@ -239,6 +239,12 @@ export function serializeDifference(difference: HistoryEvent['difference']) {
       previous_blockers: item.previousBlockedBy,
       new_blockers: item.newBlockedBy,
     })) ?? [],
+    appointment_changes: difference.appointmentChanges?.map(item => ({
+      title: item.title,
+      previous_title: item.previousTitle ?? null,
+      previous_start: item.previousStart ?? null,
+      new_start: item.newStart ?? null,
+    })) ?? [],
     is_meaningful: difference.isMeaningful,
   };
 }
@@ -264,6 +270,9 @@ function deterministicExplanation(event: HistoryEvent) {
       : '',
     difference.moved.length
       ? `${difference.moved.length} Action${difference.moved.length === 1 ? '' : 's'} moved.`
+      : '',
+    difference.appointmentChanges?.length
+      ? `${difference.appointmentChanges.length} appointment${difference.appointmentChanges.length === 1 ? '' : 's'} changed.`
       : '',
   ].filter(Boolean);
   return parts.join(' ') || 'The confirmed change did not alter the published Action sequence.';

@@ -9,6 +9,7 @@ import { storePending } from '@/lib/guide/pending-answers';
 import type { GuideState, GuideValues } from '@/lib/guide/result';
 import { Choice, Problem, Question, primaryButton, quietButton, useGuideForm } from './form-parts';
 import { GuideRoute, resultHeading } from './GuideRoute';
+import { GuideShortcuts } from './GuideShortcuts';
 import { SaveGuide } from './SaveGuide';
 
 const PAPERS: PaperId[] = [
@@ -62,12 +63,12 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
   );
   const paperChoice = (name: string) => (paper: PaperId) =>
     choice(name, paper, paperNames[paper].name, paperNames[paper].hint);
-  const problem = (name: AnswerField) => <Problem name={name} text={errors[name]} />;
   const dayInput = (name: 'formIssuedOn' | 'releasedOn', label: string) => (
     <div>
       <label htmlFor={name} className="block text-sm">
         {label}
       </label>
+      <Problem name={name} text={errors[name]} />
       <input
         id={name}
         name={name}
@@ -77,7 +78,6 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
         aria-describedby={errors[name] ? `${name}-error` : undefined}
         className={`${field} mt-1.5`}
       />
-      {problem(name)}
     </div>
   );
 
@@ -94,12 +94,11 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
         className="guide-form space-y-6"
       >
         {answerBelow}
-        <Question legend="Which of these do you have?">
+        <Question name="papers" problem={errors.papers} legend="Which of these do you have?">
           <div className="grid sm:grid-cols-2">
             {PAPERS.map(paperChoice('papers'))}
             {choice('papers', 'none', 'None of these')}
           </div>
-          {problem('papers')}
         </Question>
 
         <Question legend="About your prison release form" className="guide-form-dates">
@@ -113,21 +112,19 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
           </div>
         </Question>
 
-        <Question legend="Where were you born?">
+        <Question name="born" problem={errors.born} legend="Where were you born?">
           {choice('born', 'virginia', 'Virginia', undefined, 'radio')}
           {choice('born', 'other-state', 'Another U.S. state or territory', undefined, 'radio')}
           {choice('born', 'outside-us', 'Outside the United States', undefined, 'radio')}
-          {problem('born')}
         </Question>
 
-        <Question legend="Do you know your Social Security number?">
+        <Question name="ssn" problem={errors.ssn} legend="Do you know your Social Security number?">
           <p className="mb-1 text-sm text-ink-soft">Do not tell us the number.</p>
           {choice('ssn', 'yes', 'Yes, all nine digits', undefined, 'radio')}
           {choice('ssn', 'no', 'No', undefined, 'radio')}
-          {problem('ssn')}
         </Question>
 
-        <Question legend="What can show where you live now in Virginia?">
+        <Question name="address" problem={errors.address} legend="What can show where you live now in Virginia?">
           <p className="mb-1 text-sm text-ink-soft">
             Each must have your name and your current address.
           </p>
@@ -135,7 +132,6 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
             {ADDRESS.map(paperChoice('address'))}
             {choice('address', 'none', 'None of these')}
           </div>
-          {problem('address')}
         </Question>
 
         <Question
@@ -170,7 +166,8 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
               Without: {state.refused.map(refusalLabel).join('; ')}.
             </p>
           )}
-          <div className="mt-5">
+          {state.result.kind === 'route' && <GuideShortcuts />}
+          <div className="mt-3">
             <GuideRoute
               result={state.result}
               foodOpen={foodOpen}

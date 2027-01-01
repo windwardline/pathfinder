@@ -4,9 +4,13 @@ import { Compass } from 'lucide-react';
 import { TopoBackdrop } from '@/components/TopoBackdrop';
 import { cookies } from 'next/headers';
 import { RETURN_COOKIE, savedRouteName, signInDestination, signInPath } from '@/lib/after-sign-in';
+import { exampleRoute } from '@/lib/example-route';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { signinBlockRedirect } from '@/lib/suppression';
 import Link from 'next/link';
+
+const NOT_DISCLOSED =
+  'Your Route is not disclosed to employers, service organizations, or public agencies.';
 
 export const metadata = { title: 'Sign in' };
 
@@ -23,38 +27,32 @@ export default async function SignInPage({
     redirect(destination);
   }
 
+  const first = exampleRoute()[0];
   return (
     <div className="flex min-h-dvh flex-col bg-paper lg:flex-row">
-      {/* Brand panel */}
-      <div className="relative flex flex-col justify-between overflow-hidden border-b border-hairline bg-spruce px-6 py-5 text-paper lg:w-1/2 lg:border-b-0 lg:border-r lg:px-14 lg:py-14">
-        <TopoBackdrop className="pointer-events-none absolute inset-0 h-full w-full text-paper" />
-        <div className="relative flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-paper/40"
-          >
-            <Compass className="h-4.5 w-4.5" />
-          </span>
-          <span className="font-serif text-2xl tracking-tight">Pathfinder</span>
-        </div>
+      <div className="relative flex flex-col overflow-hidden bg-panel px-6 py-4 text-panel-ink lg:w-1/2 lg:justify-between lg:px-14 lg:py-14">
+        <TopoBackdrop className="pointer-events-none absolute inset-0 hidden h-full w-full text-panel-ink lg:block" />
+        <Link href="/" className="relative flex min-h-11 w-fit items-center gap-2.5">
+          <Compass className="h-5 w-5" aria-hidden="true" />
+          <span className="font-serif text-xl lg:text-2xl">Pathfinder</span>
+        </Link>
 
-        <div className="relative mt-5 lg:mt-0">
-          <h1 className="max-w-md font-serif text-xl leading-snug lg:text-[2.6rem] lg:leading-tight">
+        <div className="relative hidden lg:block">
+          <h1 className="max-w-md font-serif text-[2.4rem] leading-tight">
             Your reentry route: what comes next, why it comes next, and what it unlocks.
           </h1>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/85 lg:mt-5">
-            For people home from prison or jail.
-          </p>
-          <ul className="mt-8 hidden max-w-md space-y-3 text-sm leading-relaxed text-paper/85 lg:block">
-            <li>One thing to do next, not a list of everything.</li>
-            <li>Each step says why it comes next.</li>
-            <li>When something changes, your Route updates and shows you what moved.</li>
-          </ul>
+          <figure className="mt-10 max-w-md">
+            <div className="rounded-xl bg-surface px-6 py-5 text-ink">
+              <p className="font-serif text-xl leading-snug">{first.title}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{first.explanation}</p>
+            </div>
+            <figcaption className="mt-3 text-sm text-panel-ink/85">
+              The first step on a made-up person’s route.
+            </figcaption>
+          </figure>
         </div>
 
-        <p className="relative mt-3 text-[13px] text-paper/80 lg:mt-0">
-          Your Route is not disclosed to employers, service organizations, or public agencies.
-        </p>
+        <p className="relative hidden text-[13px] text-panel-ink/85 lg:block">{NOT_DISCLOSED}</p>
       </div>
 
       {/* Sign-in form */}
@@ -148,6 +146,9 @@ export default async function SignInPage({
             <Link href="/privacy" className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2">
               How Pathfinder handles your information
             </Link>
+          </p>
+          <p className="text-center text-[13px] leading-relaxed text-ink-soft lg:hidden">
+            {NOT_DISCLOSED}
           </p>
         </div>
       </div>

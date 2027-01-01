@@ -7,6 +7,6 @@ import { SITE_ORIGIN } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ['/', '/privacy', ...openGuides().map(guide => GUIDES[guide].path)];
+  const paths = ['/', '/example', '/privacy', ...openGuides().map(guide => GUIDES[guide].path)];
   return paths.map(path => ({ url: `${SITE_ORIGIN}${path}` }));
 }

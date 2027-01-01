@@ -22,7 +22,7 @@ export function SaveGuide({ guide, keep }: { guide: GuideId; keep: () => void })
   };
 
   return (
-    <div className="needs-js rounded-xl bg-spruce-soft px-4 py-4 sm:px-6">
+    <div id="save-route" className="needs-js scroll-mt-4 rounded-xl bg-spruce-soft px-4 py-4 sm:px-6">
       <h3 className="font-serif text-lg text-spruce-ink">Come back to this route later</h3>
       <p className="mt-1 max-w-xl text-sm leading-relaxed">
         Save it with your email. You can mark each step done and see what comes next. On a shared

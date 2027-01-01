@@ -21,6 +21,7 @@ describe('Reroute v1 contract', () => {
       obligationChanges: [{ actionId: 'b', title: 'Second', reasonCodes: ['MANDATORY_OBLIGATION'], wasMandatory: false, isMandatory: true }],
       constraintChanges: [{ actionId: 'b', title: 'Second', reasonCodes: ['BLOCKED_BY_CONSTRAINT'], addedConstraintIds: ['c-1'], removedConstraintIds: [] }],
       blockerChanges: [{ actionId: 'd', title: 'Fourth', reasonCodes: ['BLOCKED_BY_DEPENDENCY'], previousBlockedBy: ['A state ID'], newBlockedBy: ['Get your state ID'] }],
+      appointmentChanges: [{ title: 'Court', previousStart: '2027-01-20T14:00:00.000Z', newStart: '2027-01-03T14:00:00.000Z' }],
       isMeaningful: true,
     };
 
@@ -41,6 +42,14 @@ describe('Reroute v1 contract', () => {
         reason_codes: ['BLOCKED_BY_DEPENDENCY'],
         previous_blockers: ['A state ID'],
         new_blockers: ['Get your state ID'],
+      },
+    ]);
+    expect(serialized?.appointment_changes).toEqual([
+      {
+        title: 'Court',
+        previous_title: null,
+        previous_start: '2027-01-20T14:00:00.000Z',
+        new_start: '2027-01-03T14:00:00.000Z',
       },
     ]);
     expect(serialized?.moved_actions[0]).toEqual({

@@ -86,7 +86,7 @@ test('a missing answer is named and focused', async ({ page }) => {
   await expect(page.locator('#money-error')).toHaveCount(0);
 });
 
-test('"None of these" and a paper cannot both be chosen', async ({ page }) => {
+test('“None of these” and a paper cannot both be chosen', async ({ page }) => {
   await page.goto('/virginia-food');
   await group(page, 'Are you a U.S. citizen?').getByLabel('Yes').check();
   await page.getByLabel('On my own, or with someone').check();

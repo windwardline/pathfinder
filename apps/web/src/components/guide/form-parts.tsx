@@ -73,7 +73,10 @@ export function useGuideForm<State extends FormState>(
     }
     if (state.status === 'invalid') {
       const first = order.find(name => state.errors?.[name]);
-      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      const field = formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`);
+      field?.focus({ preventScroll: true });
+      // From the heading, so the question and what is wrong with it are both on screen.
+      field?.closest('fieldset')?.scrollIntoView({ block: 'start' });
     }
   }, [state, order]);
 
@@ -90,7 +93,11 @@ export function useGuideForm<State extends FormState>(
       Object.entries(state.errors ?? {}).filter(([name]) => !fixed.includes(name))
     ) as Partial<Record<string, string>>,
     /** For a reader whose browser ran no script and so opened at the top. */
-    answerBelow: state.status === 'answered' && (
+    answerBelow: state.status === 'invalid' ? (
+      <p className="no-js-only text-sm font-medium text-brick">
+        One or more answers are missing. Each is marked below.
+      </p>
+    ) : state.status === 'answered' && (
       <p>
         <a href="#guide-result" className="inline-block py-3 text-sm text-spruce underline underline-offset-2">
           Your answer is below
@@ -108,16 +115,22 @@ export function useGuideForm<State extends FormState>(
 
 export function Question({
   legend,
+  name,
+  problem,
   className,
   children,
 }: {
   legend: string;
+  /** The field this question fills, when it can have a problem of its own. */
+  name?: string;
+  problem?: string;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <fieldset className={className}>
+    <fieldset className={`scroll-mt-4 ${className ?? ''}`}>
       <legend className="guide-question mb-1.5 font-serif text-lg leading-snug">{legend}</legend>
+      {name && <Problem name={name} text={problem} />}
       {children}
     </fieldset>
   );
@@ -126,7 +139,7 @@ export function Question({
 export function Problem({ name, text }: { name: string; text?: string }) {
   return (
     text && (
-      <p id={`${name}-error`} role="alert" className="mt-1.5 text-sm font-medium text-brick">
+      <p id={`${name}-error`} role="alert" className="mb-1.5 text-sm font-medium text-brick">
         {text}
       </p>
     )

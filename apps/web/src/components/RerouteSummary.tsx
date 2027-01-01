@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { RerouteRecord } from '@/lib/client-api';
+import { keepFocus } from '@/lib/focus';
 import { summarizeReroute } from '@/lib/reroute-summary';
 import { X } from 'lucide-react';
 
@@ -31,6 +32,7 @@ export function RerouteSummary({
     return () => {
       if (dialog?.open) dialog.close();
       previouslyFocused?.focus();
+      keepFocus();
     };
   }, []);
 
@@ -53,10 +55,7 @@ export function RerouteSummary({
         <div className="w-full max-w-lg rounded-2xl border border-hairline bg-surface p-4 sm:p-6 text-ink shadow-xl">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-widest text-spruce">
-                Your Route was updated
-              </p>
-              <h2 id="reroute-title" className="mt-1.5 font-serif text-2xl [overflow-wrap:anywhere]">
+              <h2 id="reroute-title" className="font-serif text-2xl [overflow-wrap:anywhere]">
                 {title}
               </h2>
             </div>
@@ -116,10 +115,10 @@ function DiffSection({
       <dt
         className={
           tone === 'spruce'
-            ? 'shrink-0 sm:w-36 text-xs font-medium uppercase tracking-wide text-spruce'
+            ? 'shrink-0 sm:w-36 text-[13px] font-medium text-spruce'
             : tone === 'amber'
-              ? 'shrink-0 sm:w-36 text-xs font-medium uppercase tracking-wide text-amber'
-              : 'shrink-0 sm:w-36 text-xs font-medium uppercase tracking-wide text-ink-faint'
+              ? 'shrink-0 sm:w-36 text-[13px] font-medium text-amber'
+              : 'shrink-0 sm:w-36 text-[13px] font-medium text-ink-soft'
         }
       >
         {label}

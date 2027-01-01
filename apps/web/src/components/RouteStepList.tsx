@@ -7,6 +7,7 @@ import { RouteStep } from '@/lib/client-api';
 import { formatLocalDateTime } from '@/lib/local-time';
 import { GuideDetails } from './guide/GuideDetails';
 import { SavedGuideNote } from './guide/SavedGuideNote';
+import { Reasons } from './Reasons';
 import { StatusBadge } from './StatusBadge';
 import { UnresolvedHint } from './UnresolvedHint';
 import { cn } from '@/lib/utils';
@@ -89,7 +90,7 @@ function RouteStepItem({
         className={cn(
           'absolute top-1.5 flex items-center justify-center rounded-full border-2',
           isFocus
-            ? 'focus-marker -left-[34px] sm:-left-[42px] h-5 w-5 border-spruce bg-spruce'
+            ? '-left-[34px] sm:-left-[42px] h-5 w-5 border-spruce bg-spruce'
             : isBlocked
               ? '-left-[31px] h-3.5 w-3.5 border-hairline bg-paper sm:-left-[39px]'
               : '-left-[31px] h-3.5 w-3.5 border-spruce bg-paper sm:-left-[39px]'
@@ -148,7 +149,7 @@ function RouteStepItem({
             )}
             {step.deadline && (
               <p className="mt-2 text-sm text-ink-soft">
-                Confirmed Deadline:{' '}
+                Due:{' '}
                 <time dateTime={step.deadline} className="text-ink">
                   {formatLocalDateTime(step.deadline)}
                 </time>
@@ -161,17 +162,9 @@ function RouteStepItem({
             )}
             <UnresolvedHint step={step} />
             {step.unlocks.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="text-[13px] font-medium text-ink-soft">Unlocks:</span>
-                {step.unlocks.map(title => (
-                  <span
-                    key={title}
-                    className="rounded-full bg-spruce-soft px-2.5 py-0.5 text-xs text-spruce-ink"
-                  >
-                    {title}
-                  </span>
-                ))}
-              </div>
+              <p className="mt-2 text-sm leading-relaxed">
+                <span className="font-medium text-ink-soft">Unlocks:</span> {step.unlocks.join(', ')}
+              </p>
             )}
             {!isBlocked && (
               <button
@@ -184,12 +177,7 @@ function RouteStepItem({
                 {busy === step.actionId ? 'Saving…' : 'I did this'}
               </button>
             )}
-            <details className="mt-1 text-[13px] text-ink-faint print:hidden">
-              <summary className="min-h-11 cursor-pointer py-3">Reason codes</summary>
-              <p className="font-mono text-xs tracking-wide [overflow-wrap:anywhere]">
-                {step.reasonCodes.join(' · ')}
-              </p>
-            </details>
+            <Reasons codes={step.reasonCodes} />
           </div>
         )}
       </div>

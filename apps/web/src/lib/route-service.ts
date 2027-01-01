@@ -13,6 +13,7 @@ import {
   RouteEngine,
   RouteVersion,
   RouteDifference,
+  appointmentChanges,
   computeRouteDifference,
   RerouteReason,
 } from '@pathfinder/core';
@@ -179,7 +180,11 @@ export async function recordReroute(
   factsAfter: Fact[],
   triggerReference?: string
 ): Promise<RerouteRecord | null> {
-  const difference = computeRouteDifference(previousRoute, newRoute);
+  const difference = computeRouteDifference(
+    previousRoute,
+    newRoute,
+    appointmentChanges(factsBefore, factsAfter)
+  );
   if (!difference.isMeaningful) {
     return null;
   }
@@ -315,11 +320,9 @@ function provenanceSourceType(source: string): string {
   return 'SYSTEM_DERIVATION';
 }
 
-/** Rebuild the Route for a stored graph version's snapshot data. */
-export function routeFromSnapshotData(snapshotData: unknown, snapshotId: string): RouteVersion | null {
-  if (!Array.isArray(snapshotData)) return null;
-  try {
-    const facts: Fact[] = snapshotData
+/** The Facts a graph version recorded. */
+function factsFromSnapshotData(snapshotData: unknown[]): Fact[] {
+  return snapshotData
       .filter(
         (f): f is {
           id: string;
@@ -339,7 +342,18 @@ export function routeFromSnapshotData(snapshotData: unknown, snapshotId: string)
         provenance: f.provenance?.[0],
         provenanceHistory: f.provenance,
       }));
-    return buildRoute(facts, snapshotId);
+}
+
+/** Rebuild the Route for a stored graph version's snapshot data. */
+export function routeFromSnapshotData(snapshotData: unknown, snapshotId: string): RouteVersion | null {
+  return replay(snapshotData, snapshotId)?.route ?? null;
+}
+
+function replay(snapshotData: unknown, snapshotId: string) {
+  if (!Array.isArray(snapshotData)) return null;
+  try {
+    const facts = factsFromSnapshotData(snapshotData);
+    return { facts, route: buildRoute(facts, snapshotId) };
   } catch (e) {
     logFailure(`Rebuilding the Route for snapshot ${snapshotId}`, e);
     return null;
@@ -406,18 +420,19 @@ export async function loadRouteHistory(userId: string, limit = 100) {
     : [];
   const graphById = new Map(graphs.map(graph => [graph.id, graph]));
 
-  const routeForSnapshot = (snapshotId: string | null) => {
+  const replaySnapshot = (snapshotId: string | null) => {
     if (!snapshotId) return null;
     const snapshot = snapshotById.get(snapshotId);
     if (!snapshot) return null;
     const graph = graphById.get(snapshot.graphVersionId);
     if (!graph) return null;
-    return routeFromSnapshotData(graph.snapshotData, snapshot.id);
+    return replay(graph.snapshotData, snapshot.id);
   };
 
   return events.map(event => {
-    const previousRoute = routeForSnapshot(event.previousRouteId);
-    const newRoute = routeForSnapshot(event.newRouteId);
+    const previous = replaySnapshot(event.previousRouteId);
+    const next = replaySnapshot(event.newRouteId);
+    const newRoute = next?.route;
     return {
       id: event.id,
       previousRouteId: event.previousRouteId,
@@ -426,8 +441,12 @@ export async function loadRouteHistory(userId: string, limit = 100) {
       triggerReference: event.triggerReference,
       createdAt: event.createdAt,
       difference:
-        previousRoute && newRoute
-          ? computeRouteDifference(previousRoute, newRoute)
+        previous && next
+          ? computeRouteDifference(
+              previous.route,
+              next.route,
+              appointmentChanges(previous.facts, next.facts)
+            )
           : isRouteDifference(event.differenceData)
             ? {
                 ...event.differenceData,
@@ -435,6 +454,7 @@ export async function loadRouteHistory(userId: string, limit = 100) {
                 obligationChanges: event.differenceData.obligationChanges ?? [],
                 constraintChanges: event.differenceData.constraintChanges ?? [],
                 blockerChanges: event.differenceData.blockerChanges ?? [],
+                appointmentChanges: event.differenceData.appointmentChanges ?? [],
               }
             : null,
       newFocus: newRoute?.focusActionId
@@ -460,6 +480,7 @@ function isRouteDifference(value: unknown): value is RouteDifference {
     (candidate.obligationChanges === undefined || Array.isArray(candidate.obligationChanges)) &&
     (candidate.constraintChanges === undefined || Array.isArray(candidate.constraintChanges)) &&
     (candidate.blockerChanges === undefined || Array.isArray(candidate.blockerChanges)) &&
+    (candidate.appointmentChanges === undefined || Array.isArray(candidate.appointmentChanges)) &&
     typeof candidate.isMeaningful === 'boolean'
   );
 }

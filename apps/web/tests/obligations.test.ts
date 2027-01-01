@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { activeObligations, obligationsAhead, obligationsThisWeek } from '../src/lib/obligations';
+import { activeObligations, dayHasPassed, obligationsAhead, obligationsThisWeek } from '../src/lib/obligations';
 
 const at = (id: string, startAt: string, endAt: string | null = null) => ({
   id,
@@ -70,5 +70,12 @@ describe('Obligations shown beside the Route', () => {
     expect(obligationsThisWeek(list, now).map(item => item.id)).toEqual([
       'last-minute-of-day-seven',
     ]);
+  });
+
+  it('catches a date that has passed, and allows one earlier the same day', () => {
+    const now = new Date('2026-12-31T20:00:00-05:00');
+    expect(dayHasPassed(new Date('2026-12-30T23:59:00-05:00'), now)).toBe(true);
+    expect(dayHasPassed(new Date('2026-12-31T09:00:00-05:00'), now)).toBe(false);
+    expect(dayHasPassed(new Date('2027-01-01T09:00:00-05:00'), now)).toBe(false);
   });
 });

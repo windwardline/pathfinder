@@ -57,6 +57,7 @@ function emptyBaselineDifference(next: RouteVersion): RouteDifference {
     obligationChanges: [],
     constraintChanges: [],
     blockerChanges: [],
+    appointmentChanges: [],
     isMeaningful: next.steps.length > 0,
   };
 }

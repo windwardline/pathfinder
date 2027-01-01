@@ -56,7 +56,6 @@ export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
   return (
     <div>
       <header className="mb-5 md:mb-8">
-        <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">Route</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-3">
           <h1 className="font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">Your complete Route</h1>
           {route.status === 'BLOCKED' && <StatusBadge status="BLOCKED" />}

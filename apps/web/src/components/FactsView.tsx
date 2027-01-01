@@ -1,13 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Sparkles, Plus, Check, X, Pencil, CalendarX } from 'lucide-react';
+import { FileText, Loader2, Plus, Check, X, Pencil, CalendarX } from 'lucide-react';
 import { api, FactPayload, FactRecord, RerouteRecord } from '@/lib/client-api';
 import { StatusBadge } from './StatusBadge';
 import { RerouteSummary } from './RerouteSummary';
 import { ErrorState } from './ErrorState';
 import { cn } from '@/lib/utils';
-import { affectedActionIds, buildFactCorrectionPayload, canLinkResolution } from '@/lib/fact-presentation';
+import {
+  FACT_TYPE_LABELS,
+  affectedActionIds,
+  buildFactCorrectionPayload,
+  canLinkResolution,
+} from '@/lib/fact-presentation';
+import { keepFocus } from '@/lib/focus';
+import { dayHasPassed } from '@/lib/obligations';
 import { toLocalInput } from '@/lib/local-time';
 import { deriveDeadlineSeverity } from '@/lib/deadline-policy';
 
@@ -85,6 +92,7 @@ export function FactsView() {
       setNotice(e instanceof Error ? e.message : 'That did not work. Please try again.');
     } finally {
       setBusyFactId(null);
+      keepFocus('fact-notice');
     }
   };
 
@@ -99,6 +107,11 @@ export function FactsView() {
   };
 
   const submitCorrection = async (factId: string) => {
+    const isAppointment = facts?.find(fact => fact.id === factId)?.payload?.key === 'OBLIGATION';
+    if (isAppointment && dayHasPassed(new Date(correctionWhen), new Date())) {
+      setNotice(PASSED);
+      return;
+    }
     setBusyFactId(factId);
     setNotice(null);
     try {
@@ -127,6 +140,7 @@ export function FactsView() {
       setNotice(e instanceof Error ? e.message : 'The correction could not be saved.');
     } finally {
       setBusyFactId(null);
+      keepFocus('fact-notice');
     }
   };
 
@@ -142,6 +156,7 @@ export function FactsView() {
       setNotice(e instanceof Error ? e.message : 'The Fact could not be expired.');
     } finally {
       setBusyFactId(null);
+      keepFocus('fact-notice');
     }
   };
 
@@ -166,20 +181,19 @@ export function FactsView() {
   return (
     <div>
       <header className="mb-5 md:mb-8">
-        <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">Facts</p>
-        <h1 className="mt-1.5 font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">
+        <h1 className="font-serif text-[1.75rem] leading-tight tracking-tight md:text-4xl">
           What your Route is built from
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
-          Only Confirmed Facts affect your Route. Anything extracted or entered starts as a
-          Proposed Fact and waits for your review.
+          Only Confirmed Facts affect your Route. What you add on this page starts as a Proposed Fact
+          and waits for your review.
         </p>
       </header>
 
       <CaptureBox facts={facts ?? []} onCaptured={refresh} />
 
       {notice && (
-        <p role="status" className="sticky top-16 z-10 mt-4 rounded-lg border border-hairline bg-raised px-4 py-3 text-sm text-ink shadow-sm md:top-4">
+        <p id="fact-notice" tabIndex={-1} role="status" className="sticky top-16 z-10 mt-4 rounded-lg border border-hairline bg-raised px-4 py-3 text-sm text-ink shadow-sm md:top-4">
           {notice}
         </p>
       )}
@@ -200,7 +214,7 @@ export function FactsView() {
         ) : (
           <>
             <p className="mt-2 text-[13px] text-ink-faint">
-              Confirming a fact may update your Route — you&apos;ll see exactly what changed.
+              Confirm a Fact only if it is right. You will see what it changes.
             </p>
             <ul className="mt-4 space-y-4">
               {proposed.map(fact => (
@@ -236,7 +250,7 @@ export function FactsView() {
                     <span className="block text-sm [overflow-wrap:anywhere]">
                       {factTitle(fact)}
                     </span>
-                    <span className="mt-0.5 block text-xs font-medium uppercase tracking-wide text-ink-faint">
+                    <span className="mt-0.5 block text-[13px] font-medium text-ink-soft">
                       {factTypeLabel(fact)}
                     </span>
                     {factDate(fact) && (
@@ -298,7 +312,7 @@ export function FactsView() {
                       Your correction will start as a Proposed Fact. The current version remains active until you confirm the replacement.
                     </p>
                     <label className="mt-3 block text-[13px] text-ink-soft" htmlFor={`correction-title-${fact.id}`}>
-                      Corrected {factTypeLabel(fact)}
+                      What it should say
                     </label>
                     <input
                       id={`correction-title-${fact.id}`}
@@ -310,7 +324,7 @@ export function FactsView() {
                     {fact.payload?.key === 'ACTION' && (
                       <>
                         <label className="mt-3 block text-[13px] text-ink-soft" htmlFor={`correction-description-${fact.id}`}>
-                          Helpful context
+                          More detail
                         </label>
                         <input
                           id={`correction-description-${fact.id}`}
@@ -350,7 +364,7 @@ export function FactsView() {
                         }
                         className="min-h-11 rounded-lg bg-spruce px-3 py-2 text-[13px] font-medium text-paper disabled:opacity-50"
                       >
-                        Save Proposed correction
+                        Save correction
                       </button>
                       <button
                         onClick={() => setCorrectingFactId(null)}
@@ -372,7 +386,7 @@ export function FactsView() {
         <section aria-labelledby="fact-history-heading" className="mt-12">
           <h2 id="fact-history-heading" className="text-sm font-medium">Fact history</h2>
           <p className="mt-1.5 text-[13px] text-ink-faint">
-            These records remain visible for traceability and do not affect your current Route.
+            Facts you turned down, replaced, or took off. They do not affect your Route.
           </p>
           <ul className="mt-4 space-y-2">
             {inactive.map(fact => (
@@ -393,21 +407,13 @@ export function FactsView() {
 }
 
 function factTypeLabel(fact: FactRecord) {
-  const labels: Record<string, string> = {
-    ACTION: 'Action',
-    GOAL: 'Goal',
-    REQUIREMENT: 'Requirement',
-    OBLIGATION: 'Obligation',
-    CONSTRAINT: 'Constraint',
-    DEADLINE: 'Deadline',
-    BLOCKER: 'Blocker',
-  };
-  return labels[fact.payload?.key ?? ''] ?? 'Fact';
+  const key = fact.payload?.key;
+  return key && key !== 'DEPENDENCY' ? FACT_TYPE_LABELS[key] : 'Fact';
 }
 
 function factTitle(fact: FactRecord) {
   const value = fact.payload?.value;
-  return value?.title ?? value?.description ?? `${factTypeLabel(fact)} Fact`;
+  return value?.title ?? value?.description ?? factTypeLabel(fact);
 }
 
 /** The one date a Fact carries, if it has one that a person set. */
@@ -461,7 +467,7 @@ function ResolverField({
       {resolvers.length > 0 && (
         <SelectFactReference
           id={id}
-          label="Which Action takes care of this?"
+          label="Which step takes care of this?"
           value={value}
           onChange={onChange}
           facts={resolvers}
@@ -470,8 +476,8 @@ function ResolverField({
       {!value && (
         <p className="mt-1.5 text-[13px] leading-relaxed text-ink-faint">
           {resolvers.length > 0
-            ? 'Without one, the Action this affects stays blocked until you mark this Fact no longer current.'
-            : 'To link the Action that takes care of this, confirm that Action first. Until then, the Action this affects stays blocked.'}
+            ? 'Without one, the step this affects keeps waiting until you mark this Fact no longer current.'
+            : 'To link the step that takes care of this, confirm that step first. Until then, the step this affects keeps waiting.'}
         </p>
       )}
     </div>
@@ -491,7 +497,6 @@ function ProposedFactCard({
   onConfirm: (resolutionActionId?: string) => void;
   onReject: () => void;
 }) {
-  const confidence = fact.provenance?.find(p => p.confidence != null)?.confidence;
   const source = fact.provenance?.[0]?.source;
   const [resolver, setResolver] = useState('');
   const needsResolver =
@@ -505,14 +510,14 @@ function ProposedFactCard({
         <div className="min-w-0">
           <StatusBadge status="PROPOSED" />
           {fact.supersedesFactId && (
-            <span className="ml-2 text-xs font-medium uppercase tracking-wide text-ink-faint">
+            <span className="ml-2 text-[13px] font-medium text-ink-soft">
               Correction
             </span>
           )}
           <h3 className="mt-2.5 font-serif text-lg leading-snug [overflow-wrap:anywhere]">
             {factTitle(fact)}
           </h3>
-          <p className="mt-1 text-xs font-medium uppercase tracking-wide text-ink-faint">
+          <p className="mt-1 text-[13px] font-medium text-ink-soft">
             {factTypeLabel(fact)}
           </p>
           {factDescription(fact) && factDescription(fact) !== factTitle(fact) && (
@@ -529,9 +534,10 @@ function ProposedFactCard({
         </blockquote>
       )}
 
-      <p className="mt-3 font-mono text-xs tracking-wide text-ink-faint">
-        {source === 'ai_extraction' ? 'Extracted by AI' : 'Entered by you'}
-        {confidence != null && ` · confidence ${confidence}/100 — confidence is not confirmation`}
+      <p className="mt-3 text-[13px] text-ink-soft">
+        {source === 'ai_extraction'
+          ? 'Found by AI in the text you pasted. Check it against the original.'
+          : 'Added by you'}
       </p>
       <ProvenanceDetails fact={fact} />
 
@@ -569,28 +575,18 @@ function ProposedFactCard({
 function ProvenanceDetails({ fact }: { fact: FactRecord }) {
   const records = fact.provenance ?? [];
   if (records.length === 0) {
-    return <span className="mt-1 block text-[13px] text-ink-faint">Provenance unavailable</span>;
+    return <span className="mt-1 block text-[13px] text-ink-faint">Source not recorded</span>;
   }
   return (
     <details className="mt-2 text-[13px] text-ink-soft">
       <summary className="min-h-11 py-3 cursor-pointer text-spruce underline-offset-2 hover:underline">
-        View supporting evidence ({records.length})
+        Where this came from
       </summary>
       <ol className="mt-2 space-y-2 rounded-lg bg-raised p-3">
         {records.map(record => (
           <li key={record.id}>
             <p className="font-medium text-ink">{provenanceLabel(record.source)}</p>
-            <p className="mt-0.5 text-ink-faint">
-              {record.sourceType.replaceAll('_', ' ').toLocaleLowerCase('en-US')}
-              {' · '}
-              {new Date(record.createdAt).toLocaleString()}
-            </p>
-            {record.confidence != null && (
-              <p className="mt-0.5">Extraction confidence {record.confidence}/100; confidence is not confirmation.</p>
-            )}
-            <p className="mt-0.5 font-mono text-xs text-ink-faint">
-              Integrity {record.integrityHash.slice(0, 12)}…
-            </p>
+            <p className="mt-0.5">{new Date(record.createdAt).toLocaleString()}</p>
           </li>
         ))}
       </ol>
@@ -600,28 +596,30 @@ function ProvenanceDetails({ fact }: { fact: FactRecord }) {
 
 function provenanceLabel(source: string) {
   const labels: Record<string, string> = {
-    ai_extraction: 'Document text you chose to process',
-    user_input: 'Information you entered',
-    user_confirmation: 'Your confirmation',
-    user_correction: 'Your correction',
-    user_completion: 'Your completion update',
-    user_reopening: 'Your reopening',
+    ai_extraction: 'AI found it in text you pasted',
+    user_input: 'You added it',
+    user_confirmation: 'You confirmed it',
+    user_correction: 'You corrected it',
+    user_completion: 'You marked it done',
+    user_reopening: 'You put it back',
     verified_rule: 'Official rule',
-    seed_demonstration: 'Fictional demonstration source',
+    seed_demonstration: 'A made-up example',
   };
   return labels[source] ?? source.replaceAll('_', ' ');
 }
 
+const PASSED = 'This date has passed. Check it.';
+
 type ManualFactKind = 'ACTION' | 'GOAL' | 'REQUIREMENT' | 'CONSTRAINT' | 'OBLIGATION' | 'DEADLINE' | 'BLOCKER';
 
 const MANUAL_FACT_OPTIONS: Array<{ value: ManualFactKind; label: string; help: string }> = [
-  { value: 'ACTION', label: 'Something to do (Action)', help: 'Such as “Apply for a transit pass”.' },
-  { value: 'OBLIGATION', label: 'An appointment I must keep (Obligation)', help: 'Such as a court date or a meeting with your officer.' },
-  { value: 'DEADLINE', label: 'A due date (Deadline)', help: 'The last day for one of your Actions.' },
-  { value: 'REQUIREMENT', label: 'Something needed first (Requirement)', help: 'Such as “The job needs a state ID”.' },
-  { value: 'BLOCKER', label: 'Something stopping me now (Blocker)', help: 'Such as “The office is closed until Monday”.' },
-  { value: 'CONSTRAINT', label: 'Something that limits me (Constraint)', help: 'Such as “No bus before 10 a.m.”' },
-  { value: 'GOAL', label: 'What I am working toward (Goal)', help: 'Such as “Get my own apartment”.' },
+  { value: 'ACTION', label: 'Something to do', help: 'Such as “Apply for a transit pass”.' },
+  { value: 'OBLIGATION', label: 'An appointment I must keep', help: 'Such as a court date or a meeting with your officer.' },
+  { value: 'DEADLINE', label: 'A due date', help: 'The last day for one of your steps.' },
+  { value: 'REQUIREMENT', label: 'Something needed first', help: 'Such as “The job needs a state ID”.' },
+  { value: 'BLOCKER', label: 'Something stopping me now', help: 'Such as “The office is closed until Monday”.' },
+  { value: 'CONSTRAINT', label: 'Something that limits me', help: 'Such as “No bus before 10 a.m.”' },
+  { value: 'GOAL', label: 'What I am working toward', help: 'Such as “Get my own apartment”.' },
 ];
 
 function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: () => Promise<void> }) {
@@ -730,6 +728,11 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
   };
 
   const submit = async () => {
+    if (mode === 'manual' && kind === 'OBLIGATION' && dayHasPassed(new Date(dateTime), new Date())) {
+      setIsError(true);
+      setMessage(PASSED);
+      return;
+    }
     setBusy(true);
     setMessage(null);
     setIsError(false);
@@ -739,10 +742,10 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
         await onCaptured();
         setText('');
         const savedMessage = facts.length === 0
-          ? 'No supported facts were found in that text. You can add one manually instead.'
+          ? 'Nothing in that text looked like a step, a date, or something in your way. You can add one yourself.'
           : `${facts.length} Proposed ${facts.length === 1 ? 'Fact' : 'Facts'} ready for your review below.`;
         const omittedMessage = omittedCandidates > 0
-          ? ` ${omittedCandidates} relationship ${omittedCandidates === 1 ? 'candidate needs' : 'candidates need'} manual review because no matching Action was extracted.`
+          ? ` ${omittedCandidates} more could not be tied to a step. Add ${omittedCandidates === 1 ? 'it' : 'them'} yourself if ${omittedCandidates === 1 ? 'it matters' : 'they matter'}.`
           : '';
         setMessage(`${savedMessage}${omittedMessage}`);
       } else {
@@ -754,7 +757,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
         setResolutionActionId('');
         setGoalId('');
         setDateTime('');
-        setMessage('Added as a Proposed Fact — review it below.');
+        setMessage('Added as a Proposed Fact. Check it below, then confirm it.');
         if (guidedIntake) setManualStep(3);
       }
     } catch (e) {
@@ -786,7 +789,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           active={mode === 'paste'}
           onClick={() => setMode('paste')}
         >
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
           Paste a document
         </TabButton>
         <TabButton
@@ -796,7 +799,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           onClick={() => setMode('manual')}
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          Add manually
+          Add it yourself
         </TabButton>
       </div>
 
@@ -833,13 +836,13 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
         >
           {guidedIntake && (
             <div className="rounded-xl bg-raised px-4 py-3">
-              <p className="text-xs font-medium uppercase tracking-widest text-ink-faint">
-                Guided intake · Step {manualStep} of 3
+              <p className="text-sm font-medium text-ink-soft">
+                Step {manualStep} of 3
               </p>
               <p className="mt-1 text-sm text-ink-soft">
                 {manualStep === 1 && 'Choose the kind of information you want to add.'}
-                {manualStep === 2 && 'Describe it clearly. It will remain Proposed until you review it.'}
-                {manualStep === 3 && 'Review the Proposed Fact below and confirm it only if it is accurate.'}
+                {manualStep === 2 && 'Say it in a few words. You check it before it counts.'}
+                {manualStep === 3 && 'Check the Proposed Fact below. Confirm it only if it is right.'}
               </p>
             </div>
           )}
@@ -880,76 +883,76 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
               onClick={() => setManualStep(2)}
               className="min-h-11 rounded-lg bg-spruce px-4 py-2 text-sm font-medium text-paper"
             >
-              Continue to describe this Fact
+              Continue
             </button>
           ) : (
             <>
           <div>
             <label htmlFor="manual-title" className="block text-sm text-ink-soft">
-              {kind === 'ACTION' ? 'What needs to happen?' : kind === 'GOAL' ? 'What outcome are you working toward?' : 'Describe this Fact'}
+              {kind === 'ACTION' ? 'What needs to happen?' : kind === 'GOAL' ? 'What are you working toward?' : 'What is it?'}
             </label>
             <input
               id="manual-title"
               value={title}
               onChange={e => setTitle(e.target.value)}
               maxLength={120}
-              placeholder={kind === 'ACTION' ? 'e.g. Attend the housing interview on Friday' : 'Use a short, specific description'}
+              placeholder={kind === 'ACTION' ? 'Go to the housing interview' : undefined}
               className="min-h-11 mt-1.5 w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm placeholder:text-ink-faint focus:border-spruce"
             />
           </div>
           {kind === 'ACTION' && <div>
             <label htmlFor="manual-description" className="block text-sm text-ink-soft">
-              Helpful context <span className="text-ink-faint">(optional)</span>
+              More detail <span className="text-ink-faint">(optional)</span>
             </label>
             <input
               id="manual-description"
               value={description}
               onChange={e => setDescription(e.target.value)}
               maxLength={500}
-              placeholder="e.g. Bring your ID and the reference letter"
+              placeholder="Bring your ID"
               className="min-h-11 mt-1.5 w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm placeholder:text-ink-faint focus:border-spruce"
             />
           </div>}
 
           {kind === 'ACTION' && goalOptions.length > 0 && (
-            <SelectFactReference id="manual-goal" label="Supports this Goal (optional)" value={goalId} onChange={setGoalId} facts={goalOptions} />
+            <SelectFactReference id="manual-goal" label="Which goal does it help? (optional)" value={goalId} onChange={setGoalId} facts={goalOptions} />
           )}
 
           {needsTarget && (
-            <SelectFactReference id="manual-target" label="Affected Action" value={targetActionId} onChange={setTargetActionId} facts={actionOptions} required />
+            <SelectFactReference id="manual-target" label="Which step does it affect?" value={targetActionId} onChange={setTargetActionId} facts={actionOptions} required />
           )}
 
           {kind === 'OBLIGATION' && actionOptions.length > 0 && (
-            <SelectFactReference id="manual-conflict" label="Action that may conflict (optional)" value={targetActionId} onChange={setTargetActionId} facts={actionOptions} />
+            <SelectFactReference id="manual-conflict" label="Which step does it get in the way of? (optional)" value={targetActionId} onChange={setTargetActionId} facts={actionOptions} />
           )}
 
           {['REQUIREMENT', 'CONSTRAINT', 'OBLIGATION', 'BLOCKER'].includes(kind) && actionOptions.length > 0 && (
-            <SelectFactReference id="manual-resolution" label="Action that can resolve this (optional)" value={resolutionActionId} onChange={setResolutionActionId} facts={actionOptions} />
+            <SelectFactReference id="manual-resolution" label="Which step takes care of it? (optional)" value={resolutionActionId} onChange={setResolutionActionId} facts={actionOptions} />
           )}
 
           {needsTarget && actionOptions.length === 0 && (
             <p role="status" className="rounded-lg bg-raised px-3 py-2 text-[13px] leading-relaxed text-ink-soft">
-              Confirm at least one Action first, then connect this Fact to it.
+              Add and confirm the step it affects first.
             </p>
           )}
 
           {kind === 'GOAL' && (
             <label htmlFor="manual-priority" className="block text-sm text-ink-soft">
-              Priority: {priority} of 100
+              How much it matters: {priority} of 100
               <input id="manual-priority" type="range" min="0" max="100" value={priority} onChange={event => setPriority(Number(event.target.value))} className="mt-2 block w-full accent-spruce" />
             </label>
           )}
 
           {kind === 'REQUIREMENT' && (
-            <label htmlFor="manual-hardness" className="block text-sm text-ink-soft">Requirement type
+            <label htmlFor="manual-hardness" className="block text-sm text-ink-soft">Does it have to happen first?
               <select id="manual-hardness" value={hardness} onChange={event => setHardness(event.target.value)} className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
-                <option value="HARD">Must happen first</option><option value="SOFT">Helpful but not required</option>
+                <option value="HARD">Yes</option><option value="SOFT">No, but it helps</option>
               </select>
             </label>
           )}
 
           {kind === 'CONSTRAINT' && (
-            <label htmlFor="manual-constraint-type" className="block text-sm text-ink-soft">Constraint type
+            <label htmlFor="manual-constraint-type" className="block text-sm text-ink-soft">What kind of limit?
               <select id="manual-constraint-type" value={constraintType} onChange={event => setConstraintType(event.target.value)} className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
                 {['TRANSPORTATION', 'TIME', 'FINANCIAL', 'LOCATION', 'AVAILABILITY', 'ACCESSIBILITY', 'POLICY'].map(value => <option key={value} value={value}>{value.charAt(0) + value.slice(1).toLowerCase()}</option>)}
               </select>
@@ -958,7 +961,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
 
           {kind === 'DEADLINE' && dateTime && (
             <p className="rounded-lg bg-raised px-3 py-2 text-[13px] leading-relaxed text-ink-soft">
-              Pathfinder derives urgency from the confirmed due date. You never need to rank it yourself.
+              Pathfinder works out how urgent it is from the date.
             </p>
           )}
 
@@ -978,8 +981,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
       {(mode === 'paste' || !guidedIntake || manualStep === 2) && (
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <p className="text-[13px] text-ink-faint">
-          Everything you add starts as a Proposed Fact. Nothing affects your Route until you
-          confirm it.
+          Nothing here affects your Route until you confirm it.
         </p>
         <button
           onClick={submit}
@@ -989,12 +991,12 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           {busy ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              {mode === 'paste' ? 'Extracting…' : 'Adding…'}
+              {mode === 'paste' ? 'Reading…' : 'Adding…'}
             </>
           ) : mode === 'paste' ? (
-            'Extract Proposed Facts'
+            'Find Facts in this text'
           ) : (
-            'Add as Proposed Fact'
+            'Add for review'
           )}
         </button>
       </div>
@@ -1040,7 +1042,7 @@ function SelectFactReference({
         onChange={event => onChange(event.target.value)}
         className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce"
       >
-        <option value="">{required ? 'Choose an Action' : 'None selected'}</option>
+        <option value="">{required ? 'Choose a step' : 'None selected'}</option>
         {facts.map(fact => (
           <option key={fact.id} value={fact.id}>{factTitle(fact)}</option>
         ))}

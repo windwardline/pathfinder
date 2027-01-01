@@ -167,7 +167,7 @@ const steps: Record<StepKey, (step: PlannedStep, plan: GuideRoutePlan) => StepTe
     title: 'Find a paper that shows your Social Security number',
     why: 'DMV asks for your number. If you do not know it, you need a paper that shows all nine digits.',
     bring: SSN_PAPERS,
-    notes: ['You need one of these.', 'None of these? Ask a Social Security office for form SS-5.'],
+    notes: ['You need one of these.', 'None of these? Ask a Social Security office for form SS-5, the application for a Social Security number.'],
   }),
   'state-id': (step, plan) => ({
     title: 'Apply for your state ID',
@@ -202,9 +202,9 @@ function addressNeed(have: PaperId[]): string {
     return 'DMV asks for two proofs. You have one, so you need one more.';
   }
   if (have.length > 0) {
-    return 'DMV asks for two proofs, and one must be from the main list. What you have counts as the other, so you need one more from the main list.';
+    return 'DMV asks for two proofs. What you have can be only one of them, so you need one more from this list.';
   }
-  return 'DMV asks for two proofs. At least one must be from the main list.';
+  return 'DMV asks for two proofs from this list.';
 }
 
 function addressPapers(have: PaperId[]): string[] {
@@ -215,7 +215,7 @@ function addressPapers(have: PaperId[]): string[] {
     !have.some(paper => PRIMARY_ADDRESS.includes(paper));
   return needsMain
     ? main
-    : [...main, ...names(SECONDARY_ADDRESS).map(name => `${name} (counts for one of the two)`)];
+    : [...main, ...names(SECONDARY_ADDRESS).map(name => `${name} (can be only one of the two)`)];
 }
 
 export const stepCopy: StepCopy = (step, plan) => {

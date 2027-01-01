@@ -27,12 +27,12 @@ export function parseAnswers(
   const readChoices = (field: 'papers' | 'address'): PaperId[] => {
     const ticked = form.getAll(field).map(String);
     if (ticked.length === 0) {
-      errors[field] = 'Tick what you have, or tick "None of these".';
+      errors[field] = 'Tick what you have, or tick “None of these”.';
       return [];
     }
     if (ticked.includes('none')) {
       if (ticked.length > 1) {
-        errors[field] = 'You ticked "None of these" and a paper. Which is right?';
+        errors[field] = 'You ticked “None of these” and a paper. Which is right?';
       }
       return [];
     }
@@ -62,8 +62,8 @@ export function parseAnswers(
     releasedOn = readDay('releasedOn');
     if (!errors.formIssuedOn && unknown === Boolean(formIssuedOn)) {
       errors.formIssuedOn = unknown
-        ? 'You entered a date and ticked "I don\'t know". Which is right?'
-        : 'Enter the date printed on the form, or tick "I don\'t know".';
+        ? 'You entered a date and ticked “I don’t know the date”. Which is right?'
+        : 'Enter the date printed on the form, or tick “I don’t know the date”.';
     }
   }
 

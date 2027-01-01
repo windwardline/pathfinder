@@ -1,5 +1,16 @@
 import type { FactPayload } from './client-api';
 
+/** What each kind of Fact is called on screen. */
+export const FACT_TYPE_LABELS: Record<Exclude<FactPayload['key'], 'DEPENDENCY'>, string> = {
+  ACTION: 'Step',
+  GOAL: 'Goal',
+  REQUIREMENT: 'Needed first',
+  OBLIGATION: 'Appointment',
+  CONSTRAINT: 'Limit',
+  DEADLINE: 'Due date',
+  BLOCKER: 'In the way',
+};
+
 /** Preserve all route-affecting structure while changing only user-facing copy. */
 export function buildFactCorrectionPayload(
   payload: FactPayload,

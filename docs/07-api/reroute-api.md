@@ -144,6 +144,7 @@ A Route Difference includes:
 - `obligation_changes`
 - `constraint_changes`
 - `blocker_changes`
+- `appointment_changes`
 - `is_meaningful`
 
 Action references use `action_id`, `title`, and deterministic `reason_codes`.
@@ -169,6 +170,18 @@ provides their plain-language effect without exposing graph topology.
 An Action that stays blocked but now waits on something else. Includes
 `action_id`, `title`, `reason_codes`, `previous_blockers`, and `new_blockers` as
 plain-language titles.
+
+### Appointment Change
+
+An Obligation added, renamed, moved, or taken off. An Obligation is not an
+Action, so it has no `action_id`. Includes `title`, `previous_title`,
+`previous_start`, and `new_start`. `previous_start` is null for a new
+appointment, and `new_start` is null for one taken off. A change to an
+appointment is recorded in Route History even when no Action moves.
+
+A change made before 2027 that moved no Action was not recorded, so its absence
+from Route History does not mean the appointment never changed. The list is also
+empty when a Reroute's stored snapshots cannot be replayed.
 
 ### Newly Available Action
 

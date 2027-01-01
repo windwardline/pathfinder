@@ -50,8 +50,8 @@ export function GuideRoute({
         {foodOpen && result.two.includes(paperNames['medicaid-card'].name) && (
           <p>
             Start with food and Medicaid. You can apply for both with no ID, and a Medicaid card
-            counts as one of two papers that open the way.{' '}
-            <Link href={GUIDES['va-food'].path} className="inline-block py-3 text-spruce underline underline-offset-2">
+            counts as one of two papers that open the way.
+            <Link href={GUIDES['va-food'].path} className="block w-fit py-3 text-spruce underline underline-offset-2">
               Get food in Virginia
             </Link>
           </p>
@@ -107,44 +107,65 @@ export function GuideSteps({
   finish: (stepKey: string) => string;
 }) {
   return (
-    <ol className="space-y-3">
-      {steps.map((step, index) => {
-        const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : finish(step.guide.stepKey);
-        return (
-          <li
-            key={step.guide.stepKey}
-            data-step={step.guide.stepKey}
-            className="guide-step rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-6 sm:py-5"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="font-serif text-xl leading-snug">
-                {index + 1}. {step.title}
-              </h3>
-              <span className="flex gap-1.5 text-xs font-medium">
-                {index === 0 && (
-                  <span className="rounded-full bg-spruce-soft px-2.5 py-0.5 text-spruce-ink">
-                    Do this first
-                  </span>
+    <>
+      <nav aria-label="Your steps" className="guide-overview mb-5">
+        <ol className="divide-y divide-hairline border-y border-hairline">
+          {steps.map((step, index) => (
+            <li key={step.guide.stepKey}>
+              <a
+                href={`#step-${step.guide.stepKey}`}
+                className="flex min-h-11 items-center gap-3 py-2 text-[15px] leading-snug hover:text-spruce"
+              >
+                <span className="w-4 shrink-0 font-serif text-lg text-spruce">{index + 1}</span>
+                <span className="min-w-0 flex-1">{step.title}</span>
+                {step.guide.cost && (
+                  <span className="shrink-0 text-[13px] text-ink-soft">{step.guide.cost.match(/^\$\d+(?: to \$\d+)?/)?.[0]}</span>
                 )}
-                {step.deadline && (
-                  <time
-                    dateTime={step.deadline}
-                    className="rounded-full bg-amber-soft px-2.5 py-0.5 text-amber"
-                  >
-                    By {shortDate(step.deadline)}
-                  </time>
-                )}
-              </span>
-            </div>
-            <GuideDetails guide={step.guide} />
-            <p className="mt-2.5 text-sm">
-              <span className="font-medium text-ink-soft">Unlocks: </span>
-              {unlocks}
-            </p>
-          </li>
-        );
-      })}
-    </ol>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <ol className="space-y-3">
+        {steps.map((step, index) => {
+          const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : finish(step.guide.stepKey);
+          return (
+            <li
+              key={step.guide.stepKey}
+              id={`step-${step.guide.stepKey}`}
+              data-step={step.guide.stepKey}
+              className="guide-step scroll-mt-4 rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-6 sm:py-5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="font-serif text-xl leading-snug">
+                  {index + 1}. {step.title}
+                </h3>
+                <span className="flex gap-1.5 text-xs font-medium">
+                  {index === 0 && (
+                    <span className="rounded-full bg-spruce-soft px-2.5 py-0.5 text-spruce-ink">
+                      Do this first
+                    </span>
+                  )}
+                  {step.deadline && (
+                    <time
+                      dateTime={step.deadline}
+                      className="rounded-full bg-amber-soft px-2.5 py-0.5 text-amber"
+                    >
+                      By {shortDate(step.deadline)}
+                    </time>
+                  )}
+                </span>
+              </div>
+              <GuideDetails guide={step.guide} />
+              <p className="guide-unlocks mt-2.5 text-sm">
+                <span className="font-medium text-ink-soft">Unlocks: </span>
+                {unlocks}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
 
