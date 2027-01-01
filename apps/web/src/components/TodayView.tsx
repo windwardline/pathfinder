@@ -2,15 +2,18 @@
 
 import type { GuideId } from '@pathfinder/core';
 import Link from 'next/link';
-import { Loader2, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { dueSoon } from '@/lib/due-soon';
 import { obligationsThisWeek } from '@/lib/obligations';
 import { useActionStatus } from '@/lib/use-action-status';
 import { useRouteData } from '@/lib/use-route-data';
 import { AddAppointment } from './AddAppointment';
 import { DemonstrationBanner } from './DemonstrationBanner';
+import { DueSoon } from './DueSoon';
 import { FocusActionCard } from './FocusActionCard';
 import { RerouteSummary } from './RerouteSummary';
 import { EmptyState } from './EmptyState';
+import { Loading } from './Loading';
 import { ErrorState } from './ErrorState';
 import { ObligationList } from './ObligationList';
 import { MoreGuides } from './guide/MoreGuides';
@@ -26,11 +29,7 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
   const status = useActionStatus(refresh);
 
   if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center" role="status" aria-label="Loading your Route">
-        <Loader2 className="h-6 w-6 animate-spin text-ink-faint" />
-      </div>
-    );
+    return <Loading label="Loading your Route" />;
   }
 
   if (error && !data) {
@@ -40,7 +39,9 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
 
   const { route, proposedCount } = data;
   const focus = route.steps.find(s => s.status === 'FOCUS');
-  const upNext = route.steps.filter(s => s.status === 'UPCOMING').slice(0, 3);
+  const now = new Date();
+  const due = dueSoon(route.steps, now);
+  const upNext = route.steps.filter(s => s.status === 'UPCOMING' && !due.includes(s)).slice(0, 3);
 
   return (
     <div>
@@ -79,7 +80,9 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
         </Link>
       )}
 
-      <ObligationList obligations={obligationsThisWeek(data.obligations, new Date())} onChanged={refresh} />
+      <ObligationList obligations={obligationsThisWeek(data.obligations, now)} onChanged={refresh} />
+
+      <DueSoon steps={due} now={now} />
 
       {route.status === 'EMPTY' && (
         <EmptyState

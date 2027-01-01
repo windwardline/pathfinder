@@ -9,6 +9,7 @@ import { GuideDetails } from './guide/GuideDetails';
 import { SavedGuideNote } from './guide/SavedGuideNote';
 import { Reasons } from './Reasons';
 import { StatusBadge } from './StatusBadge';
+import { StepLimits } from './StepLimits';
 
 /**
  * The Focus Action: title, why it comes next, what it unlocks, provenance
@@ -61,6 +62,7 @@ export function FocusActionCard({
           <time dateTime={step.deadline}>{formatLocalDateTime(step.deadline)}</time>
         </p>
       )}
+      <StepLimits limits={step.limits} />
       {step.mandatoryObligation && (
         <p className="mt-2 text-sm text-ink-soft">
           An appointment you must keep depends on this step.

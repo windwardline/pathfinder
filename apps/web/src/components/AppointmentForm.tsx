@@ -6,7 +6,7 @@ import { toLocalInput } from '@/lib/local-time';
 import { dayHasPassed } from '@/lib/obligations';
 
 const input =
-  'mt-1 min-h-11 w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-base focus:border-spruce sm:text-sm';
+  'mt-1 min-h-11 w-full rounded-lg border border-field bg-paper px-3 py-2 text-base focus:border-spruce sm:text-sm';
 
 /** What and when, for a new appointment or one being changed. */
 export function AppointmentForm({

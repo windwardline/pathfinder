@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { api, HistoryEntry } from '@/lib/client-api';
 import { describeHistory } from '@/lib/history-summary';
+import { Loading } from './Loading';
 import { ErrorState } from './ErrorState';
 
 /**
@@ -49,11 +49,7 @@ export function HistoryView() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center" role="status" aria-label="Loading Route History">
-        <Loader2 className="h-6 w-6 animate-spin text-ink-faint" />
-      </div>
-    );
+    return <Loading label="Loading Route History" />;
   }
   if (error && !history) {
     return <ErrorState message={error} onRetry={refresh} />;

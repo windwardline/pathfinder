@@ -82,6 +82,12 @@ Today is the focused presentation of the current Route.
 - "Add an appointment" on Today proposes an Obligation and confirms it in one
   step. The person typed it and pressed Save, which is the confirmation. "Change"
   on an appointment's card replaces it the same way, and keeps its length and links.
+- "Due soon" on Today lists every other step that is past due or due within 14 days,
+  waiting or not, with the soonest first. It lists them and does not reorder the Route.
+- A step shows each standing limit it carries as "Plan around". A limit never makes
+  the step look blocked.
+- A loading page that lasts ten seconds offers a link that reloads it. The wait is
+  in CSS, so it works when the scripts never arrive.
   If the second half fails, the form says so, and pressing Save again confirms the
   same Fact.
 - Today and the Route link to each open guide the Route has not used. They do not
@@ -161,7 +167,12 @@ The Fact Confirmation experience manages Proposed Facts.
 - Review source and Provenance
 - Confirm
 - Reject
-- Change through supersession workflow. The new Proposed Fact is brought into view.
+- Change through supersession workflow. Saving the change confirms it.
+- Add a Fact by hand. The person typed it and pressed the button, which is the
+  confirmation, so the page proposes and confirms it in one step. If the
+  confirmation fails, the Fact stays in the review list as Proposed.
+- Facts found in pasted text always wait for review.
+- A Fact that acts on a step names that step.
 - View confirmation status
 
 ### Safety requirements

@@ -81,7 +81,7 @@ export default async function AccountPage() {
         </section>
 
         {/* Loading one replaces everything, so a real Route never shows the offer. */}
-        {(!anyFact || demonstration) && <DemonstrationScenarioPanel />}
+        {(!anyFact || demonstration) && <DemonstrationScenarioPanel replaces={Boolean(anyFact)} />}
 
         <DeleteAccountSection />
       </div>

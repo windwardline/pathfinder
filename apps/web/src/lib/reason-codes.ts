@@ -9,7 +9,7 @@ export const REASON_TEXT: Record<string, string> = {
   CONFLICT_AVOIDANCE: 'It avoids a clash with something else.',
   LOWER_EFFORT: 'The effort it takes was counted.',
   ONLY_ELIGIBLE_ACTION: 'It is the only step you can do now.',
-  STABLE_TIE_BREAK: 'Other steps are open too. In a tie, the one added first goes first.',
+  STABLE_TIE_BREAK: 'You could do other steps now too. This one was added first.',
   BLOCKED_BY_CONSTRAINT: 'Something you confirmed is in the way.',
   BLOCKED_BY_DEPENDENCY: 'Another step has to be done first.',
   ALREADY_COMPLETED: 'You marked it done.',

@@ -270,7 +270,8 @@ A Constraint node represents a limiting condition.
 
 ### Invariants
 
--   Active Constraints influence feasibility.
+-   An active Constraint blocks its Action only through the Action that
+    resolves it. Without one it is a standing limit, carried as a note.
 -   Superseded Constraints are excluded from the active graph.
 -   Constraints must not be inferred from stereotypes or protected
     characteristics.

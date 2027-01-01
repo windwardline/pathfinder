@@ -141,9 +141,19 @@ describe('the guide action', () => {
   it('counts a current prison form as one address proof and asks for one more', async () => {
     const { result } = await answer(cases[2].entries);
     if (result.kind !== 'route') throw new Error('Expected a route.');
-    expect(result.steps[0].guide.why).toBe(
-      'DMV asks for two proofs. Your prison form counts as one for up to 120 days after your release, so you need one more. After that you need two.'
+    expect(result.steps[0].guide.why).toMatch(
+      /^DMV asks for two proofs\. Your prison form counts as one through \w+ \d+, 2027, so you need one more\. After that day you need two\.$/
     );
+    // The last step names the form, so nobody leaves it at home.
+    expect(result.steps.at(-1)!.guide.bring).toContain(
+      'Your two proofs of address. Your prison release form can be one.'
+    );
+  });
+
+  it('links to the list of offices when the person was born in another state', async () => {
+    const { result } = await answer([['papers', 'none'], ['address', 'none'], ['born', 'other-state'], ['ssn', 'yes']]);
+    if (result.kind !== 'route') throw new Error('Expected a route.');
+    expect(result.steps[0].guide.link?.url).toBe('https://www.cdc.gov/nchs/w2w/index.htm');
   });
 
   it('never offers the prison form as proof of a Social Security number', async () => {

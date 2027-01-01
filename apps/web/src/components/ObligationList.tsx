@@ -112,6 +112,11 @@ function TakeOff({ factId, onDone }: { factId: string; onDone: () => Promise<voi
 
   return (
     <>
+      {asking && (
+        <p role="status" className="w-full text-sm">
+          Take this appointment off? You cannot undo it.
+        </p>
+      )}
       <button
         type="button"
         onClick={press}

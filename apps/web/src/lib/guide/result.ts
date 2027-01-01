@@ -57,6 +57,7 @@ export function planFor(
       .map(step => ({ key: step.key, bring: step.bring, have: step.have }))
       .sort((a, b) => a.key.localeCompare(b.key)),
     formLastDay: plan.formLastDay,
+    formProofDay: plan.formProofDay,
   });
   const relied = new Set(plan.steps.flatMap(step => [...step.bring, ...step.have]));
   return {

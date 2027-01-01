@@ -65,6 +65,9 @@ export class RouteEngine {
     const boolRank = (value: boolean | undefined) => (value ? 1 : 0);
     const numberRank = (value: number | undefined) =>
       Number.isFinite(value) ? Number(value) : 0;
+    /** An effort nobody stated is not a low one, so it sorts after every stated effort. */
+    const effortRank = (value: number | undefined) =>
+      Number.isFinite(value) ? Number(value) : Number.MAX_SAFE_INTEGER;
     const deadlineRank = (value: string | undefined) => {
       if (!value) return Number.POSITIVE_INFINITY;
       const parsed = Date.parse(value);
@@ -90,7 +93,7 @@ export class RouteEngine {
         numberRank(br?.goalAlignment) - numberRank(ar?.goalAlignment) ||
         numberRank(br?.userPriority) - numberRank(ar?.userPriority) ||
         numberRank(br?.conflictAvoidance) - numberRank(ar?.conflictAvoidance) ||
-        numberRank(ar?.effortCost) - numberRank(br?.effortCost) ||
+        effortRank(ar?.effortCost) - effortRank(br?.effortCost) ||
         createdAtRank(aa.createdAt) - createdAtRank(bb.createdAt) ||
         stableCompare(a, b)
       );
@@ -151,7 +154,8 @@ export class RouteEngine {
       if (ahead('conflictAvoidance')) {
         return 'This comes next because it clears up a clash with an appointment.';
       }
-      if (numberRank(first.routing?.effortCost) !== numberRank(second.routing?.effortCost)) {
+      const [effort, otherEffort] = [first.routing?.effortCost, second.routing?.effortCost];
+      if (effort !== undefined && otherEffort !== undefined && effort !== otherEffort) {
         return 'This comes next because it takes less effort than the other steps that are ready.';
       }
       return createdAtRank(first.createdAt) < createdAtRank(second.createdAt)
@@ -184,6 +188,11 @@ export class RouteEngine {
           .map(parentId => byId.get(parentId)!.title),
         ...(graph.actionBlockers.get(id) ?? []).sort((a, b) => a.localeCompare(b)),
       ];
+
+    const limitsOf = (id: string) => {
+      const limits = graph.actionLimits.get(id);
+      return limits ? { limits: [...limits].sort((a, b) => a.localeCompare(b)) } : {};
+    };
 
     const steps: RouteStep[] = [];
     let rank = 1;
@@ -272,6 +281,7 @@ export class RouteEngine {
         deadline: action.routing?.deadline,
         mandatoryObligation: action.routing?.mandatoryObligation,
         constraintIds: [...(graph.actionConstraintIds.get(id) ?? [])].sort(),
+        ...limitsOf(id),
         ...(action.guide ? { guide: action.guide } : {}),
       });
     }
@@ -298,6 +308,7 @@ export class RouteEngine {
         deadline: action.routing?.deadline,
         mandatoryObligation: action.routing?.mandatoryObligation,
         constraintIds: [...(graph.actionConstraintIds.get(id) ?? [])].sort(),
+        ...limitsOf(id),
         ...(action.guide ? { guide: action.guide } : {}),
       });
     }

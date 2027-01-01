@@ -1,5 +1,8 @@
+import { randomBytes } from 'node:crypto';
+import { OWNER } from './site';
+
 // House-standard magic-link email, shared with LevelFlow:
-// "{App} <login@windwardline.com>" sender, "Your {App} sign-in link" subject,
+// "{App} <login@windwardline.com>" sender, "Your {App} sign-in link ({ref})" subject,
 // headline / expiry sentence / brand button / ignore-line body. Only the app
 // name, accent color, and true link expiry vary per product.
 export const MAGIC_LINK_FROM = 'Pathfinder <login@windwardline.com>';
@@ -14,11 +17,14 @@ const BRAND = '#17594e'; // spruce, from globals.css
 // so the head carries the scheme meta tags as well.
 export function magicLinkEmail(url: string): {
   subject: string;
+  replyTo: string;
   html: string;
   text: string;
 } {
   return {
-    subject: 'Your Pathfinder sign-in link',
+    // Gmail folds the body of emails that share a subject. Never take this from the token.
+    subject: `Your Pathfinder sign-in link (${randomBytes(2).toString('hex')})`,
+    replyTo: OWNER.email,
     html: `<!doctype html>
 <html lang="en">
   <head>

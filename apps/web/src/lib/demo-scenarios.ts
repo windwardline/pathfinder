@@ -170,20 +170,20 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
     actions: [
       {
         ref: 'restore-transportation',
-        title: 'Restore transportation access',
-        description: 'Arrange a reliable way to reach employment onboarding.',
+        title: 'Find another ride to work',
+        description: 'Ask a coworker, check the bus, or ask your officer about ride help.',
         actionStatus: 'OPEN',
       },
       {
         ref: 'employment-onboarding',
-        title: 'Travel to employment onboarding',
-        description: 'Attend the scheduled employment onboarding appointment.',
+        title: 'Go to your first day of work',
+        description: 'Bring your ID and the forms they sent you.',
         actionStatus: 'OPEN',
       },
       {
         ref: 'supervision-call',
         title: 'Call your supervision officer',
-        description: 'Confirm the weekly check-in schedule.',
+        description: 'Ask which day your weekly check-in is.',
         actionStatus: 'OPEN',
       },
     ],
@@ -192,7 +192,7 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
       {
         factStatus: 'PROPOSED',
         constraintType: 'TRANSPORTATION',
-        description: 'Reliable transportation is temporarily unavailable.',
+        description: 'Your ride to work fell through.',
         status: 'ACTIVE',
         targetRefs: ['employment-onboarding'],
         resolutionRef: 'restore-transportation',
@@ -206,15 +206,17 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
     actions: [
       {
         ref: 'denial-review',
-        title: 'Request a housing denial review',
-        description: 'Ask Riverside Commons to review the fictional denial notice.',
+        title: 'Ask Riverside Commons to review the denial',
+        description: 'Write to them before the date on the letter. Say what has changed.',
         actionStatus: 'OPEN',
+        routing: { effortCost: 1 },
       },
       {
         ref: 'housing-application',
-        title: 'Complete the housing application',
-        description: 'Finish the application after the denial review is resolved.',
+        title: 'Send Riverside Commons a new application',
+        description: 'Send the form again with a copy of your state ID.',
         actionStatus: 'OPEN',
+        routing: { effortCost: 10 },
       },
     ],
     dependencies: [],
@@ -223,7 +225,7 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
         factStatus: 'PROPOSED',
         targetRef: 'housing-application',
         reasonCode: 'HOUSING_DENIAL_REVIEW',
-        description: 'The fictional housing denial must be reviewed first.',
+        description: 'Riverside Commons turned down the first application.',
         active: true,
         resolutionRef: 'denial-review',
       },
@@ -236,28 +238,28 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
     actions: [
       {
         ref: 'schedule-conflict',
-        title: 'Resolve the work schedule conflict',
-        description: 'Coordinate the fictional work shift and supervision check-in.',
-        actionStatus: 'OPEN',
-        routing: { effortCost: 10 },
-      },
-      {
-        ref: 'optional-worksheet',
-        title: 'Complete an optional worksheet',
-        description: 'Review the optional preparation worksheet.',
+        title: 'Ask your manager to move the shift that clashes',
+        description: 'Your check-in and your shift are at the same time.',
         actionStatus: 'OPEN',
         routing: { effortCost: 1 },
+      },
+      {
+        ref: 'next-week-hours',
+        title: 'Agree on next week’s hours',
+        description: 'Write down the days and times you will work.',
+        actionStatus: 'OPEN',
+        routing: { effortCost: 10 },
       },
     ],
     dependencies: [],
     obligations: [
       {
         factStatus: 'PROPOSED',
-        title: 'Attend the required supervision check-in',
+        title: 'Supervision check-in',
         status: 'ACTIVE',
         startsInHours: 24,
         durationHours: 1,
-        conflictRefs: ['optional-worksheet'],
+        conflictRefs: ['next-week-hours'],
         resolutionRef: 'schedule-conflict',
       },
     ],
@@ -269,14 +271,14 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
     actions: [
       {
         ref: 'deadline-paperwork',
-        title: 'Submit time-sensitive paperwork',
-        description: 'Submit the fictional paperwork before its Confirmed Deadline.',
+        title: 'Send in your benefits paperwork',
+        description: 'Fill in every page and keep a copy.',
         actionStatus: 'OPEN',
       },
       {
         ref: 'orientation',
-        title: 'Attend orientation',
-        description: 'Attend the next available orientation.',
+        title: 'Go to work orientation',
+        description: 'Ask HR for the next date.',
         actionStatus: 'OPEN',
       },
     ],
@@ -284,7 +286,7 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
     deadlines: [
       {
         factStatus: 'PROPOSED',
-        title: 'Paperwork submission deadline',
+        title: 'Benefits paperwork due',
         dueInHours: 48,
         severity: 'CRITICAL',
         targetRef: 'deadline-paperwork',
@@ -307,7 +309,7 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
       {
         ref: 'transit-pass',
         title: 'Apply for a transit pass',
-        description: 'Review this candidate Action before it can affect the Route.',
+        description: 'Ask about a lower fare for people starting work.',
         actionStatus: 'OPEN',
         factStatus: 'PROPOSED',
       },
@@ -323,7 +325,7 @@ export const DEMONSTRATION_SCENARIOS: DemonstrationScenario[] = [
       {
         ref: 'transit-pass',
         title: 'Apply for a transit pass',
-        description: 'Confirm this Proposed Fact to trigger a Reroute.',
+        description: 'Ask about a lower fare for people starting work.',
         actionStatus: 'OPEN',
         factStatus: 'PROPOSED',
       },

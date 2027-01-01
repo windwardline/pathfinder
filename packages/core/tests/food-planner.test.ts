@@ -142,7 +142,7 @@ describe('the Virginia food rulebook', () => {
   it('gives every rule a source we allow, an owner, and a check date', () => {
     for (const rule of rules) {
       expect(rule.source.url, rule.id).toMatch(
-        /^https:\/\/(([a-z]+\.)*virginia\.gov|www\.virginialawhelp\.org|www\.law\.cornell\.edu)\//
+        /^https:\/\/(([a-z]+\.)*virginia\.gov|www\.virginialawhelp\.org|www\.law\.cornell\.edu|211virginia\.org|vafoodbanks\.org)\//
       );
       expect(rule.source.checkedOn, rule.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(rule.owner, rule.id).not.toBe('');

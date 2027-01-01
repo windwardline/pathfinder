@@ -1,23 +1,10 @@
 import { api } from './client-api';
 import { buildFactCorrectionPayload } from './fact-presentation';
 import { toLocalInput } from './local-time';
+import { confirmSaved } from './save-fact';
 
 const UNCONFIRMED =
   'It was saved but not confirmed. Press Save again, or confirm it on the Facts page.';
-
-async function confirm(factId: string): Promise<string> {
-  try {
-    await api.confirmFact(factId);
-  } catch {
-    // The answer can be lost after the server did the work.
-    const status = await api
-      .getFacts()
-      .then(({ facts }) => facts.find(fact => fact.id === factId)?.status)
-      .catch(() => undefined);
-    if (status !== 'CONFIRMED') throw new Error(UNCONFIRMED);
-  }
-  return factId;
-}
 
 /**
  * Saves one form's appointment: a new one, or a change to `factId`. The person typed
@@ -36,7 +23,8 @@ export function appointmentSaver(factId?: string) {
       if (id === factId) return id;
       waiting = { id, title, at: when.getTime() };
     }
-    return confirm(waiting.id);
+    await confirmSaved(waiting.id, UNCONFIRMED);
+    return waiting.id;
   };
 }
 

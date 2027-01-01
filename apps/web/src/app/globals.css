@@ -6,6 +6,7 @@
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-hairline: var(--hairline);
+  --color-field: var(--field);
 
   /* Ink */
   --color-ink: var(--ink);
@@ -35,6 +36,7 @@
   --surface: #ffffff;
   --raised: #f2f2ec;
   --hairline: #e3e3da;
+  --field: #858d89;
 
   --ink: #1c2321;
   --ink-soft: #4d5854;
@@ -56,6 +58,7 @@
     --surface: #17201c;
     --raised: #1e2a25;
     --hairline: #2b3833;
+    --field: #6b7872;
 
     --ink: #e9efec;
     --ink-soft: #a7b3ad;
@@ -81,6 +84,7 @@
   --surface: #ffffff;
   --raised: #f2f2ec;
   --hairline: #e3e3da;
+  --field: #858d89;
   --ink: #1c2321;
   --ink-soft: #4d5854;
   --ink-faint: #66706b;
@@ -99,6 +103,7 @@
   --surface: #17201c;
   --raised: #1e2a25;
   --hairline: #2b3833;
+  --field: #6b7872;
   --ink: #e9efec;
   --ink-soft: #a7b3ad;
   --ink-faint: #8a9891;
@@ -144,6 +149,27 @@ body {
   outline: 2px solid var(--spruce);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* A page whose scripts never arrive still gets a way out of its spinner. */
+.shows-late {
+  visibility: hidden;
+  animation: show-late 1ms 10s forwards;
+}
+@keyframes show-late {
+  to {
+    visibility: visible;
+  }
+}
+
+/* One arrow for every menu, set in from the edge like the text on its left. */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237b8580' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.875rem center;
+  background-repeat: no-repeat;
+  padding-right: 2.5rem;
+  text-overflow: ellipsis;
 }
 
 @media (prefers-reduced-motion: reduce) {

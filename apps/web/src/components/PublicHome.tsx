@@ -19,7 +19,7 @@ export function PublicHome({ guides }: { guides: GuideId[] }) {
   return (
     <PublicFrame wide>
       <h1 className="max-w-2xl font-serif text-[1.75rem] leading-tight sm:text-[2.6rem]">
-        Home from prison or jail? See what to do first.
+        Home from prison or jail? <span className="sm:block">See what to do first.</span>
       </h1>
       <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
         Pathfinder builds your reentry route by showing what comes next, why it comes next, and what

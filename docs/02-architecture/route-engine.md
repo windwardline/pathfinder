@@ -145,8 +145,9 @@ An Action is `ELIGIBLE` when all of the following are true:
 2.  The Action is not completed or cancelled.
 3.  All hard Requirements are satisfied or explicitly waived.
 4.  No active hard Blocker prevents execution.
-5.  No active Constraint makes the Action impossible at the current
-    time.
+5.  No active Constraint waits on another open Action that resolves it. A
+    Constraint with no resolving Action is a standing limit: the step
+    carries it in `limits` and stays eligible.
 6.  The Action does not conflict with a higher-priority mandatory
     Obligation.
 7.  The Action is supported by the current Plan version.
@@ -250,7 +251,8 @@ Rewards Actions that reduce scheduling or obligation conflicts.
 #### Effort cost
 
 Represents time, cost, travel burden, and complexity. Lower effort may
-improve ranking when higher-value factors are otherwise comparable.
+improve ranking when higher-value factors are otherwise comparable. An
+Action with no stated effort ranks after every one that has it.
 
 ## 10. Ranking Model
 

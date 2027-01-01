@@ -110,4 +110,4 @@ See the canonical [Contributing Guide](docs/06-development/contributing.md) and 
 
 ## License
 
-Copyright © 2026 Michael Lynn Peacock. All rights reserved. Pathfinder is proprietary; no permission to use, copy, modify, or distribute the repository is granted without prior written permission. See [LICENSE](LICENSE).
+All rights reserved. Pathfinder is proprietary; no permission to use, copy, modify, or distribute the repository is granted without prior written permission. See [LICENSE](LICENSE).
