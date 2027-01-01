@@ -3,6 +3,6 @@ export const SITE_ORIGIN = 'https://pathfinder.windwardline.com';
 
 /** Who runs Pathfinder, and the public page that says how to reach them. */
 export const OWNER = {
-  name: 'Michael Peacock',
+  name: 'Windward Line',
   contact: 'https://windwardline.com/#contact',
 };

@@ -8,7 +8,8 @@ import { FACT_TYPE_LABELS } from '../src/lib/fact-presentation';
 describe('words a reader knows', () => {
   it('names who runs the site, with a way to reach them', () => {
     const html = renderToStaticMarkup(createElement(PublicFrame, null, 'x'));
-    expect(html).toContain('Michael Peacock');
+    expect(html).toContain('Windward Line');
+    expect(html).not.toMatch(/michael|peacock/i);
     expect(html).toContain('href="https://windwardline.com/#contact"');
   });
 
