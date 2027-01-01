@@ -140,6 +140,7 @@ A Route Difference includes:
 - `completed_actions`
 - `reopened_actions`
 - `removed_actions`
+- `corrected_actions`
 - `deadline_changes`
 - `obligation_changes`
 - `constraint_changes`
@@ -149,6 +150,9 @@ A Route Difference includes:
 
 Action references use `action_id`, `title`, and deterministic `reason_codes`.
 The authenticated user's identifier is intentionally omitted from the response.
+
+A corrected Action is one step under a new identifier. It appears in `corrected_actions`, with
+`previous_title` when the title changed, and never as added, removed, blocked, or available.
 
 ### Moved Action
 

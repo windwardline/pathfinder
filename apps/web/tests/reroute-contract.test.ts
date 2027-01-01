@@ -16,6 +16,7 @@ describe('Reroute v1 contract', () => {
       newlyBlocked: [],
       completed: [{ actionId: 'a', title: 'First', reasonCodes: ['ALREADY_COMPLETED'] }],
       reopened: [{ actionId: 'c', title: 'Third', reasonCodes: ['STABLE_TIE_BREAK'] }],
+      corrected: [{ actionId: 'e', title: 'Fifth', reasonCodes: [], previousTitle: 'Fith' }],
       moved: [{ actionId: 'b', title: 'Second', reasonCodes: ['HARD_PREREQUISITE'], fromRank: 2, toRank: 1 }],
       deadlineChanges: [{ actionId: 'b', title: 'Second', reasonCodes: ['CRITICAL_DEADLINE'], previousDeadline: '2026-07-20T12:00:00.000Z', newDeadline: '2026-07-18T12:00:00.000Z' }],
       obligationChanges: [{ actionId: 'b', title: 'Second', reasonCodes: ['MANDATORY_OBLIGATION'], wasMandatory: false, isMandatory: true }],
@@ -27,6 +28,9 @@ describe('Reroute v1 contract', () => {
 
     const serialized = serializeDifference(difference);
 
+    expect(serialized?.corrected_actions).toEqual([
+      { action_id: 'e', title: 'Fifth', reason_codes: [], previous_title: 'Fith' },
+    ]);
     expect(serialized?.new_focus_action).toEqual({
       action_id: 'b',
       title: 'Second',

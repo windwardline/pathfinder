@@ -33,6 +33,10 @@ export function describeAppointment({ title, previousTitle, previousStart, newSt
 export const and = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
+/** Each step that got a new title, as in: “Aply” is now “Apply”. */
+export const renames = (steps: Array<{ title: string; previousTitle?: string }> = []) =>
+  steps.flatMap(step => (step.previousTitle ? [`${step.previousTitle} is now ${step.title}`] : []));
+
 const names = (steps: Array<{ title: string }> = []) => steps.map(step => step.title).join(', ');
 
 /** What a Reroute means for the reader. Route History keeps the complete record. */
@@ -51,6 +55,7 @@ export function summarizeReroute({ reason, difference }: RerouteRecord): {
   const rows: Array<SummaryRow | false> = [
     ...appointments.map(change => ({ label: change.title, text: describeAppointment(change) })),
     { label: 'Next', text: difference.focusActionChanged && newFocus ? newFocus.title : '' },
+    { label: 'Renamed', text: renames(difference.corrected).join('; ') },
     { label: 'Completed', text: finished ? '' : names(completed) },
     { label: 'Back on your Route', text: undone ? '' : names(reopened) },
     {
@@ -87,6 +92,10 @@ export function summarizeReroute({ reason, difference }: RerouteRecord): {
     { label: 'Limit changed', text: names(difference.constraintChanges), tone: 'amber' },
   ];
 
+  const shown = rows.filter((row): row is SummaryRow => row !== false && row.text !== '');
+  // A correction that changed neither a title nor the order still gets an answer.
+  const updated = shown.length === 0 && names(difference.corrected);
+
   return {
     title: finished
       ? `Done: ${names(completed)}`
@@ -95,6 +104,6 @@ export function summarizeReroute({ reason, difference }: RerouteRecord): {
         : appointments.some(change => change.previousStart && change.newStart)
           ? 'Your appointment changed'
           : (TITLES[reason] ?? 'Your circumstances changed'),
-    rows: rows.filter((row): row is SummaryRow => row !== false && row.text !== ''),
+    rows: updated ? [{ label: 'Updated', text: updated }] : shown,
   };
 }

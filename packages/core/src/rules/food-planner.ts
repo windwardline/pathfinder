@@ -37,6 +37,8 @@ export interface FoodPlannedStep {
   rule: FoodStepRule;
   dependsOn: FoodStepKey[];
   officeFirst: boolean;
+  /** The office's letter sets a date, and help stops or is refused after it. */
+  officeTimeLimit: boolean;
   /** The oldest check date among this step's rules, when any is past review. */
   overdue?: string;
 }
@@ -92,6 +94,7 @@ export function planFood(book: FoodRulebook, answers: FoodAnswers, today: string
         rule,
         dependsOn: (WAITS_ON[key] ?? []).filter(other => keys.includes(other)),
         officeFirst: FIRST.includes(key),
+        officeTimeLimit: key === 'send-papers',
         ...(late.length > 0 ? { overdue: late[0] } : {}),
       };
     }),

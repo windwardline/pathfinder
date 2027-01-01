@@ -1056,6 +1056,21 @@ integration('Route dead ends, Obligations, and reopening', () => {
     });
   });
 
+  it('treats a corrected step as the same step, in the answer and in Route History', async () => {
+    const first = await confirmed(action('Aply for a pass'));
+    const id = await correct(first, action('Apply for a pass'));
+    const { reroute } = await (await confirm(id)).json();
+    expect(reroute.difference).toMatchObject({
+      added: [], removed: [], newlyAvailable: [], newlyBlocked: [], focusActionChanged: false,
+      corrected: [{ actionId: id, title: 'Apply for a pass', previousTitle: 'Aply for a pass' }],
+    });
+    const body = await currentRoute();
+    expect(body.route.steps.map((step: { actionId: string }) => step.actionId)).toEqual([id]);
+    const { history } = await (await getHistory()).json();
+    const latest = history.find((entry: { id: string }) => entry.id === reroute.eventId);
+    expect(latest.difference).toMatchObject({ added: [], removed: [], corrected: [{ actionId: id }] });
+  });
+
   it('records an appointment added, moved and taken off, though no step changes', async () => {
     const court = (startAt: string) => ({
       key: 'OBLIGATION',

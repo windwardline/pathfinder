@@ -222,10 +222,10 @@ function CompletedGroup({
               <button
                 onClick={() => onReopen(step.actionId)}
                 disabled={busy !== null}
-                aria-label={`Not done: ${step.title}`}
+                aria-label={`Put it back: ${step.title}`}
                 className="min-h-11 shrink-0 rounded-md px-2 py-1.5 text-[13px] text-ink-soft hover:bg-raised hover:text-ink disabled:opacity-50"
               >
-                {busy === step.actionId ? 'Saving…' : 'Not done'}
+                {busy === step.actionId ? 'Saving…' : 'Put it back'}
               </button>
             </li>
           ))}

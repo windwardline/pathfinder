@@ -15,6 +15,7 @@ import {
   RouteDifference,
   appointmentChanges,
   computeRouteDifference,
+  correctedActions,
   RerouteReason,
 } from '@pathfinder/core';
 import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
@@ -183,7 +184,8 @@ export async function recordReroute(
   const difference = computeRouteDifference(
     previousRoute,
     newRoute,
-    appointmentChanges(factsBefore, factsAfter)
+    appointmentChanges(factsBefore, factsAfter),
+    correctedActions(factsBefore, factsAfter)
   );
   if (!difference.isMeaningful) {
     return null;
@@ -445,12 +447,14 @@ export async function loadRouteHistory(userId: string, limit = 100) {
           ? computeRouteDifference(
               previous.route,
               next.route,
-              appointmentChanges(previous.facts, next.facts)
+              appointmentChanges(previous.facts, next.facts),
+              correctedActions(previous.facts, next.facts)
             )
           : isRouteDifference(event.differenceData)
             ? {
                 ...event.differenceData,
                 reopened: event.differenceData.reopened ?? [],
+                corrected: event.differenceData.corrected ?? [],
                 obligationChanges: event.differenceData.obligationChanges ?? [],
                 constraintChanges: event.differenceData.constraintChanges ?? [],
                 blockerChanges: event.differenceData.blockerChanges ?? [],

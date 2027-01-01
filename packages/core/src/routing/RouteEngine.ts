@@ -86,6 +86,7 @@ export class RouteEngine {
         boolRank(br?.criticalDeadline) - boolRank(ar?.criticalDeadline) ||
         deadlineRank(ar?.deadline) - deadlineRank(br?.deadline) ||
         boolRank(br?.mandatoryObligation) - boolRank(ar?.mandatoryObligation) ||
+        boolRank(br?.officeTimeLimit) - boolRank(ar?.officeTimeLimit) ||
         boolRank((childrenOf.get(b) || []).some(id => !isCompleted(id))) -
           boolRank((childrenOf.get(a) || []).some(id => !isCompleted(id))) ||
         transitiveUnlockCount(b) - transitiveUnlockCount(a) ||
@@ -140,7 +141,7 @@ export class RouteEngine {
 
     /**
      * What put the Focus Action ahead of the next ready one, when neither has a
-     * date, an appointment, or a waiting step. Follows `compare` from there on.
+     * date, an appointment, an office time limit, or a waiting step. Follows `compare` from there on.
      */
     const reasonAhead = (id: string, other: string): string => {
       const first = byId.get(id)!;
@@ -211,6 +212,7 @@ export class RouteEngine {
         status = id === focusActionId ? RouteStepStatus.FOCUS : RouteStepStatus.UPCOMING;
         if (action.routing?.criticalDeadline) reasonCodes.push('CRITICAL_DEADLINE');
         if (action.routing?.mandatoryObligation) reasonCodes.push('MANDATORY_OBLIGATION');
+        if (action.routing?.officeTimeLimit) reasonCodes.push('OFFICE_TIME_LIMIT');
         if (unlocks.length >= 1) reasonCodes.push('HARD_PREREQUISITE');
         if (unlocks.length >= 2) reasonCodes.push('HIGH_UNLOCK_VALUE');
         if (numberRank(action.routing?.blockerReduction) > 0) {
@@ -243,6 +245,10 @@ export class RouteEngine {
           explanation = comesNext
             ? 'This comes next because of an appointment you must keep.'
             : 'You can do this now. An appointment you must keep depends on it.';
+        } else if (action.routing?.officeTimeLimit) {
+          explanation = comesNext
+            ? 'This comes next because the office can stop or refuse your help if it is late.'
+            : 'You can do this now. The office can stop or refuse your help if it is late.';
         } else if (unlocks.length >= 1) {
           const required = `required before ${beforeStep(mostPressingUnlock(id))}`;
           explanation = comesNext

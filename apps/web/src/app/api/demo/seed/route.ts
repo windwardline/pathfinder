@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server';
 import {
   FactStatus,
   RerouteReason,
+  addDays,
   db,
   facts as factsTable,
+  instantInVirginia,
 } from '@pathfinder/core';
 import { eq } from 'drizzle-orm';
 import { auth } from '@/auth';
@@ -17,6 +19,7 @@ import { checkRateLimit } from '@/lib/rate-limit';
 import { findDemonstrationScenario } from '@/lib/demo-scenarios';
 import { logFailure } from '@/lib/log-failure';
 import { clearRouteData, isDemonstration } from '@/lib/demonstration';
+import { virginiaToday } from '@/lib/guide/answers';
 import { refuseCrossSite } from '@/lib/same-origin';
 
 /**
@@ -81,8 +84,9 @@ export async function POST(request?: Request) {
         if (!id) throw new Error(`Demonstration fixture references unknown item: ${ref}`);
         return id;
       };
-      const atOffset = (hours: number) =>
-        new Date(seededAt.getTime() + hours * 60 * 60_000).toISOString();
+      // A made-up check-in belongs in office hours, whatever time the example is loaded.
+      const inDays = (days: number, time: string) =>
+        instantInVirginia(addDays(virginiaToday(seededAt), days), time);
       const insertFact = async (
         factType: 'ACTION' | 'DEPENDENCY' | 'GOAL' | 'REQUIREMENT' | 'OBLIGATION' | 'CONSTRAINT' | 'DEADLINE' | 'BLOCKER',
         payload: Record<string, unknown>,
@@ -175,14 +179,15 @@ export async function POST(request?: Request) {
       }
 
       for (const obligation of scenario.obligations ?? []) {
+        const startAt = inDays(obligation.startsInDays, obligation.startsAt);
         await insertFact('OBLIGATION', {
           key: 'OBLIGATION',
           value: {
             title: obligation.title,
             status: obligation.status,
-            startAt: atOffset(obligation.startsInHours),
+            startAt,
             ...(obligation.durationHours
-              ? { endAt: atOffset(obligation.startsInHours + obligation.durationHours) }
+              ? { endAt: new Date(Date.parse(startAt) + obligation.durationHours * 3_600_000).toISOString() }
               : {}),
             ...(obligation.conflictRefs
               ? { conflictActionIds: obligation.conflictRefs.map(resolveRef) }
@@ -199,7 +204,7 @@ export async function POST(request?: Request) {
           key: 'DEADLINE',
           value: {
             title: deadline.title,
-            dueAt: atOffset(deadline.dueInHours),
+            dueAt: inDays(deadline.dueInDays, deadline.dueAt),
             severity: deadline.severity,
             targetActionId: resolveRef(deadline.targetRef),
           },

@@ -1,4 +1,5 @@
-import { VIRGINIA_FOOD } from '@pathfinder/core';
+import { VIRGINIA_FOOD } from '@pathfinder/core/src/rules/virginia-food';
+import type { RouteStep } from '@/lib/client-api';
 import { longDate } from '@/lib/guide/copy';
 
 const LINK = 'text-spruce underline underline-offset-2';
@@ -8,6 +9,10 @@ const rule = (id: string) => {
   if (!found) throw new Error(`The food rulebook has no rule for ${id}.`);
   return found.source;
 };
+
+/** Food help stays in reach while any step of a saved food route is open. */
+export const foodStillOpen = (steps: RouteStep[]) =>
+  steps.some(step => step.guide?.guide === 'va-food' && step.status !== 'COMPLETED');
 
 /** Benefits take days. This is for someone who needs to eat before then. */
 export function FoodToday() {

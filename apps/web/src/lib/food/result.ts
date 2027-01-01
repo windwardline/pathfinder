@@ -32,6 +32,7 @@ export function planFoodRoute(
     text: foodStepText(step, answers),
     dependsOn: step.dependsOn,
     officeFirst: step.officeFirst,
+    officeTimeLimit: step.officeTimeLimit,
   }));
   // The words carry the answers' effect, except a review warning, which is not a new plan.
   const planHash = sha256({

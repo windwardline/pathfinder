@@ -1,6 +1,6 @@
 import type { HistoryEntry, StepRef } from './client-api';
 import { formatLocalDateTime } from './local-time';
-import { and, describeAppointment } from './reroute-summary';
+import { and, describeAppointment, renames } from './reroute-summary';
 
 const EVENTS: Record<string, string> = {
   FACT_CONFIRMED: 'You confirmed a fact',
@@ -53,6 +53,7 @@ export function describeHistory({
       label: change.title,
       items: [describeAppointment(change)],
     })),
+    { label: 'Renamed', items: renames(difference.corrected) },
     { label: 'Added', items: titles(difference.added) },
     { label: 'No longer on your Route', items: titles(difference.removed) },
     ...(difference.deadlineChanges ?? []).map(({ title, newDeadline }) => ({

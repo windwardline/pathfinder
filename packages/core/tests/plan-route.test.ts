@@ -6,6 +6,7 @@ import {
   RoutingSnapshot,
   VIRGINIA_ID,
   endOfDayInVirginia,
+  instantInVirginia,
   planGuide,
   planToFacts,
   routeForPlan,
@@ -83,6 +84,12 @@ describe('plan to Route', () => {
   it('ends the day at 11:59 PM in Virginia, in winter and summer time', () => {
     expect(endOfDayInVirginia('2027-01-15')).toBe('2027-01-16T04:59:00.000Z');
     expect(endOfDayInVirginia('2027-04-02')).toBe('2027-04-03T03:59:00.000Z');
+  });
+
+  it('turns a morning in Virginia into an instant, on the day clocks change too', () => {
+    expect(instantInVirginia('2027-01-15', '10:00')).toBe('2027-01-15T15:00:00.000Z');
+    expect(instantInVirginia('2027-03-14', '10:00')).toBe('2027-03-14T14:00:00.000Z');
+    expect(instantInVirginia('2027-11-07', '10:00')).toBe('2027-11-07T15:00:00.000Z');
   });
 
   it('adds nothing to a Route without a guide', () => {

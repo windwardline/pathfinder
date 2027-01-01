@@ -524,7 +524,7 @@ test('a mistaken completion can be undone at once or later from the Route', asyn
   await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
   await page.goto('/route');
   await page.getByRole('button', { name: '1 done' }).click();
-  await page.getByRole('button', { name: 'Not done: Get your state ID' }).click();
+  await page.getByRole('button', { name: 'Put it back: Get your state ID' }).click();
   await expect(page.getByRole('dialog', { name: 'Back on your Route: Get your state ID' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
   await expect(page.getByRole('button', { name: /^Get your state ID/ })).toContainText('Focus');

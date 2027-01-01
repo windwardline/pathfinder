@@ -106,6 +106,7 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
           FAST_PAGE,
           ...(noAddress ? ['No address? Describe where you stay.'] : []),
           ...fast.todo,
+          'Ask for Medicaid too. The same office takes it, so one trip can do both.',
         ],
         form: FORM,
         bring: [],
@@ -197,6 +198,7 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
             : 'Turn in your SNAP form first. The office needs this proof before it decides. With 7-day service, it is due with your other papers.',
           'Social Security will want proof of your birth and of who you are. Ask what they accept.',
         ],
+        alsoUnlocks: 'DMV asks for the same number for a Virginia ID. A Social Security card is one paper that shows it.',
       };
     case 'interview':
       return {
@@ -251,7 +253,10 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
     case 'three-months':
       return {
         title: 'Plan for the three-month limit',
-        why: 'Many adults under 65 get SNAP for only three full months in three years, unless they work 20 hours a week or are exempt.',
+        why:
+          applicant?.staying === 'program'
+            ? 'Many adults under 65 get SNAP for only three full months in three years. Being in treatment can lift this limit. Plan for when you finish.'
+            : 'Many adults under 65 get SNAP for only three full months in three years, unless they work 20 hours a week or are exempt.',
         bring: [],
         todo: ['Ask the office which work programs and volunteering count toward the 20 hours.'],
         notes: [

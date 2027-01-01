@@ -234,6 +234,10 @@ export function serializeDifference(difference: HistoryEvent['difference']) {
       added_constraint_ids: item.addedConstraintIds,
       removed_constraint_ids: item.removedConstraintIds,
     })) ?? [],
+    corrected_actions: difference.corrected?.map(item => ({
+      ...step(item),
+      previous_title: item.previousTitle ?? null,
+    })) ?? [],
     blocker_changes: difference.blockerChanges?.map(item => ({
       ...step(item),
       previous_blockers: item.previousBlockedBy,
