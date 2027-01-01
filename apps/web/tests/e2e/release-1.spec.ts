@@ -213,8 +213,8 @@ test('deadline intake derives urgency without exposing a ranking control', async
     await page.getByRole('button', { name: 'Continue' }).click();
   }
   await expect(page.getByLabel('How strongly should this deadline affect the Route?')).toHaveCount(0);
-  await dueDate.fill('2026-12-31T12:00');
-  await expect(page.getByText(/derives urgency from the confirmed due date/)).toBeVisible();
+  await dueDate.fill('2030-06-03T12:00');
+  await expect(page.getByText(/works out how urgent it is from the date/)).toBeVisible();
 });
 
 test('seeded demonstration catalog selects the completed Route scenario', async ({ page }) => {
