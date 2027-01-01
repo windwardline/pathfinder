@@ -126,45 +126,45 @@ export function GuideSteps({
           ))}
         </ol>
       </nav>
-    <ol className="space-y-3">
-      {steps.map((step, index) => {
-        const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : finish(step.guide.stepKey);
-        return (
-          <li
-            key={step.guide.stepKey}
-            id={`step-${step.guide.stepKey}`}
-            data-step={step.guide.stepKey}
-            className="guide-step scroll-mt-4 rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-6 sm:py-5"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="font-serif text-xl leading-snug">
-                {index + 1}. {step.title}
-              </h3>
-              <span className="flex gap-1.5 text-xs font-medium">
-                {index === 0 && (
-                  <span className="rounded-full bg-spruce-soft px-2.5 py-0.5 text-spruce-ink">
-                    Do this first
-                  </span>
-                )}
-                {step.deadline && (
-                  <time
-                    dateTime={step.deadline}
-                    className="rounded-full bg-amber-soft px-2.5 py-0.5 text-amber"
-                  >
-                    By {shortDate(step.deadline)}
-                  </time>
-                )}
-              </span>
-            </div>
-            <GuideDetails guide={step.guide} />
-            <p className="guide-unlocks mt-2.5 text-sm">
-              <span className="font-medium text-ink-soft">Unlocks: </span>
-              {unlocks}
-            </p>
-          </li>
-        );
-      })}
-    </ol>
+      <ol className="space-y-3">
+        {steps.map((step, index) => {
+          const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : finish(step.guide.stepKey);
+          return (
+            <li
+              key={step.guide.stepKey}
+              id={`step-${step.guide.stepKey}`}
+              data-step={step.guide.stepKey}
+              className="guide-step scroll-mt-4 rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-6 sm:py-5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="font-serif text-xl leading-snug">
+                  {index + 1}. {step.title}
+                </h3>
+                <span className="flex gap-1.5 text-xs font-medium">
+                  {index === 0 && (
+                    <span className="rounded-full bg-spruce-soft px-2.5 py-0.5 text-spruce-ink">
+                      Do this first
+                    </span>
+                  )}
+                  {step.deadline && (
+                    <time
+                      dateTime={step.deadline}
+                      className="rounded-full bg-amber-soft px-2.5 py-0.5 text-amber"
+                    >
+                      By {shortDate(step.deadline)}
+                    </time>
+                  )}
+                </span>
+              </div>
+              <GuideDetails guide={step.guide} />
+              <p className="guide-unlocks mt-2.5 text-sm">
+                <span className="font-medium text-ink-soft">Unlocks: </span>
+                {unlocks}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
     </>
   );
 }

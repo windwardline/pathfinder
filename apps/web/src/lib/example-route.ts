@@ -22,6 +22,8 @@ const OPEN_STEPS = [...SCENARIO.actions.filter(action => action.actionStatus ===
   action => action.ref
 );
 const DAY = new Date(0);
+/** The event itself is the heading, so a row that only repeats it is left out. */
+const SHOWN = new Set(['Next', 'You can also do', 'Became blocked', 'Now waiting on', 'Moved up']);
 
 /** Something that happens to the example person: `ride`, `deadline`, or a step they finish. */
 export type ExampleEvent = string;
@@ -117,11 +119,12 @@ export function playExample(events: ExampleEvent[]): {
     }
     played.push(event);
     const next = routeAfter(played);
-    changed = summarizeReroute({
+    const summary = summarizeReroute({
       eventId: event,
       reason: finishes ? 'ACTION_COMPLETED' : 'FACT_CONFIRMED',
       difference: computeRouteDifference(route, next),
     });
+    changed = { ...summary, rows: summary.rows.filter(row => SHOWN.has(row.label)) };
     route = next;
   }
   return {

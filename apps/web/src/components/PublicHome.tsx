@@ -39,63 +39,62 @@ function GuideFirst({ guides }: { guides: GuideId[] }) {
   return (
     <>
       <div className="gap-10 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <div>
-      {food && (
-        <Panel id="food-guide" title="Get food">
-          <p className="mt-2 max-w-lg text-sm leading-relaxed text-panel-ink/85">
-            You can apply for SNAP, or food stamps, the day you get home, with no ID. Answer up to six
-            questions and get the steps in order. It is free, and you do not need an account.
-          </p>
-          <Link href="/virginia-food" className={LIGHT_BUTTON}>
-            Get food in Virginia
-          </Link>
-        </Panel>
-      )}
+        <div>
+          {food && (
+            <Panel id="food-guide" title="Get food">
+              <p className="mt-2 max-w-lg text-sm leading-relaxed text-panel-ink/85">
+                You can apply for SNAP, or food stamps, the day you get home, with no ID. Answer up to six
+                questions and get the steps in order. It is free, and you do not need an account.
+              </p>
+              <Link href="/virginia-food" className={LIGHT_BUTTON}>
+                Get food in Virginia
+              </Link>
+            </Panel>
+          )}
 
-      {food && id && (
-        <section
-          aria-labelledby="id-guide"
-          className="mt-3 rounded-2xl border border-hairline bg-surface px-5 py-6 sm:px-8"
-        >
-          <h2 id="id-guide" className="font-serif text-2xl">
-            Get your Virginia ID
-          </h2>
-          <p className="mb-5 mt-2 max-w-lg text-sm leading-relaxed text-ink-soft">
-            Jobs, bank accounts, and housing ask for one. See which papers to get first, what to
-            bring, and what each step costs.
-          </p>
-          <Link href="/virginia-id" className={DARK_BUTTON}>
-            Get your ID
-          </Link>
-        </section>
-      )}
+          {food && id && (
+            <section
+              aria-labelledby="id-guide"
+              className="mt-3 rounded-2xl border border-hairline bg-surface px-5 py-6 sm:px-8"
+            >
+              <h2 id="id-guide" className="font-serif text-2xl">
+                Get your Virginia ID
+              </h2>
+              <p className="mb-5 mt-2 max-w-lg text-sm leading-relaxed text-ink-soft">
+                Jobs, bank accounts, and housing ask for one. See which papers to get first, what to
+                bring, and what each step costs.
+              </p>
+              <Link href="/virginia-id" className={DARK_BUTTON}>
+                Get your ID
+              </Link>
+            </section>
+          )}
 
-      {id && !food && (
-        <Panel id="id-guide" title="Start with your ID">
-          <p className="mt-2 max-w-lg text-sm leading-relaxed text-panel-ink/85">
-            Jobs, bank accounts, and housing ask for one. Answer up to six questions and get the steps in
-            order, with what to bring and what each one costs. It is free, and you do not need an
-            account.
-          </p>
-          <Link href="/virginia-id" className={LIGHT_BUTTON}>
-            Get your Virginia ID
-          </Link>
-        </Panel>
-      )}
+          {id && !food && (
+            <Panel id="id-guide" title="Start with your ID">
+              <p className="mt-2 max-w-lg text-sm leading-relaxed text-panel-ink/85">
+                Jobs, bank accounts, and housing ask for one. Answer up to six questions and get the steps in
+                order, with what to bring and what each one costs. It is free, and you do not need an
+                account.
+              </p>
+              <Link href="/virginia-id" className={LIGHT_BUTTON}>
+                Get your Virginia ID
+              </Link>
+            </Panel>
+          )}
+        </div>
 
-      </div>
-
-      {example?.kind === 'route' && (
-        <Example
-          title={food ? 'One person’s route to an ID' : 'One person’s route'}
-          about="They were born in Virginia, know their Social Security number, and have a form from their probation officer."
-          steps={example.steps.map(step => ({
-            id: step.guide.stepKey,
-            title: step.title,
-            why: step.guide.why,
-          }))}
-        />
-      )}
+        {example?.kind === 'route' && (
+          <Example
+            title={food ? 'One person’s route to an ID' : 'One person’s route'}
+            about="They were born in Virginia, know their Social Security number, and have a form from their probation officer."
+            steps={example.steps.map(step => ({
+              id: step.guide.stepKey,
+              title: step.title,
+              why: step.guide.why,
+            }))}
+          />
+        )}
       </div>
 
       <section aria-labelledby="keep-going" className="mt-10">
@@ -123,28 +122,28 @@ function RouteFirst() {
   return (
     <>
       <div className="gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
-      <Panel id="start" title="One thing to do next">
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-panel-ink/85">
-          Add what you know: a court date, a job offer, a supervision schedule. You check each one
-          before it counts. Then you see what to do first, and why.
-        </p>
-        <Link href="/signin" className={LIGHT_BUTTON}>
-          Start your Route
-        </Link>
-        <p className="mt-3 text-[13px] leading-relaxed text-panel-ink/85">
-          All you need is an email address. There is no password.
-        </p>
-      </Panel>
+        <Panel id="start" title="One thing to do next">
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-panel-ink/85">
+            Add what you know: a court date, a job offer, a supervision schedule. You check each one
+            before it counts. Then you see what to do first, and why.
+          </p>
+          <Link href="/signin" className={LIGHT_BUTTON}>
+            Start your Route
+          </Link>
+          <p className="mt-3 text-[13px] leading-relaxed text-panel-ink/85">
+            All you need is an email address. There is no password.
+          </p>
+        </Panel>
 
-      <Example
-        title="What a Route looks like"
-        about="This is a made-up person who has a birth certificate, a job offer, and a housing application."
-        steps={exampleRoute().map(step => ({
-          id: step.actionId,
-          title: step.title,
-          why: step.explanation,
-        }))}
-      />
+        <Example
+          title="What a Route looks like"
+          about="This is a made-up person who has a birth certificate, a job offer, and a housing application."
+          steps={exampleRoute().map(step => ({
+            id: step.actionId,
+            title: step.title,
+            why: step.explanation,
+          }))}
+        />
       </div>
 
       <section aria-labelledby="changes" className="mt-10">

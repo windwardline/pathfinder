@@ -34,6 +34,13 @@ describe('the example anyone can change', () => {
     expect(fixed.open.find(step => step.title === ONBOARDING)?.blockedBy).toEqual([]);
   });
 
+  it('says what changed without calling it your Route', () => {
+    for (const events of [['state-id', 'ride'], ['state-id', 'deadline'], ['ride'], ['deadline']]) {
+      expect(JSON.stringify(play(...events).changed?.rows)).not.toMatch(/your Route|Limit|Deadline changed/);
+    }
+    expect(play('state-id', 'ride').changed?.rows.map(row => row.label)).toEqual(['Next', 'Became blocked']);
+  });
+
   it('puts a step with a last day first', () => {
     expect(play('state-id', 'deadline').open[0].title).toBe('Submit the housing application at Riverside Commons');
   });
