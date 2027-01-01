@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { changeAppointment } from '@/lib/appointments';
 import { api, type RouteObligation } from '@/lib/client-api';
 import { keepFocus } from '@/lib/focus';
 import { formatLocalDateTime } from '@/lib/local-time';
@@ -45,8 +44,7 @@ export function ObligationList({
               <div className="p-4">
                 <AppointmentForm
                   start={item}
-                  save={async (title, when) => {
-                    const id = await changeAppointment(item.id, title, when);
+                  onSaved={async ({ id }) => {
                     await onChanged();
                     finish(`change-${id}`, 'Saved.');
                   }}

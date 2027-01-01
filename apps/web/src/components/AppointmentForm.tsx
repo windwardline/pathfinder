@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { appointmentSaver } from '@/lib/appointments';
 import { toLocalInput } from '@/lib/local-time';
 import { dayHasPassed } from '@/lib/obligations';
 
@@ -10,16 +11,17 @@ const input =
 /** What and when, for a new appointment or one being changed. */
 export function AppointmentForm({
   start,
-  save,
+  onSaved,
   onCancel,
   children,
 }: {
-  start?: { title: string; startAt: string };
-  /** Throws an Error whose message is for the reader. */
-  save: (title: string, when: Date) => Promise<void>;
+  /** The appointment being changed. Without it, the form adds one. */
+  start?: { id: string; title: string; startAt: string };
+  onSaved: (saved: { id: string; title: string; when: Date }) => Promise<void>;
   onCancel: () => void;
   children?: ReactNode;
 }) {
+  const [save] = useState(() => appointmentSaver(start?.id));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -39,7 +41,8 @@ export function AppointmentForm({
     setBusy(true);
     setProblem(null);
     try {
-      await save(title, when);
+      const id = await save(title, when);
+      await onSaved({ id, title, when });
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'That did not work. Please try again.');
       setBusy(false);

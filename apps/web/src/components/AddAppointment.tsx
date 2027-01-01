@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { addAppointment } from '@/lib/appointments';
 import type { RouteObligation } from '@/lib/client-api';
 import { keepFocus } from '@/lib/focus';
 import { obligationsThisWeek } from '@/lib/obligations';
@@ -26,8 +25,7 @@ export function AddAppointment({
     keepFocus('add-appointment');
   };
 
-  const save = async (title: string, when: Date) => {
-    const id = await addAppointment(title, when);
+  const finish = async ({ id, title, when }: { id: string; title: string; when: Date }) => {
     await onSaved();
     const shown = obligationsThisWeek(
       [{ id, title, startAt: when.toISOString(), endAt: null }],
@@ -66,7 +64,7 @@ export function AddAppointment({
       </p>
       {open && (
         <div className="rounded-xl border border-hairline bg-surface p-4">
-          <AppointmentForm save={save} onCancel={close} />
+          <AppointmentForm onSaved={finish} onCancel={close} />
         </div>
       )}
     </div>

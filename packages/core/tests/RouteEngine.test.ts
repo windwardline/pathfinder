@@ -173,6 +173,26 @@ describe('RouteEngine - Golden Fixtures', () => {
     ).toBe('Several steps are ready. This one was added first.');
   });
 
+  it('gives the factor that decided, for every factor and with the earlier ones equal', () => {
+    const factors = [
+      ['blockerReduction', 1, 'Several steps are ready. This one is best done first.'],
+      ['goalAlignment', 1, 'This comes next because of a goal you set.'],
+      ['userPriority', 1, 'This comes next because of a goal you set.'],
+      ['conflictAvoidance', 1, 'This comes next because it clears up a clash with an appointment.'],
+      ['effortCost', -1, 'This comes next because it takes less effort than the other steps that are ready.'],
+    ] as const;
+    factors.forEach(([factor, better, reason], index) => {
+      const equal = Object.fromEntries(factors.slice(0, index).map(([earlier]) => [earlier, 3]));
+      // Every later factor favours the other step, so only the order of `compare` can explain the winner.
+      const later = Object.fromEntries(factors.slice(index + 1).map(([name, sign]) => [name, 3 + sign]));
+      const [first] = buildRoute([
+        { ...actionFact('other', 'A', 'OPEN', '', { ...equal, ...later, [factor]: 3 }), createdAt: new Date(1) },
+        { ...actionFact('winner', 'B', 'OPEN', '', { ...equal, [factor]: 3 + better }), createdAt: new Date(2) },
+      ]).steps;
+      expect([first.actionId, first.explanation], factor).toEqual(['winner', reason]);
+    });
+  });
+
   it('GF-001 metamorphic: reordering input facts produces an identical Route', () => {
     const a = buildRoute(gf001Facts());
     const b = buildRoute([...gf001Facts()].reverse());

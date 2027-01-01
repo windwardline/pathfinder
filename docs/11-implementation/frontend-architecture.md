@@ -82,7 +82,8 @@ Today is the focused presentation of the current Route.
 - "Add an appointment" on Today proposes an Obligation and confirms it in one
   step. The person typed it and pressed Save, which is the confirmation. "Change"
   on an appointment's card replaces it the same way, and keeps its length and links.
-  If the second half fails, the change waits on Facts and the form says so.
+  If the second half fails, the form says so, and pressing Save again confirms the
+  same Fact.
 - Today and the Route link to each open guide the Route has not used. They do not
   while a demonstration is loaded.
 - The appointment forms refuse a day that is already over. Only the browser checks
