@@ -39,7 +39,8 @@ Graph nodes and edges remain internal infrastructure.
 - Versioned contracts.
 - Idempotent operations where applicable.
 - Every write refuses a request another site's page started: `403`,
-  `CROSS_SITE_REQUEST`. It compares `Origin` with the host asked, because every
+  `CROSS_SITE_REQUEST`. It compares `Origin` with the host asked, or reads
+  `Sec-Fetch-Site` when there is no `Origin`, because every
   `windwardline.com` subdomain is the same site to a SameSite cookie. A test
   finds each write endpoint and checks it.
 - Explicit validation errors.

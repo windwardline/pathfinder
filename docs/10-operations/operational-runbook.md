@@ -96,7 +96,8 @@ rule starts.
 
 `rules-review.yml` runs each Monday and opens a `production-alert` issue when a
 rule is past its review date. Open the source each named rule links to, compare
-it with the rule, correct what changed, and set `checkedOn` to today. Both rulebooks
+it with the rule, correct what changed, and set `checkedOn` to today. A rule that
+lists more sources under `also` is due when any of them is. Both rulebooks
 are read. Raise the rulebook version when a rule changes. Never move a date without reading the source.
 Run the check by hand with `pnpm --filter @pathfinder/core rules:review`.
 

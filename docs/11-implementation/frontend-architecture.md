@@ -82,7 +82,12 @@ Today is the focused presentation of the current Route.
 - "Add an appointment" on Today proposes an Obligation and confirms it in one
   step. The person typed it and pressed Save, which is the confirmation.
 - While a demonstration is loaded, Today and the Route say so and offer to clear
-  it. A Route with the person's own Facts is never offered a demonstration.
+  it. A Route with only the person's own Facts is never offered a demonstration.
+  Clearing removes everything on that Route, including Facts the person added to
+  the demonstration, and the confirmation says so.
+- Sign-in keeps the guide being saved in `pf-return`, an HTTP-only cookie limited
+  to `/signin` and one day. It holds only that guide's save path, and is read only
+  after a link fails.
 - The Reroute dialog says what was done and what is next. It leaves out steps
   that only changed number. Route History keeps the full Route Difference.
 - Printing the Route opens every step.
