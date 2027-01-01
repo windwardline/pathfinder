@@ -75,8 +75,9 @@ test('AT-001, AT-002, and AT-008: seeded Route completes and explains a meaningf
 
   const dialog = page.getByRole('dialog', { name: /^Done: / });
   await expect(dialog).toBeVisible();
-  const available = dialog.locator('dt', { hasText: 'You can also do' }).locator('..').locator('dd');
-  await expect(available).toContainText('Complete employment onboarding at Harbor Light Logistics');
+  const row = (label: string) => dialog.locator('dt', { hasText: label }).locator('..').locator('dd');
+  const available = row('You can also do');
+  await expect(row('Next')).toContainText('Complete employment onboarding at Harbor Light Logistics');
   await expect(available).toContainText('Submit the housing application at Riverside Commons');
   await expect(available).toContainText('Open a checking account');
   await dialog.getByRole('button', { name: 'Back to your Route' }).click();
@@ -310,7 +311,7 @@ test('a step can be finished and undone from the Route page, and the page prints
   await expect(page.getByRole('button', { name: /^Open an account/ })).toBeVisible();
 
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
-  for (const step of await page.locator('button[aria-expanded]').all()) {
+  for (const step of await page.locator('main ol button[aria-expanded]').all()) {
     await expect(step).toHaveAttribute('aria-expanded', 'true');
   }
 });
@@ -499,9 +500,9 @@ test('a mistaken completion can be undone at once or later from the Route', asyn
   await page.getByRole('button', { name: 'I did this', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
   await page.goto('/route');
-  await page.getByRole('button', { name: '1 completed Action' }).click();
-  await page.getByRole('button', { name: 'Mark Get your state ID as not complete' }).click();
-  await expect(page.getByRole('dialog', { name: 'You reopened an Action' })).toBeVisible();
+  await page.getByRole('button', { name: '1 done' }).click();
+  await page.getByRole('button', { name: 'Not done: Get your state ID' }).click();
+  await expect(page.getByRole('dialog', { name: 'Back on your Route: Get your state ID' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
-  await expect(page.getByRole('button', { name: /Get your state ID/ })).toContainText('Focus');
+  await expect(page.getByRole('button', { name: /^Get your state ID/ })).toContainText('Focus');
 });
