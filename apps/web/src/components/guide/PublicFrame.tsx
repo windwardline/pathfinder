@@ -8,12 +8,15 @@ export function PublicFrame({
   children,
   signedIn = false,
   wide = false,
+  account = true,
 }: {
   children: React.ReactNode;
   /** From `hasSessionCookie`: changes the link's wording only. */
   signedIn?: boolean;
   /** Room for a second column on a large screen. */
   wide?: boolean;
+  /** Off where the link would lead nowhere useful, or might say the wrong thing. */
+  account?: boolean;
 }) {
   return (
     <div className="min-h-dvh bg-paper px-4 sm:px-6">
@@ -23,12 +26,14 @@ export function PublicFrame({
             <Compass className="h-5 w-5 text-spruce" aria-hidden="true" />
             <span className="font-serif text-xl">Pathfinder</span>
           </Link>
-          <Link
-            href={signedIn ? '/' : '/signin'}
-            className="flex min-h-11 items-center px-2 text-sm text-spruce underline-offset-2 hover:underline"
-          >
-            {signedIn ? 'Your Route' : 'Sign in'}
-          </Link>
+          {account && (
+            <Link
+              href={signedIn ? '/' : '/signin'}
+              className="flex min-h-11 items-center px-2 text-sm text-spruce underline-offset-2 hover:underline"
+            >
+              {signedIn ? 'Your Route' : 'Sign in'}
+            </Link>
+          )}
         </header>
         <main id="main-content" className="pb-10 pt-4 sm:pt-8">
           {children}

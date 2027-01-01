@@ -134,10 +134,19 @@ function RouteStepItem({
             {step.description && (
               <p className="text-sm leading-relaxed text-ink-soft">{step.description}</p>
             )}
-            <p className="mt-2 text-sm leading-relaxed">
-              <span className="font-serif italic text-ink-soft">Why it comes next. </span>
-              {step.guide?.why ?? step.explanation}
-            </p>
+            {/* A waiting step's reason is what it waits on, just below. */}
+            {!isBlocked && (
+              <p className="mt-2 text-sm leading-relaxed">
+                <span className="font-serif italic text-ink-soft">Why it comes next. </span>
+                {step.guide?.why ?? step.explanation}
+              </p>
+            )}
+            {step.blockedBy.length > 0 && (
+              <p className="mt-2 text-sm text-ink-soft">
+                Waiting on: <span className="text-ink">{step.blockedBy.join(', ')}</span>
+              </p>
+            )}
+            <UnresolvedHint step={step} />
             {step.guide && <GuideDetails guide={step.guide} why={false} />}
             {step.guide && guides.includes(step.guide.guide) && (
               <SavedGuideNote
@@ -155,12 +164,6 @@ function RouteStepItem({
                 </time>
               </p>
             )}
-            {step.blockedBy.length > 0 && (
-              <p className="mt-2 text-sm text-ink-soft">
-                Waiting on: <span className="text-ink">{step.blockedBy.join(', ')}</span>
-              </p>
-            )}
-            <UnresolvedHint step={step} />
             {step.unlocks.length > 0 && (
               <p className="mt-2 text-sm leading-relaxed">
                 <span className="font-medium text-ink-soft">Unlocks:</span> {step.unlocks.join(', ')}

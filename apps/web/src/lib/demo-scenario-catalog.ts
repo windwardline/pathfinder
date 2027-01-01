@@ -1,15 +1,21 @@
+/** Who each made-up person is, in words for the reader. The SD ids match `demo-scenarios.ts`. */
 export const DEMONSTRATION_SCENARIO_CATALOG = [
-  { id: 'SD-001', title: 'First-Time User', objective: 'Generate an initial Route from Confirmed Facts.', nextStep: 'Open the reason codes, then complete the state identification Action.' },
-  { id: 'SD-002', title: 'Identification Completed', objective: 'Demonstrate prerequisite unlock behavior.', nextStep: 'Open Route to review the Actions made available by completed identification.' },
-  { id: 'SD-003', title: 'Transportation Lost', objective: 'Show a meaningful Reroute after a confirmed transportation constraint.', nextStep: 'Open Facts and confirm the Proposed transportation Constraint.' },
-  { id: 'SD-004', title: 'Housing Application Denied', objective: 'Demonstrate Blocker creation and explanation.', nextStep: 'Open Facts and confirm the Proposed housing Blocker.' },
-  { id: 'SD-005', title: 'Work Schedule Conflict', objective: 'Show deterministic handling of conflicting Obligations.', nextStep: 'Open Facts and confirm the Proposed supervision Obligation.' },
-  { id: 'SD-006', title: 'Deadline Updated', objective: 'Demonstrate deterministic reprioritization.', nextStep: 'Open Facts and confirm the Proposed Deadline.' },
-  { id: 'SD-007', title: 'Focus Action Completed', objective: 'Show advancement to the next Focus Action.', nextStep: 'Complete the state identification Action and inspect the Reroute.' },
-  { id: 'SD-008', title: 'Proposed Fact Review', objective: 'Demonstrate that Proposed Facts do not affect routing.', nextStep: 'Open Facts and observe that the transit Action is Proposed while the Route is unchanged.' },
-  { id: 'SD-009', title: 'Fact Confirmation', objective: 'Demonstrate Route recalculation after confirmation.', nextStep: 'Open Facts and confirm the Proposed transit Action.' },
-  { id: 'SD-010', title: 'Route Completion', objective: 'Demonstrate successful completion of all Goals.', nextStep: 'Review the completed state and Route History.' },
+  { id: 'SD-001', title: 'Has a job offer and no ID', about: 'They need a state ID before they can start work, apply for housing, or open a bank account. Finish the first step and see what opens.' },
+  { id: 'SD-002', title: 'Just got their state ID', about: 'The job, housing, and the bank account are all open now.' },
+  { id: 'SD-003', title: 'Lost their ride to work', about: 'Open Facts and confirm the lost ride. The Route puts finding another one first.' },
+  { id: 'SD-004', title: 'Was turned down for housing', about: 'Open Facts and confirm the denial. The Route puts asking for a review first.' },
+  { id: 'SD-005', title: 'Has a check-in during a work shift', about: 'Open Facts and confirm the check-in. The Route puts sorting out the clash first.' },
+  { id: 'SD-006', title: 'Has paperwork due in two days', about: 'Open Facts and confirm the due date. The paperwork moves to the top.' },
+  { id: 'SD-007', title: 'Is about to get their state ID', about: 'Mark the ID done and see what comes next.' },
+  { id: 'SD-008', title: 'Has a fact to check', about: 'A transit pass waits on the Facts page. The Route stays the same until it is confirmed.' },
+  { id: 'SD-009', title: 'Wants a transit pass', about: 'Open Facts and confirm the transit pass. The Route adds it.' },
+  { id: 'SD-010', title: 'Has finished every step', about: 'See what a finished Route looks like.' },
 ] as const;
 
 export type DemonstrationScenarioId =
   (typeof DEMONSTRATION_SCENARIO_CATALOG)[number]['id'];
+
+/** The short list on a blank Today. The Account page has everyone. */
+export const FIRST_PEOPLE = DEMONSTRATION_SCENARIO_CATALOG.filter(({ id }) =>
+  ['SD-001', 'SD-003', 'SD-004', 'SD-006'].includes(id)
+);

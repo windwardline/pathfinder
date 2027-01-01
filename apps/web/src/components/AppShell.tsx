@@ -23,7 +23,7 @@ export function AppShell({
 }) {
   return (
     <div className="flex min-h-dvh w-full bg-paper">
-      <a href="#main-content" className="sr-only z-50 rounded-lg bg-spruce px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#main-content" className="sr-only z-50 rounded-lg bg-spruce text-sm text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:px-4 focus:py-3">
         Skip to main content
       </a>
       {/* Desktop sidebar */}

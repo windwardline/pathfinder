@@ -42,9 +42,9 @@ const ORDER: AnswerField[] = ['papers', 'formIssuedOn', 'releasedOn', 'born', 's
 
 const field =
   'min-h-11 w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-base sm:max-w-56 sm:text-sm';
-export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
+export function GuideForm({ foodOpen, signedIn }: { foodOpen: boolean; signedIn: boolean }) {
   const {
-    state, submit, send, change, pending, values, errors, resultRef, formRef, problemSending, answerBelow,
+    state, submit, send, change, pending, values, errors, resultRef, formRef, problemSending, answerBelow, outOfDate,
   } =
     useGuideForm<GuideState>(buildGuide, { status: 'idle' }, ORDER);
   const choice = (
@@ -102,7 +102,7 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
         </Question>
 
         <Question legend="About your prison release form" className="guide-form-dates">
-          <p className="mb-3 text-sm text-ink-soft">Skip this if you do not have the form.</p>
+          <p className="no-js-only mb-3 text-sm text-ink-soft">Skip this if you do not have the form.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               {dayInput('formIssuedOn', 'Date printed on the form')}
@@ -166,6 +166,7 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
               Without: {state.refused.map(refusalLabel).join('; ')}.
             </p>
           )}
+          {outOfDate}
           {state.result.kind === 'route' && <GuideShortcuts />}
           <div className="mt-3">
             <GuideRoute
@@ -177,6 +178,7 @@ export function GuideForm({ foodOpen }: { foodOpen: boolean }) {
                 {state.result.kind === 'route' && (
                   <SaveGuide
                     guide="va-id"
+                    signedIn={signedIn}
                     keep={() => storePending(window.localStorage, state.answers, Date.now())}
                   />
                 )}

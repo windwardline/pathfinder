@@ -13,6 +13,7 @@ import { RerouteSummary } from './RerouteSummary';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { ObligationList } from './ObligationList';
+import { MoreGuides } from './guide/MoreGuides';
 import { PendingGuide } from './guide/PendingGuide';
 
 /**
@@ -78,7 +79,7 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
         </Link>
       )}
 
-      <ObligationList obligations={obligationsThisWeek(data.obligations, new Date())} />
+      <ObligationList obligations={obligationsThisWeek(data.obligations, new Date())} onChanged={refresh} />
 
       {route.status === 'EMPTY' && (
         <EmptyState
@@ -130,7 +131,11 @@ export function TodayView({ guides = [] }: { guides?: GuideId[] }) {
         </>
       )}
 
-      <AddAppointment onSaved={refresh} />
+      <AddAppointment appointments={data.obligations} onSaved={refresh} />
+
+      {route.status !== 'EMPTY' && !data.demonstration && (
+        <MoreGuides guides={guides} steps={route.steps} />
+      )}
 
       {status.reroute && (
         <RerouteSummary reroute={status.reroute} onClose={status.close} onUndo={status.undo} />

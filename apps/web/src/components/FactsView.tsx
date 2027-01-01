@@ -10,10 +10,13 @@ import { cn } from '@/lib/utils';
 import {
   FACT_TYPE_LABELS,
   affectedActionIds,
+  CONSTRAINT_LABELS,
+  MATTERS,
   buildFactCorrectionPayload,
   canLinkResolution,
+  mattersLabel,
 } from '@/lib/fact-presentation';
-import { keepFocus } from '@/lib/focus';
+import { keepFocus, showAndFocus } from '@/lib/focus';
 import { dayHasPassed } from '@/lib/obligations';
 import { toLocalInput } from '@/lib/local-time';
 import { deriveDeadlineSeverity } from '@/lib/deadline-policy';
@@ -118,7 +121,7 @@ export function FactsView() {
       const current = facts?.find(fact => fact.id === factId);
       if (!current?.payload) throw new Error('The current Fact could not be loaded.');
       const date = factInstant(current);
-      await api.supersedeFact(
+      const { fact: replacement } = await api.supersedeFact(
         factId,
         buildFactCorrectionPayload(
           current.payload,
@@ -133,11 +136,10 @@ export function FactsView() {
       );
       await refresh();
       setCorrectingFactId(null);
-      setNotice(
-        'Your correction is a Proposed Fact. The current Confirmed Fact stays active until you confirm the correction.'
-      );
+      setNotice('Check your change and confirm it. Until then your Route uses the old version.');
+      showAndFocus(`fact-${replacement.id}`);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'The correction could not be saved.');
+      setNotice(e instanceof Error ? e.message : 'The change could not be saved.');
     } finally {
       setBusyFactId(null);
       keepFocus('fact-notice');
@@ -153,7 +155,7 @@ export function FactsView() {
       if (result.reroute) setReroute(result.reroute);
       else setNotice('Fact taken off. Your Route is unchanged.');
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'The Fact could not be expired.');
+      setNotice(e instanceof Error ? e.message : 'It could not be taken off. Please try again.');
     } finally {
       setBusyFactId(null);
       keepFocus('fact-notice');
@@ -268,7 +270,7 @@ export function FactsView() {
                         className="min-h-11 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] text-ink-soft hover:bg-raised disabled:opacity-50"
                       >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        Correct
+                        Change
                       </button>
                     <button
                       onClick={() => setExpiringFactId(fact.id)}
@@ -308,10 +310,7 @@ export function FactsView() {
                 )}
                 {correctingFactId === fact.id && (
                   <div className="mt-3 rounded-lg bg-raised p-4">
-                    <p className="text-[13px] leading-relaxed text-ink-soft">
-                      Your correction will start as a Proposed Fact. The current version remains active until you confirm the replacement.
-                    </p>
-                    <label className="mt-3 block text-[13px] text-ink-soft" htmlFor={`correction-title-${fact.id}`}>
+                    <label className="block text-[13px] text-ink-soft" htmlFor={`correction-title-${fact.id}`}>
                       What it should say
                     </label>
                     <input
@@ -364,7 +363,7 @@ export function FactsView() {
                         }
                         className="min-h-11 rounded-lg bg-spruce px-3 py-2 text-[13px] font-medium text-paper disabled:opacity-50"
                       >
-                        Save correction
+                        Save change
                       </button>
                       <button
                         onClick={() => setCorrectingFactId(null)}
@@ -401,7 +400,7 @@ export function FactsView() {
         </section>
       )}
 
-      {reroute && <RerouteSummary reroute={reroute} onClose={() => setReroute(null)} />}
+      {reroute && <RerouteSummary reroute={reroute} onClose={() => setReroute(null)} closeLabel="Done" />}
     </div>
   );
 }
@@ -438,7 +437,7 @@ function factDescription(fact: FactRecord) {
   const date = factDate(fact);
   if (date) return date;
   if (fact.payload?.key === 'GOAL' && value?.priority != null) {
-    return `Priority ${value.priority} of 100`;
+    return `Matters ${mattersLabel(value.priority).toLowerCase()}`;
   }
   return factTitle(fact);
 }
@@ -505,13 +504,13 @@ function ProposedFactCard({
     !fact.payload.value.resolutionActionId;
 
   return (
-    <li className="rounded-xl border border-amber/30 bg-surface p-5">
+    <li id={`fact-${fact.id}`} tabIndex={-1} className="rounded-xl border border-amber/30 bg-surface p-4 sm:p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <StatusBadge status="PROPOSED" />
           {fact.supersedesFactId && (
             <span className="ml-2 text-[13px] font-medium text-ink-soft">
-              Correction
+              A change to a Confirmed Fact
             </span>
           )}
           <h3 className="mt-2.5 font-serif text-lg leading-snug [overflow-wrap:anywhere]">
@@ -599,7 +598,7 @@ function provenanceLabel(source: string) {
     ai_extraction: 'AI found it in text you pasted',
     user_input: 'You added it',
     user_confirmation: 'You confirmed it',
-    user_correction: 'You corrected it',
+    user_correction: 'You changed it',
     user_completion: 'You marked it done',
     user_reopening: 'You put it back',
     verified_rule: 'Official rule',
@@ -937,9 +936,10 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           )}
 
           {kind === 'GOAL' && (
-            <label htmlFor="manual-priority" className="block text-sm text-ink-soft">
-              How much it matters: {priority} of 100
-              <input id="manual-priority" type="range" min="0" max="100" value={priority} onChange={event => setPriority(Number(event.target.value))} className="mt-2 block w-full accent-spruce" />
+            <label htmlFor="manual-priority" className="block text-sm text-ink-soft">How much does it matter?
+              <select id="manual-priority" value={priority} onChange={event => setPriority(Number(event.target.value))} className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
+                {MATTERS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+              </select>
             </label>
           )}
 
@@ -954,7 +954,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
           {kind === 'CONSTRAINT' && (
             <label htmlFor="manual-constraint-type" className="block text-sm text-ink-soft">What kind of limit?
               <select id="manual-constraint-type" value={constraintType} onChange={event => setConstraintType(event.target.value)} className="min-h-11 mt-1.5 block w-full rounded-xl border border-hairline bg-paper px-4 py-2.5 text-base sm:text-sm focus:border-spruce">
-                {['TRANSPORTATION', 'TIME', 'FINANCIAL', 'LOCATION', 'AVAILABILITY', 'ACCESSIBILITY', 'POLICY'].map(value => <option key={value} value={value}>{value.charAt(0) + value.slice(1).toLowerCase()}</option>)}
+                {Object.entries(CONSTRAINT_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </label>
           )}
@@ -979,10 +979,7 @@ function CaptureBox({ facts, onCaptured }: { facts: FactRecord[]; onCaptured: ()
       )}
 
       {(mode === 'paste' || !guidedIntake || manualStep === 2) && (
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <p className="text-[13px] text-ink-faint">
-          Nothing here affects your Route until you confirm it.
-        </p>
+      <div className="mt-4 flex flex-col sm:items-end">
         <button
           onClick={submit}
           disabled={busy || (mode === 'paste' ? !text.trim() : !title.trim() || (needsTarget && !targetActionId) || (needsDate && !dateTime))}

@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 import { DMV_LIST_URL, PHONE, guideText, paperNames } from '@/lib/guide/copy';
 import { GUIDES } from '@/lib/guide/guides';
 import type { GuideResult, GuideStep } from '@/lib/guide/result';
 import { GuideDetails } from './GuideDetails';
+import { OpenToPrint } from './OpenToPrint';
 
 /** The answer: a route, an honest "no confirmed way", or where to go instead. */
 export function GuideRoute({
@@ -97,7 +99,7 @@ export function GuideRoute({
   );
 }
 
-/** The numbered steps of any guide's route. */
+/** The numbered steps of any guide's route. The first is open; the rest are one line each. */
 export function GuideSteps({
   steps,
   finish,
@@ -108,59 +110,48 @@ export function GuideSteps({
 }) {
   return (
     <>
-      <nav aria-label="Your steps" className="guide-overview mb-5">
-        <ol className="divide-y divide-hairline border-y border-hairline">
-          {steps.map((step, index) => (
-            <li key={step.guide.stepKey}>
-              <a
-                href={`#step-${step.guide.stepKey}`}
-                className="flex min-h-11 items-center gap-3 py-2 text-[15px] leading-snug hover:text-spruce"
-              >
-                <span className="w-4 shrink-0 font-serif text-lg text-spruce">{index + 1}</span>
-                <span className="min-w-0 flex-1">{step.title}</span>
-                {step.guide.cost && (
-                  <span className="shrink-0 text-[13px] text-ink-soft">{step.guide.cost.match(/^\$\d+(?: to \$\d+)?/)?.[0]}</span>
-                )}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <ol className="space-y-3">
+      <OpenToPrint />
+      <ol className="space-y-2">
         {steps.map((step, index) => {
           const unlocks = step.unlocks.length > 0 ? step.unlocks.join(', ') : finish(step.guide.stepKey);
+          const cost = step.guide.cost?.match(/^\$\d+(?: to \$\d+)?/)?.[0];
           return (
             <li
-              key={step.guide.stepKey}
-              id={`step-${step.guide.stepKey}`}
               data-step={step.guide.stepKey}
-              className="guide-step scroll-mt-4 rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-6 sm:py-5"
+              key={step.guide.stepKey}
+              className="guide-step rounded-xl border border-hairline bg-surface"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="font-serif text-xl leading-snug">
-                  {index + 1}. {step.title}
-                </h3>
-                <span className="flex gap-1.5 text-xs font-medium">
-                  {index === 0 && (
-                    <span className="rounded-full bg-spruce-soft px-2.5 py-0.5 text-spruce-ink">
-                      Do this first
+              <details open={index === 0} className="group">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-6 [&::-webkit-details-marker]:hidden">
+                  <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h3 className="font-serif text-lg leading-snug sm:text-xl">
+                      {index + 1}. {step.title}
+                    </h3>
+                    <span className="flex items-baseline gap-2 text-[13px] text-ink-soft">
+                      {step.deadline && (
+                        <time
+                          dateTime={step.deadline}
+                          className="rounded-full bg-amber-soft px-2.5 py-0.5 font-medium text-amber"
+                        >
+                          By {shortDate(step.deadline)}
+                        </time>
+                      )}
+                      {cost}
                     </span>
-                  )}
-                  {step.deadline && (
-                    <time
-                      dateTime={step.deadline}
-                      className="rounded-full bg-amber-soft px-2.5 py-0.5 text-amber"
-                    >
-                      By {shortDate(step.deadline)}
-                    </time>
-                  )}
-                </span>
-              </div>
-              <GuideDetails guide={step.guide} />
-              <p className="guide-unlocks mt-2.5 text-sm">
-                <span className="font-medium text-ink-soft">Unlocks: </span>
-                {unlocks}
-              </p>
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-ink-faint transition-transform group-open:rotate-180 print:hidden"
+                  />
+                </summary>
+                <div className="px-4 pb-4 sm:px-6 sm:pb-5">
+                  <GuideDetails guide={step.guide} />
+                  <p className="guide-unlocks mt-2.5 text-sm">
+                    <span className="font-medium text-ink-soft">Unlocks: </span>
+                    {unlocks}
+                  </p>
+                </div>
+              </details>
             </li>
           );
         })}

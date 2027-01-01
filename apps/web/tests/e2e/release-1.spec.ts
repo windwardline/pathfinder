@@ -13,11 +13,16 @@ async function expectNoSeriousAccessibilityViolations(page: import('@playwright/
   ).toEqual([]);
 }
 
-/** The made-up people sit behind a disclosure, after the ways to start for real. */
-async function loadDemonstration(page: import('@playwright/test').Page, scenario?: string) {
-  await page.getByText('Try it with a made-up person first').click();
-  if (scenario) await page.getByLabel('Demonstration scenario').selectOption(scenario);
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+const ON_TODAY = ['SD-001', 'SD-003', 'SD-004', 'SD-006'];
+
+/** Four made-up people sit behind a disclosure on a blank Today. The Account page has everyone. */
+async function loadDemonstration(page: import('@playwright/test').Page, scenario = 'SD-001') {
+  const today = ON_TODAY.includes(scenario);
+  if (today) await page.getByText('Try it with a made-up person first').click();
+  else await page.goto('/account');
+  await page.getByLabel('Someone who…').selectOption(scenario);
+  if (!today) await page.getByLabel(/Replace what is on my Route now/).check();
+  await page.getByRole('button', { name: 'Show me their Route' }).click();
 }
 
 test.beforeEach(async ({ context }, testInfo) => {
@@ -85,10 +90,10 @@ test('AT-001, AT-002, and AT-008: seeded Route completes and explains a meaningf
   await page.getByRole('link', { name: 'Route History' }).click();
   const events = page.locator('main ol > li');
   await expect(events).toHaveCount(2);
-  await expect(events.first()).toContainText('Action completed');
-  await expect(events.first()).toContainText('Completed: Obtain a state identification card');
-  await expect(events.first()).toContainText('Moved:');
-  await expect(events.nth(1)).toContainText('Fact confirmed');
+  await expect(events.first()).toContainText('Done: Obtain a state identification card');
+  await expect(events.first()).toContainText('Next: Complete employment onboarding at Harbor Light Logistics');
+  await events.first().getByText('What else changed').click();
+  await expect(events.first().getByText('Submit the housing application', { exact: false })).toBeVisible();
   await expect(events.nth(1)).toContainText('Added:');
 });
 
@@ -176,7 +181,7 @@ test('first-use guided intake leads from Fact type to Proposed review', async ({
   await expect(page.getByRole('heading', { name: 'Call the identification office' })).toBeVisible();
 });
 
-test('every confirmed Fact type can start a Proposed correction with inspectable evidence', async ({ page }) => {
+test('every confirmed Fact type can start a proposed change with inspectable evidence', async ({ page }) => {
   await page.goto('/');
   await loadDemonstration(page, 'SD-003');
   await expect(page.getByRole('heading', { name: 'Call your supervision officer' })).toBeVisible();
@@ -188,18 +193,19 @@ test('every confirmed Fact type can start a Proposed correction with inspectable
   await proposed.getByRole('button', { name: 'Confirm' }).click();
   const dialog = page.getByRole('dialog', { name: 'You confirmed a fact' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Back to your Route' }).click();
+  await dialog.getByRole('button', { name: 'Done' }).click();
 
   const confirmed = page.locator('li').filter({
     hasText: 'Reliable transportation is temporarily unavailable.',
   });
   await confirmed.getByText('Where this came from').click();
   await expect(confirmed.locator('details li')).toHaveCount(2);
-  await confirmed.getByRole('button', { name: 'Correct' }).click();
+  await confirmed.getByRole('button', { name: 'Change' }).click();
   await confirmed.getByLabel('What it should say').fill('Transportation is available after 10:00 AM.');
-  await confirmed.getByRole('button', { name: 'Save correction' }).click();
-  await expect(page.getByText(/current Confirmed Fact stays active/)).toBeVisible();
+  await confirmed.getByRole('button', { name: 'Save change' }).click();
+  await expect(page.getByText(/Until then your Route uses the old version/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Transportation is available after 10:00 AM.' })).toBeVisible();
+  await expect(page.locator('li:focus')).toContainText('Transportation is available after 10:00 AM.');
 });
 
 test('deadline intake derives urgency without exposing a ranking control', async ({ page }) => {
@@ -218,11 +224,7 @@ test('deadline intake derives urgency without exposing a ranking control', async
 });
 
 test('seeded demonstration catalog selects the completed Route scenario', async ({ page }) => {
-  await page.goto('/');
-  await page.getByText('Try it with a made-up person first').click();
-  await page.getByLabel('Demonstration scenario').selectOption('SD-010');
-  await expect(page.getByText('Demonstrate successful completion of all Goals.')).toBeVisible();
-  await page.getByRole('button', { name: 'Load the demonstration scenario' }).click();
+  await loadDemonstration(page, 'SD-010');
 
   await expect(
     page.getByRole('heading', { name: 'Every step on your Route is done' })
@@ -267,7 +269,7 @@ for (const [scenarioId, initialFocus, proposedTitle, expectedFocus] of proposedD
     const proposed = page.locator('li').filter({ has: page.getByRole('heading', { name: proposedTitle }) });
     await proposed.getByRole('button', { name: 'Confirm' }).click();
     await expect(page.getByRole('dialog', { name: 'You confirmed a fact' })).toBeVisible();
-    await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
     await page.getByRole('link', { name: 'Today' }).click();
     await expect(page.getByRole('heading', { name: expectedFocus })).toBeVisible();
   });
@@ -278,10 +280,10 @@ test('demonstration mode requires an explicit replacement confirmation', async (
   await loadDemonstration(page);
   await expect(page.getByRole('heading', { name: 'Obtain a state identification card' })).toBeVisible();
   await page.getByRole('link', { name: 'Account' }).click();
-  await page.getByLabel('Scenario').selectOption('SD-010');
-  const load = page.getByRole('button', { name: 'Load this demonstration' });
+  await page.getByLabel('Someone who…').selectOption('SD-010');
+  const load = page.getByRole('button', { name: 'Show me their Route' });
   await expect(load).toBeDisabled();
-  await page.getByLabel(/I understand this replaces my current Route data/).check();
+  await page.getByLabel(/Replace what is on my Route now/).check();
   await load.click();
   await expect(page.getByRole('heading', { name: 'Every step on your Route is done' })).toBeVisible();
 
@@ -297,7 +299,7 @@ test('a real Route is never offered a demonstration that would replace it', asyn
   await confirmFact(page, 'ACTION', openAction('Call the clinic'));
   await page.goto('/account');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByLabel('Scenario')).toHaveCount(0);
+  await expect(page.getByLabel('Someone who…')).toHaveCount(0);
 });
 
 test('a step can be finished and undone from the Route page, and the page prints open', async ({ page }) => {
@@ -340,13 +342,13 @@ test('an appointment takes two answers, and its date can be corrected', async ({
 
   await page.goto('/facts');
   const fact = page.locator('li').filter({ hasText: 'Meet my probation officer' });
-  await fact.getByRole('button', { name: 'Correct' }).click();
+  await fact.getByRole('button', { name: 'Change' }).click();
   await fact.getByLabel('Date and time').fill(await local(3));
-  await fact.getByRole('button', { name: 'Save correction' }).click();
+  await fact.getByRole('button', { name: 'Save change' }).click();
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Your appointment changed' });
   await expect(dialog).toContainText('Moved from');
-  await dialog.getByRole('button', { name: 'Back to your Route' }).click();
+  await dialog.getByRole('button', { name: 'Done' }).click();
   await expect(page.locator(':focus')).toHaveCount(1);
   await page.goto('/history');
   await expect(page.locator('main ol > li').first()).toContainText('Meet my probation officer: Moved from');
@@ -354,6 +356,22 @@ test('an appointment takes two answers, and its date can be corrected', async ({
   await expect(list.locator('time')).toHaveCount(1);
   const moved = await page.evaluate(value => new Date(value).toISOString(), await local(3));
   await expect(list.locator('time')).toHaveAttribute('datetime', moved);
+
+  // The same change from its own card, in one step, then taken off.
+  await list.getByRole('button', { name: 'Change: Meet my probation officer' }).click();
+  await list.getByLabel('When?').fill(await local(4));
+  await list.getByRole('button', { name: 'Save appointment' }).click();
+  await expect(list.getByText('Saved.')).toBeVisible();
+  const again = await page.evaluate(value => new Date(value).toISOString(), await local(4));
+  await expect(list.locator('time')).toHaveAttribute('datetime', again);
+  await expect(list.getByRole('button', { name: /^Change: / })).toBeFocused();
+  await list.getByRole('button', { name: /^Change: / }).click();
+  await expectNoSeriousAccessibilityViolations(page);
+  await list.getByRole('button', { name: 'Take it off' }).click();
+  await list.getByRole('button', { name: 'Yes, take it off' }).click();
+  await expect(page.getByText('Taken off: Meet my probation officer')).toBeVisible();
+  await expect(list).toHaveCount(0);
+  await expect(page.getByText('It is at the top of this page.')).toHaveCount(0);
 });
 
 test('accessibility gate: primary signed-in surfaces have no serious violations', async ({ page }) => {
@@ -426,7 +444,7 @@ test('a Requirement linked at confirmation unblocks its Action when the resolvin
   await expect(resolver.getByRole('option', { name: 'Start the job' })).toHaveCount(0);
   await resolver.selectOption({ label: 'Get your state ID' });
   await card.getByRole('button', { name: 'Confirm' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Back to your Route' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Get your state ID' })).toBeVisible();
@@ -446,9 +464,9 @@ test('a step nothing resolves says so, and a correction links the resolving Acti
   await page.getByRole('link', { name: 'Fix this in Facts' }).click();
 
   const confirmed = page.locator('li').filter({ hasText: 'A state ID card' });
-  await confirmed.getByRole('button', { name: 'Correct' }).click();
+  await confirmed.getByRole('button', { name: 'Change' }).click();
   await confirmed.getByLabel('Which step takes care of this?').selectOption({ label: 'Get your state ID' });
-  await confirmed.getByRole('button', { name: 'Save correction' }).click();
+  await confirmed.getByRole('button', { name: 'Save change' }).click();
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 

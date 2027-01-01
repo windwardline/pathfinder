@@ -41,6 +41,8 @@ describe('the home page', () => {
     const html = await render();
     expect(html).toContain('Get your birth certificate');
     expect(html).toContain('Apply for your state ID');
+    // The list a step talks about is not on this page.
+    expect(html).not.toContain('this list');
   });
 
   it('offers food first, then the ID, when both guides are open', async () => {
@@ -84,10 +86,10 @@ describe('the home page', () => {
     const html = await render();
     expect(html).toContain('made-up person');
     const steps = [...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(match => match[1]);
-    expect(steps[0]).toBe('Obtain a state identification card');
+    expect(steps[0]).toBe('Get a state ID');
     expect(steps).toHaveLength(5);
-    expect(html).toContain('This comes next because it is required before you can complete');
-    expect(html).toContain('You can do this after “Obtain a state identification card.”');
+    expect(html).toContain('This comes next because it is required before “Apply for housing at Riverside Commons.”');
+    expect(html).toContain('You can do this after “Get a state ID.”');
   });
 
   it.each(['on', ''])('shows Today to a signed-in person with the guide set to "%s"', async setting => {

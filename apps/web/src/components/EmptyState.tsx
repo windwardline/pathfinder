@@ -4,10 +4,7 @@ import { useState } from 'react';
 import { UnresolvedHint } from './UnresolvedHint';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/client-api';
-import {
-  DEMONSTRATION_SCENARIO_CATALOG,
-  DemonstrationScenarioId,
-} from '@/lib/demo-scenario-catalog';
+import { FIRST_PEOPLE, type DemonstrationScenarioId } from '@/lib/demo-scenario-catalog';
 import type { RouteStep } from '@/lib/client-api';
 import type { GuideId } from '@pathfinder/core';
 
@@ -33,7 +30,7 @@ export function EmptyState({
   const [seedError, setSeedError] = useState<string | null>(null);
   const [scenarioId, setScenarioId] = useState<DemonstrationScenarioId>('SD-001');
 
-  const scenario = DEMONSTRATION_SCENARIO_CATALOG.find(item => item.id === scenarioId);
+  const person = FIRST_PEOPLE.find(item => item.id === scenarioId);
 
   const seed = async () => {
     setSeeding(true);
@@ -42,7 +39,7 @@ export function EmptyState({
       await api.seedDemo(scenarioId);
       onSeeded?.();
     } catch (e) {
-      setSeedError(e instanceof Error ? e.message : 'Loading the scenario failed.');
+      setSeedError(e instanceof Error ? e.message : 'It could not be loaded. Please try again.');
     } finally {
       setSeeding(false);
     }
@@ -99,7 +96,7 @@ export function EmptyState({
                 Try it with a made-up person first
               </summary>
               <label htmlFor="demonstration-scenario" className="block text-[13px] font-medium text-ink-soft">
-                Demonstration scenario
+                Someone who…
               </label>
               <select
                 id="demonstration-scenario"
@@ -107,23 +104,20 @@ export function EmptyState({
                 onChange={event => setScenarioId(event.target.value as DemonstrationScenarioId)}
                 className="mt-1.5 min-h-11 w-full rounded-lg border border-hairline bg-paper px-3 py-2.5 text-base focus:border-spruce sm:text-sm"
               >
-                {DEMONSTRATION_SCENARIO_CATALOG.map(item => (
+                {FIRST_PEOPLE.map(item => (
                   <option key={item.id} value={item.id}>
                     {item.title}
                   </option>
                 ))}
               </select>
-              <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{scenario?.objective}</p>
-              <p className="mt-2 rounded-lg bg-raised px-3 py-2 text-[13px] leading-relaxed text-ink-soft">
-                <span className="font-medium text-ink">Next:</span> {scenario?.nextStep}
-              </p>
+              <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{person?.about}</p>
               <button
                 type="button"
                 onClick={seed}
                 disabled={seeding}
                 className="mt-3 min-h-11 rounded-lg border border-hairline bg-surface px-5 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised disabled:opacity-60"
               >
-                {seeding ? 'Loading scenario…' : 'Load the demonstration scenario'}
+                {seeding ? 'Loading…' : 'Show me their Route'}
               </button>
             </details>
             {seedError && <p role="alert" className="mt-4 text-sm text-brick">{seedError}</p>}
@@ -171,9 +165,8 @@ export function EmptyState({
                 {blockedSteps.map(step => (
                   <li key={step.actionId} className="rounded-xl border border-hairline bg-paper/80 px-4 py-3">
                     <p className="text-sm font-medium text-ink">{step.title}</p>
-                    <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{step.explanation}</p>
                     {step.blockedBy.length > 0 && (
-                      <p className="mt-2 text-[13px] text-amber">
+                      <p className="mt-1 text-[13px] text-amber">
                         Waiting on: {step.blockedBy.join(', ')}
                       </p>
                     )}

@@ -25,7 +25,7 @@ export function PublicHome({ guides }: { guides: GuideId[] }) {
         Pathfinder builds your reentry route by showing what comes next, why it comes next, and what
         it unlocks.
         {guides.length > 0 &&
-          ' Answer a few questions. Get the steps in order, what to bring, and what each one costs.'}
+          ' Answer a few questions and get the steps in order, with what to bring.'}
       </p>
       {guides.length > 0 ? <GuideFirst guides={guides} /> : <RouteFirst />}
     </PublicFrame>

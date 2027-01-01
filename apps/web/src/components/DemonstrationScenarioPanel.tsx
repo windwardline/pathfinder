@@ -15,7 +15,7 @@ export function DemonstrationScenarioPanel() {
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const scenario = DEMONSTRATION_SCENARIO_CATALOG.find(item => item.id === scenarioId)!;
+  const person = DEMONSTRATION_SCENARIO_CATALOG.find(item => item.id === scenarioId)!;
 
   const replace = async () => {
     const selectedScenarioId = scenarioIdRef.current;
@@ -27,7 +27,7 @@ export function DemonstrationScenarioPanel() {
       // prefetched App Router response to show the Route that was just replaced.
       window.location.assign(`/?demonstration=${selectedScenarioId}`);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The demonstration could not be loaded.');
+      setError(cause instanceof Error ? cause.message : 'It could not be loaded. Please try again.');
       setBusy(false);
     }
   };
@@ -36,11 +36,11 @@ export function DemonstrationScenarioPanel() {
     <section className="py-6">
       <h2 className="font-serif text-xl">Try a made-up person</h2>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-        Load a fictional reentry scenario and change it. No real person’s information is in it.
+        See a full Route and change it. None of it is about a real person.
       </p>
 
       <label htmlFor="account-demonstration-scenario" className="mt-5 block text-[13px] font-medium text-ink-soft">
-        Scenario
+        Someone who…
       </label>
       <select
         id="account-demonstration-scenario"
@@ -59,19 +59,16 @@ export function DemonstrationScenarioPanel() {
           </option>
         ))}
       </select>
-      <p className="mt-2 text-[13px] leading-relaxed text-ink-faint">{scenario.objective}</p>
-      <p className="mt-3 rounded-lg bg-raised px-3 py-2 text-[13px] leading-relaxed text-ink-soft">
-        <span className="font-medium text-ink">Next:</span> {scenario.nextStep}
-      </p>
+      <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{person.about}</p>
 
-      <label className="mt-4 flex items-start gap-2.5 text-sm leading-relaxed text-ink-soft">
+      <label className="mt-2 flex min-h-11 items-start gap-2.5 py-2.5 text-sm leading-relaxed text-ink-soft">
         <input
           type="checkbox"
           checked={confirmed}
           onChange={event => setConfirmed(event.target.checked)}
-          className="mt-1 h-4 w-4 rounded border-hairline accent-spruce"
+          className="mt-0.5 h-4.5 w-4.5 shrink-0 rounded border-hairline accent-spruce"
         />
-        <span>I understand this replaces my current Route data with fictional demonstration data.</span>
+        <span>Replace what is on my Route now with this made-up person.</span>
       </label>
 
       <button
@@ -80,7 +77,7 @@ export function DemonstrationScenarioPanel() {
         className="min-h-11 mt-4 inline-flex items-center gap-2 rounded-lg bg-spruce px-4 py-2.5 text-sm font-medium text-paper disabled:opacity-50"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-        Load this demonstration
+        Show me their Route
       </button>
       {error && <p role="alert" className="mt-3 text-sm text-brick">{error}</p>}
     </section>

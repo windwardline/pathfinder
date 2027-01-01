@@ -12,6 +12,14 @@ import { DEMONSTRATION_SCENARIOS } from './demo-scenarios';
 import { summarizeReroute, type SummaryRow } from './reroute-summary';
 
 const SCENARIO = DEMONSTRATION_SCENARIOS[0];
+/** Shorter names for a visitor. The signed-in demonstration keeps its own. */
+const TITLES: Record<string, string> = {
+  'state-id': 'Get a state ID',
+  'employment-onboarding': 'Finish the job paperwork at Harbor Light',
+  'housing-application': 'Apply for housing at Riverside Commons',
+  'checking-account': 'Open a bank account',
+  'supervision-checkin': 'Set a weekly check-in with the probation officer',
+};
 const RIDE = {
   ref: 'restore-transportation',
   title: 'Find another ride to work',
@@ -34,12 +42,12 @@ export function readEvents(value: string | string[] | undefined): ExampleEvent[]
   return [...new Set([value ?? []].flat())].filter(event => EVENTS.has(event));
 }
 
-function fact(id: string, payload: Fact['payload']): Fact {
+function fact(id: string, payload: Fact['payload'], added = 0): Fact {
   return {
     id,
     payload,
     status: FactStatus.Confirmed,
-    createdAt: DAY,
+    createdAt: new Date(DAY.getTime() + added),
     updatedAt: DAY,
     provenance: { source: 'demonstration' },
   };
@@ -48,15 +56,19 @@ function fact(id: string, payload: Fact['payload']): Fact {
 function routeAfter(events: ExampleEvent[]): RouteVersion {
   const lostRide = events.includes('ride');
   const facts = [
-    ...[...SCENARIO.actions, ...(lostRide ? [RIDE] : [])].map(action =>
-      fact(action.ref, {
-        key: 'ACTION',
-        value: {
-          title: action.title,
-          description: action.description,
-          status: events.includes(action.ref) ? 'COMPLETED' : action.actionStatus,
+    ...[...SCENARIO.actions, ...(lostRide ? [RIDE] : [])].map((action, index) =>
+      fact(
+        action.ref,
+        {
+          key: 'ACTION',
+          value: {
+            title: TITLES[action.ref] ?? action.title,
+            description: action.description,
+            status: events.includes(action.ref) ? 'COMPLETED' : action.actionStatus,
+          },
         },
-      })
+        index
+      )
     ),
     ...SCENARIO.dependencies.map((link, index) =>
       fact(`link-${index}`, {

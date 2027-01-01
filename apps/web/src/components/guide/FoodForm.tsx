@@ -11,9 +11,9 @@ import { GuideShortcuts } from './GuideShortcuts';
 import { SaveGuide } from './SaveGuide';
 import { Choice, Question, primaryButton, quietButton, useGuideForm } from './form-parts';
 
-export function FoodForm() {
+export function FoodForm({ signedIn }: { signedIn: boolean }) {
   const {
-    state, submit, send, change, pending, values, errors, resultRef, formRef, problemSending, answerBelow,
+    state, submit, send, change, pending, values, errors, resultRef, formRef, problemSending, answerBelow, outOfDate,
   } =
     useGuideForm<FoodState>(buildFoodGuide, { status: 'idle' }, FOOD_FIELDS);
   const choice = (
@@ -119,12 +119,14 @@ export function FoodForm() {
           >
             {foodHeading(state.result)}
           </h2>
+          {outOfDate}
           {state.result.kind === 'route' && <GuideShortcuts />}
           <div className="mt-3">
             <FoodRoute result={state.result}>
               <div className="guide-actions mt-5 space-y-4">
                 <SaveGuide
                   guide="va-food"
+                  signedIn={signedIn}
                   keep={() => pendingFood.store(window.localStorage, state.answers, Date.now())}
                 />
                 <button

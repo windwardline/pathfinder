@@ -54,7 +54,7 @@ export function DeleteAccountSection() {
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               onClick={deleteAccount}
-              disabled={busy || confirmation !== 'DELETE MY ACCOUNT'}
+              disabled={busy || confirmation.trim().toUpperCase() !== 'DELETE MY ACCOUNT'}
               className="min-h-11 inline-flex items-center gap-2 rounded-lg bg-brick px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

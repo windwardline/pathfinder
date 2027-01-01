@@ -6,8 +6,8 @@ export function UnresolvedHint({ step }: { step: RouteStep }) {
   if (!step.reasonCodes.includes('BLOCKED_BY_CONSTRAINT')) return null;
   return (
     <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
-      Nothing on your Route takes care of this yet. Correct the Fact to link the Action that does,
-      or mark it no longer current if it is already settled.{' '}
+      Nothing on your Route takes care of this yet. Change the Fact and choose the step that does, or
+      mark it no longer current if it is settled.{' '}
       <Link href="/facts" className="text-spruce underline underline-offset-2">
         Fix this in Facts
       </Link>

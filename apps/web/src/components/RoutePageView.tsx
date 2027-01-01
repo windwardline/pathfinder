@@ -13,6 +13,7 @@ import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { ObligationList } from './ObligationList';
 import { RerouteSummary } from './RerouteSummary';
+import { MoreGuides } from './guide/MoreGuides';
 import { StatusBadge } from './StatusBadge';
 
 /**
@@ -91,7 +92,7 @@ export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
 
       {data.demonstration && <DemonstrationBanner onCleared={refresh} />}
 
-      <ObligationList obligations={obligationsAhead(data.obligations, new Date())} />
+      <ObligationList obligations={obligationsAhead(data.obligations, new Date())} onChanged={refresh} />
 
       {route.status === 'EMPTY' ? (
         <EmptyState
@@ -108,6 +109,10 @@ export function RoutePageView({ guides = [] }: { guides?: GuideId[] }) {
           onComplete={status.complete}
           onReopen={status.reopen}
         />
+      )}
+
+      {route.status !== 'EMPTY' && !data.demonstration && (
+        <MoreGuides guides={guides} steps={route.steps} />
       )}
 
       {status.reroute && (

@@ -18,7 +18,7 @@ export default async function VerifyPage({
   const callback = parseVerificationCallback(callbackUrl);
 
   return (
-    <PublicFrame>
+    <PublicFrame account={false}>
       <div className="max-w-md">
         <h1 className="font-serif text-[1.75rem] leading-tight sm:text-4xl">Continue signing in</h1>
         {callback ? (

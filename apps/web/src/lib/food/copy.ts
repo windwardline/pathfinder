@@ -157,7 +157,7 @@ function wordsFor(key: FoodStepKey, answers: FoodAnswers): StepText {
           'Applying for SSI before you get out? You can apply for SNAP at the same time.',
           'Come back to this page the day you get out, and apply for SNAP that day.',
         ],
-        notice: `This is about SNAP, for later. ${NOTICE}`,
+        notice: NOTICE,
       };
     case 'ask-medicaid':
       return {

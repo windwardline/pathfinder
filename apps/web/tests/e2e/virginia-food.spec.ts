@@ -38,6 +38,24 @@ test('a signed-out visitor goes from the home page to a food route', async ({ pa
     'tel:+18665345243'
   );
   await expect(page).toHaveURL(`${ORIGIN}/virginia-food`);
+
+  // One step is open. The rest open with a tap, and all of them for paper.
+  const steps = page.locator('.guide-step > details');
+  await expect(page.locator('.guide-step > details[open]')).toHaveCount(1);
+  await steps.nth(2).locator('summary').first().click();
+  await expect(page.locator('.guide-step > details[open]')).toHaveCount(2);
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('.guide-step > details[open]')).toHaveCount(5);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('.guide-step > details[open]')).toHaveCount(2);
+
+  // An answer changed above the route says the route is now behind.
+  const behind = page.getByText('You changed an answer.');
+  await expect(behind).toHaveCount(0);
+  await page.getByLabel('Neither of these').check();
+  await expect(behind).toBeVisible();
+  await page.getByRole('button', { name: 'Show my route' }).click();
+  await expect(behind).toHaveCount(0);
 });
 
 test('the form asks only what the answers so far call for', async ({ page }) => {

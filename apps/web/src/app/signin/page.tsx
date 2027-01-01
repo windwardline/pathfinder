@@ -1,16 +1,11 @@
 import { auth, signIn } from '@/auth';
 import { redirect } from 'next/navigation';
-import { Compass } from 'lucide-react';
-import { TopoBackdrop } from '@/components/TopoBackdrop';
+import { PublicFrame } from '@/components/guide/PublicFrame';
 import { cookies } from 'next/headers';
 import { RETURN_COOKIE, savedRouteName, signInDestination, signInPath } from '@/lib/after-sign-in';
 import { exampleRoute } from '@/lib/example-route';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { signinBlockRedirect } from '@/lib/suppression';
-import Link from 'next/link';
-
-const NOT_DISCLOSED =
-  'Your Route is not disclosed to employers, service organizations, or public agencies.';
 
 export const metadata = { title: 'Sign in' };
 
@@ -27,38 +22,12 @@ export default async function SignInPage({
     redirect(destination);
   }
 
-  const first = exampleRoute()[0];
+  const sample = exampleRoute().slice(0, 3);
   return (
-    <div className="flex min-h-dvh flex-col bg-paper lg:flex-row">
-      <div className="relative flex flex-col overflow-hidden bg-panel px-6 py-4 text-panel-ink lg:w-1/2 lg:justify-between lg:px-14 lg:py-14">
-        <TopoBackdrop className="pointer-events-none absolute inset-0 hidden h-full w-full text-panel-ink lg:block" />
-        <Link href="/" className="relative flex min-h-11 w-fit items-center gap-2.5">
-          <Compass className="h-5 w-5" aria-hidden="true" />
-          <span className="font-serif text-xl lg:text-2xl">Pathfinder</span>
-        </Link>
-
-        <div className="relative hidden lg:block">
-          <h1 className="max-w-md font-serif text-[2.4rem] leading-tight">
-            Your reentry route: what comes next, why it comes next, and what it unlocks.
-          </h1>
-          <figure className="mt-10 max-w-md">
-            <div className="rounded-xl bg-surface px-6 py-5 text-ink">
-              <p className="font-serif text-xl leading-snug">{first.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{first.explanation}</p>
-            </div>
-            <figcaption className="mt-3 text-sm text-panel-ink/85">
-              The first step on a made-up person’s route.
-            </figcaption>
-          </figure>
-        </div>
-
-        <p className="relative hidden text-[13px] text-panel-ink/85 lg:block">{NOT_DISCLOSED}</p>
-      </div>
-
-      {/* Sign-in form */}
-      <div className="flex flex-1 items-start justify-center px-6 py-8 lg:items-center lg:py-16 lg:px-14">
-        <div className="w-full max-w-sm">
-          <h2 className="font-serif text-2xl tracking-tight">Sign in</h2>
+    <PublicFrame wide account={false}>
+      <div className="gap-16 lg:grid lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start">
+        <div className="max-w-sm">
+          <h1 className="font-serif text-[1.75rem] leading-tight sm:text-4xl">Sign in</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
             {saving
               ? `Enter your email to save your ${saving}. We’ll send you a sign-in link. No password to remember.`
@@ -133,25 +102,40 @@ export default async function SignInPage({
               required
               autoComplete="email"
               placeholder="you@example.com"
-              className="mt-2 w-full rounded-xl border border-hairline bg-surface px-4 py-3 text-base sm:text-sm placeholder:text-ink-faint focus:border-spruce"
+              className="mt-2 min-h-11 w-full rounded-lg border border-hairline bg-surface px-3 py-2.5 text-base sm:text-sm placeholder:text-ink-faint focus:border-spruce"
             />
             <button
               type="submit"
-              className="mt-4 w-full rounded-xl bg-spruce px-5 py-3 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+              className="mt-4 min-h-11 w-full rounded-lg bg-spruce px-5 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
             >
               Email me a sign-in link
             </button>
           </form>
-          <p className="mt-5 text-center text-[13px] leading-relaxed text-ink-faint">
-            <Link href="/privacy" className="inline-flex min-h-11 items-center text-spruce underline underline-offset-2">
-              How Pathfinder handles your information
-            </Link>
-          </p>
-          <p className="text-center text-[13px] leading-relaxed text-ink-soft lg:hidden">
-            {NOT_DISCLOSED}
+          <p className="mt-5 text-sm leading-relaxed text-ink-soft">
+            Your Route is not shared with employers, service organizations, or public agencies.
           </p>
         </div>
+
+        <section aria-labelledby="sample" className="hidden lg:block">
+          <h2 id="sample" className="font-serif text-2xl">
+            What comes next, and why
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+            The start of a made-up person’s route.
+          </p>
+          <ol className="mt-4 divide-y divide-hairline rounded-xl border border-hairline bg-surface">
+            {sample.map((step, index) => (
+              <li key={step.actionId} className="flex gap-3 px-6 py-3.5 text-sm">
+                <span className="font-serif text-lg leading-snug text-spruce">{index + 1}</span>
+                <div className="min-w-0">
+                  <h3 className="font-serif text-lg leading-snug">{step.title}</h3>
+                  <p className="mt-0.5 leading-relaxed text-ink-soft">{step.explanation}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
-    </div>
+    </PublicFrame>
   );
 }

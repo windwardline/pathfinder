@@ -28,12 +28,12 @@ export function DemonstrationBanner({ onCleared }: { onCleared: () => Promise<vo
     }
   };
 
-  const button = 'min-h-11 rounded-lg px-3 py-2 text-sm font-medium underline underline-offset-2';
+  const button = 'min-h-11 rounded-lg px-3 py-2 text-sm font-medium underline underline-offset-2 print:hidden';
   return (
     <aside
       id="made-up-person"
       aria-label="Made-up person"
-      className="mb-6 rounded-xl bg-amber-soft px-4 py-2 text-sm leading-relaxed sm:px-5 print:hidden"
+      className="mb-6 rounded-xl bg-amber-soft px-4 py-2 text-sm leading-relaxed sm:px-5"
     >
       {asking ? (
         <>
