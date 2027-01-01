@@ -8,15 +8,11 @@ import { StatusBadge } from '../src/components/StatusBadge';
 const source = join(__dirname, '../src');
 const DEFINED_TERMS = /Focus Action|(Proposed|Confirmed)( and (Proposed|Confirmed))? Facts?\b|Reroute summary/;
 
-/** Files whose text can reach a person. The /v1 API speaks to developers and keeps the defined terms. */
-const onScreen = [
-  ...readdirSync(source, { recursive: true, encoding: 'utf8' })
-    .filter(file => file.endsWith('.tsx'))
-    .map(file => join(source, file)),
-  join(source, 'lib/action-status.ts'),
-  join(source, 'app/api/facts/route.ts'),
-  join(source, 'app/api/route/route.ts'),
-];
+/** The /v1 API speaks to developers and keeps the defined terms. Scenario names never reach a screen. */
+const KEEPS_TERMS = /^(app\/v1\/|lib\/demo-scenarios\.ts$)/;
+const onScreen = readdirSync(source, { recursive: true, encoding: 'utf8' })
+  .filter(file => /\.tsx?$/.test(file) && !KEEPS_TERMS.test(file))
+  .map(file => join(source, file));
 
 const withoutComments = (text: string) =>
   text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s+/g, ' ');
